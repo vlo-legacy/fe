@@ -1,0 +1,20 @@
+stages:
+  - build
+  - deploy
+  - deploy-staging
+  - jira_update
+
+variables:
+  GIT_DEPTH: 0
+  SECURE_LOG_LEVEL: debug
+  GIT_SSL_NO_VERIFY: 'true'
+
+include:
+  - project: 'btc-giao-thong/ims/cicd'
+    file: docker-build.yaml
+  - project: 'btc-giao-thong/ims/cicd'
+    file: deploy.yaml
+  - project: 'btc-giao-thong/ims/cicd'
+    file: deploy-staging.yaml
+  - project: 'btc-giao-thong/ims/cicd'
+    file: jira.yaml
