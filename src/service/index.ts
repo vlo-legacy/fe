@@ -11,6 +11,7 @@ import { logoutExpired } from '@/utilities/auth';
 import { deepMerge } from '@/utilities/object';
 
 export const qtudApiUrl = `${import.meta.env.VITE_USER_API_URL}`;
+export const cmsApiUrl = `${import.meta.env.VITE_CMS_API_URL}`;
 export const notificationUrl = `${import.meta.env.VITE_NOTIFICATION_API_URL}`;
 
 /**
@@ -252,6 +253,13 @@ export const notificationHttp = createHttp({
 
 export const qtudHttp = createHttp({
   baseURL: `${qtudApiUrl}`
+});
+
+export const cmsHttp = createHttp({
+  baseURL: `${cmsApiUrl}`,
+  requestOptions: {
+    withToken: false
+  }
 });
 
 /**

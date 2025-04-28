@@ -50,7 +50,7 @@ root.render(
       locale={viVN}
       theme={{
         token: {
-          colorPrimary: '#2B5654',
+          colorPrimary: '#9333EA',
           colorSuccess: '#52C41A',
           colorWarning: '#FAAD14',
           colorError: '#A9081C',
@@ -67,8 +67,9 @@ root.render(
             darkItemBg: 'var(--gt-base-color)',
             darkPopupBg: 'var(--gt-base-color)',
             darkSubMenuItemBg: 'var(--gt-base-color)',
-            darkItemColor: '#f7f7f7',
+            darkItemColor: '#000',
             darkItemSelectedBg: 'var(--gt-active-bg-color)',
+            darkItemSelectedColor: 'var(--gt-hover-text-color)',
             darkItemHoverColor: 'var(--gt-hover-text-color)',
             iconSize: 18,
             collapsedIconSize: 18
@@ -79,17 +80,17 @@ root.render(
           },
           Table: {
             borderColor: 'var(--gt-border-color)',
-            headerBg: '#CBEACA',
+            headerBg: 'var(--gt-base-color)',
             rowSelectedBg: 'rgb(219,235,221)',
             rowSelectedHoverBg: 'rgb(219,235,221)',
-            headerColor: '#075843',
+            headerColor: '#9b5bd8',
             headerBorderRadius: 0,
             cellPaddingBlockSM: 4,
             headerSortActiveBg: 'var(--gt-active-sort-bg-color)',
             headerSortHoverBg: undefined
           },
           Button: {
-            borderRadius: 3,
+            borderRadius: 4,
             defaultShadow: 'none',
             primaryShadow: 'none',
             dangerShadow: 'none'

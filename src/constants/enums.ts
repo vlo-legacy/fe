@@ -99,3 +99,9 @@ export enum SortOrderEnums {
   LongDescend = 'descend',
   ShortDescend = 'desc'
 }
+
+export enum ActionEnums {
+  View = 'view',
+  Edit = 'edit',
+  Add = 'add'
+}

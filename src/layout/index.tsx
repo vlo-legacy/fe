@@ -28,7 +28,6 @@ import ForgotPassword from '@/pages/Login/ForgotPassword';
 import ResetPassword from '@/pages/Login/ResetPassword';
 import { bottomMenu } from '@/routes';
 import { setUserConfig } from '@/store/slices/auth';
-import { findFirstMenu } from '@/utilities/common';
 
 const contextPath = import.meta.env.VITE_CONTEXT_PATH || '/';
 // Định nghĩa kiểu dữ liệu cho tham số children là ReactNode
@@ -75,25 +74,10 @@ const PageLayout = () => {
     localStorage.setItem(LOCAL_STORAGE.COLLAPSED_MENU, newLocalStorageCollapseValue);
   }
 
-  function onChangeMenu(item: any) {
-    const newMenu = user.config?.menuSidebar[item?.name];
-    const finUrlMenu = findFirstMenu(newMenu);
-    navigate(finUrlMenu.url);
-    localStorage.setItem('activeMenu', item.name);
-    dispatch(
-      setUserConfig({
-        config: {
-          ...user.config,
-          menuUser: newMenu || []
-        }
-      })
-    );
-  }
-
   return (
     <>
       <Layout style={{ height: '100vh' }}>
-        <Headers ref={headerRef} onChange={handleChangeCollapse} onChangeMenu={onChangeMenu} />
+        <Headers ref={headerRef} onChange={handleChangeCollapse} />
         <Layout>
           <SiderBar ref={sideBarRef} mainMenu={mainMenu} bottomMenu={bottomMenu} />
           <Layout>

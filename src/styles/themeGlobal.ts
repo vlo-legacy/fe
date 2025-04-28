@@ -7,7 +7,7 @@ export enum Theme {
 }
 export const themes: { [key: string]: { [key: string]: string } } = {
   [Theme.Primary]: {
-    '--gt-base-color': '#1b524f',
+    '--gt-base-color': '#F3F5F9',
     '--gt-primary-color-rgb': '27, 82, 79' /** #1b594f*/,
     '--gt-primary-color': 'rgb(var(--gt-primary-color-rgb))',
     '--gt-success-color': '#52c41a',
@@ -18,10 +18,10 @@ export const themes: { [key: string]: { [key: string]: string } } = {
     '--gt-submit-color': '#2b5654',
     '--gt-form-item-label-color': '#4b0310',
     '--gt-light-green-color': '#dcf0cc',
-    '--gt-active-bg-color-rgb': 'rgb(0, 164, 126)',
+    '--gt-active-bg-color-rgb': 'white',
     '--gt-active-bg-color': 'var(--gt-active-bg-color-rgb)',
     '--gt-container-bg-color': '#fff',
-    '--gt-hover-text-color': '#ffe457',
+    '--gt-hover-text-color': '#9333EA',
     '--gt-header-grid-bg-color': '#cbeaca',
     '--gt-base-foreground-color': '#ffffffde',
     '--gt-base-border-color': '#cccccc',

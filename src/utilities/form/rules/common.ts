@@ -35,7 +35,7 @@ export const ruleRequired: Rule = {
         : !!value;
     return hasValue ? Promise.resolve() : Promise.reject();
   },
-  message: 'Đây là trường bắt buộc!'
+  message: 'Không được để trống!'
 };
 
 export const ruleMinLength = (minLength: number): Rule => ({

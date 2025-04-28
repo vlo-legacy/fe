@@ -1,6 +1,5 @@
 export interface HeaderProps {
   onChange: (newState: boolean) => void;
-  onChangeMenu: (newState: boolean) => void;
 }
 
 export interface HeaderRef {
@@ -11,7 +10,7 @@ export interface ModalChangePasswordProps {
   open: boolean;
   onClose: () => void;
   isFirst?: boolean;
-  title?: string
+  title?: string;
 }
 
 export interface ModalThongTinCaNhanProps {
@@ -35,7 +34,6 @@ export interface dataUser {
   position: string;
   nameUnitManagement: string;
 }
-
 
 export interface PopoverNotificationProps {
   children: React.ReactNode;
