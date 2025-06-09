@@ -10,8 +10,6 @@ import {
   useNavigate
 } from 'react-router-dom';
 import Breadcumbs from './Breadcumbs';
-import Footer from './Footer';
-import Headers from './Header';
 import { HeaderRef } from './Header/types';
 import SiderBar from './SiderBar';
 import { MenuItem, SideBarRef } from './SiderBar/types';
@@ -20,7 +18,7 @@ import { LOCAL_STORAGE } from '@/constants/common';
 import { CollapsedStatusEnums } from '@/constants/enums';
 import { useAppDispatch } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
-// import PhanCongHoSo from '@/pages/PhanCongHoSo';
+import useTheme from '@/hooks/useTheme';
 import NotFound from '@/pages/404';
 import App from '@/pages/App';
 import LoginForm from '@/pages/Login';
@@ -38,6 +36,7 @@ const PageLayout = () => {
   const headerRef = useRef<HeaderRef>(null);
   const user = useAccountLogin();
   const navigate = useNavigate();
+  const { theme, selectTheme } = useTheme();
   const activeMenu = localStorage.getItem('activeMenu') || '';
   useEffect(() => {
     dispatch(
@@ -77,7 +76,6 @@ const PageLayout = () => {
   return (
     <>
       <Layout style={{ height: '100vh' }}>
-        <Headers ref={headerRef} onChange={handleChangeCollapse} />
         <Layout>
           <SiderBar ref={sideBarRef} mainMenu={mainMenu} bottomMenu={bottomMenu} />
           <Layout>
@@ -85,7 +83,6 @@ const PageLayout = () => {
             <Content className='m-0 p-0 rounded-none'>
               <Outlet />
             </Content>
-            <Footer />
           </Layout>
         </Layout>
       </Layout>

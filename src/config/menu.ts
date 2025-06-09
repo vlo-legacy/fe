@@ -22,5 +22,6 @@ export const MenuConfig = [
     url: '/quan-ly-tai-khoan',
     iconCls: 'UserOutlined',
     component: 'QuanLyTaiKhoan'
-  }
+  },
+  
 ];

@@ -1,6 +1,7 @@
 .gt-sider {
   // height: calc(100vh - var(--gt-footer-height));
   height: calc(100%);
+  background-color: #fff;
 
   .ant-layout-sider-children {
     height: 100%;
@@ -19,7 +20,6 @@
         margin-left: 1rem;
         color: var(--gt-container-bg-color);
         font-size: 1rem;
-        font-weight: bold;
       }
     }
 
@@ -27,7 +27,7 @@
       flex-grow: 1;
       border-bottom: 1px solid #628381;
       overflow-y: auto;
-      background-color: var(--gt-base-color);
+      background-color: #fff;
       font-size: 14px;
     }
 
@@ -39,6 +39,14 @@
     .ant-menu-submenu-selected .ant-menu-submenu-title {
       background-color: var(--gt-active-bg-color);
     }
+  }
+
+  .logo {
+    background-image: url('/img/logo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    width: 30px;
+    height: 30px;
   }
 }
 
@@ -54,7 +62,7 @@
   }
 
   .ant-menu-title-content {
-    font-weight: 600;
+    font-weight: 500;
     flex: auto;
     overflow: hidden;
   }
@@ -73,7 +81,7 @@
 
 .gt-sider-main-menu-item {
   color: inherit;
-  font-weight: 600;
+  font-weight: 500;
   font-size: inherit;
   display: block !important;
 

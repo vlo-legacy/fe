@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { CaretRightOutlined } from '@ant-design/icons';
-import { Breadcrumb, Layout } from 'antd';
+import { BellOutlined, CaretRightOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import { Breadcrumb, Button, Layout } from 'antd';
+import { Avatar } from 'antd/lib';
 import { Helmet } from 'react-helmet';
 import './styles.less';
 import { useLocation } from '@/hooks';
@@ -32,7 +33,7 @@ const Breadcumbs: React.FC = () => {
 
   return (
     <div>
-      <Header className='gt-layout-header'>
+      <Header className='breadcumbs-layout-header'>
         <div className='heading'>
           <Helmet>
             <title>{lastestLabel}</title>
@@ -43,6 +44,12 @@ const Breadcumbs: React.FC = () => {
             separator={<CaretRightOutlined style={{ fontSize: '14px' }} />}
             items={labels.map((item) => ({ title: item, key: item }))}
           />
+        </div>
+
+        <div className='flex items-center gap-5'>
+          <Button icon={<BellOutlined style={{ fontSize: '18px' }} />} style={{ border: 'none' }} />
+          <Button icon={<SettingOutlined style={{ fontSize: '18px' }} />} style={{ border: 'none' }} />
+          <Avatar icon={<UserOutlined style={{ fontSize: '18px' }} />} />
         </div>
       </Header>
     </div>

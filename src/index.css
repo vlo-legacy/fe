@@ -93,7 +93,7 @@ html *::-webkit-scrollbar-track-piece,
   --gt-base-border-color: #cccccc;
   --gt-base-color: #1b524f;
   --gt-base-pading: 8px;
-  --gt-header-height: 37px;
+  --gt-header-height: 47px;
   --gt-logo-height: 61px;
   --gt-drawer-header-hight: 40px;
   --gt-drawer-width: calc(100vw - 80px);
