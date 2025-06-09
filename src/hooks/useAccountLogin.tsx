@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import * as AntdIcons from '@ant-design/icons';
 import { useAppDispatch } from './useAppDispatch';
 import { useAppSelector } from './useAppSelector';
+import { MenuConfig } from '@/config';
 import { componentMap } from '@/routes';
 // import DemoDocumentEditor from '@/pages/DocumentEditor';
 // import { componentMap } from '@/routes';
@@ -20,7 +21,7 @@ export default function useAccountLogin() {
   const chuKy = currentUser?.chuKy;
   const config = userState?.config;
 
-  const currentMenu = generateRoutes(config?.menuUser);
+  const currentMenu = generateRoutes(MenuConfig);
   function signOut() {
     dispatch(setUserInfo(undefined));
     logout();

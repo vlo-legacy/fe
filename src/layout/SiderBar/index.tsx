@@ -95,6 +95,11 @@ const SiderBar = forwardRef(function SiderBar({ mainMenu, bottomMenu }: SideBarP
       collapsed={collapsed}
       width={collapsed ? 80 : 280}
     >
+      <div className='flex items-center px-6 py-4 gap-2 cursor-pointer'>
+        <div className='logo' />
+        <div className='text-2xl font-medium'>VLO CMS</div>
+      </div>
+
       <Spin
         spinning={menuLoading}
         className='h-full flex items-center justify-center'
@@ -118,7 +123,7 @@ const SiderBar = forwardRef(function SiderBar({ mainMenu, bottomMenu }: SideBarP
         onClick={(e) => handleClickMenuItem(e.key)}
       />
 
-      <Menu
+      {/* <Menu
         mode='inline'
         theme='dark'
         className='gt-sidebar-bottom-menu'
@@ -128,7 +133,18 @@ const SiderBar = forwardRef(function SiderBar({ mainMenu, bottomMenu }: SideBarP
         selectedKeys={selectionMenu}
         items={bottomMenu}
         onClick={(e) => handleClickMenuItem(e.key)}
-      />
+      /> */}
+
+      {/* <div className='border-t px-4 py-2 dark:border-slate-800'>
+        <div className='flex items-center gap-3'>
+          <Avatar size={50}></Avatar>
+          <div className='flex flex-col gap-0.5'>
+            <span className='text-sm font-medium dark:text-slate-200'>Admin</span>
+            <span className='text-xs text-slate-500 dark:text-slate-400'>admin@medicare.com</span>
+          </div>
+        </div>
+      </div> */}
+
       <ModalLichSuCapNhat ref$={refLichSuCapNhat$} />
       {/* <div className='gt-navbar-bg'></div> */}
     </Sider>

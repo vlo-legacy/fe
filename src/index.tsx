@@ -50,7 +50,7 @@ root.render(
       locale={viVN}
       theme={{
         token: {
-          colorPrimary: '#2B5654',
+          colorPrimary: '#24A85D',
           colorSuccess: '#52C41A',
           colorWarning: '#FAAD14',
           colorError: '#A9081C',
@@ -67,10 +67,13 @@ root.render(
             darkItemBg: 'var(--gt-base-color)',
             darkPopupBg: 'var(--gt-base-color)',
             darkSubMenuItemBg: 'var(--gt-base-color)',
-            darkItemColor: '#f7f7f7',
-            darkItemSelectedBg: 'var(--gt-active-bg-color)',
+            darkItemColor: '#494949',
+            darkItemSelectedBg: '#ECFDF5',
+            darkItemSelectedColor: 'var(--gt-hover-text-color)',
             darkItemHoverColor: 'var(--gt-hover-text-color)',
-            iconSize: 18,
+            darkItemHoverBg: '#E3E8ED',
+            iconSize: 20,
+            colorIcon: '#000',
             collapsedIconSize: 18
           },
           Layout: {
@@ -78,18 +81,28 @@ root.render(
             motionDurationMid: '500ms'
           },
           Table: {
-            borderColor: 'var(--gt-border-color)',
-            headerBg: '#CBEACA',
+            headerBg: '#fff',
             rowSelectedBg: 'rgb(219,235,221)',
             rowSelectedHoverBg: 'rgb(219,235,221)',
-            headerColor: '#075843',
+            headerColor: '#71717a',
             headerBorderRadius: 0,
             cellPaddingBlockSM: 4,
-            headerSortActiveBg: 'var(--gt-active-sort-bg-color)',
-            headerSortHoverBg: undefined
+            headerSortActiveBg: 'var(--gt-active-sort-bg-color)'
+          },
+          Input: {
+            colorPrimaryHover: '#939393',
+            activeBorderColor: '#000'
+          },
+          Select: {
+            colorPrimaryHover: '#939393',
+            activeBorderColor: '#000'
+          },
+          DatePicker: {
+            colorPrimaryHover: '#939393',
+            activeBorderColor: '#000'
           },
           Button: {
-            borderRadius: 3,
+            borderRadius: 4,
             defaultShadow: 'none',
             primaryShadow: 'none',
             dangerShadow: 'none'

@@ -11,7 +11,7 @@ import {
   DeleteOutlined,
   DownCircleOutlined,
   EditOutlined,
-  FileAddOutlined,
+  EyeOutlined,
   MenuOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -19,10 +19,7 @@ import { Dropdown, MenuProps, Tooltip } from 'antd';
 import { Space } from 'antd/lib';
 import { Button } from '../Button';
 import './styles.less';
-import { BUTTON_KEY } from '@/config';
-import { useAppSelector } from '@/hooks';
-import { AUTH_MANAGER, CLIEN_ROLES, USER_MENUS } from '@/store/config';
-import { checkPermission, findMenuKeyByPath, isSkipAuth } from '@/utilities/common';
+import { isSkipAuth } from '@/utilities/common';
 
 export interface TableActionProps {
   onViewDetail?: () => void;
@@ -60,9 +57,9 @@ export const TableAction = ({
   const skip = isSkipAuth(pathName);
   let menuKey = '';
   if (!skip) {
-    roles = useAppSelector((state) => state[AUTH_MANAGER][CLIEN_ROLES]);
-    const userMenus: any = useAppSelector((state) => state[AUTH_MANAGER][USER_MENUS]);
-    menuKey = findMenuKeyByPath(userMenus, location?.pathname);
+    // roles = useAppSelector((state) => state[AUTH_MANAGER][CLIEN_ROLES]);
+    // const userMenus: any = useAppSelector((state) => state[AUTH_MANAGER][USER_MENUS]);
+    // menuKey = findMenuKeyByPath(userMenus, location?.pathname);
   }
 
   // const permisionMenu = menu?.map((e: any) => ({
@@ -101,7 +98,7 @@ export const TableAction = ({
         )}
         {onViewDetail && (
           <Tooltip title='Chi tiết'>
-            <Button disabled={disabled?.view} onClick={onViewDetail} icon={<FileAddOutlined />} />
+            <Button disabled={disabled?.view} onClick={onViewDetail} icon={<EyeOutlined />} />
           </Tooltip>
         )}
         {onClone && (

@@ -2,14 +2,13 @@ import { ForwardedRef, forwardRef, useImperativeHandle, useState } from 'react';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { Layout } from 'antd';
 import HeaderMenu from './components/HeaderMenu';
-import Menu from './components/Menu';
 import './styles.less';
 import { HeaderProps, HeaderRef } from './types';
 import { Button } from '@/components/Atoms';
 
 const { Header } = Layout;
 
-const Headers = forwardRef(function Headers({ onChange, onChangeMenu }: HeaderProps, ref: ForwardedRef<HeaderRef>) {
+const Headers = forwardRef(function Headers({ onChange }: HeaderProps, ref: ForwardedRef<HeaderRef>) {
   const [collapsed, setCollapsed] = useState(false);
 
   useImperativeHandle(ref, () => ({
@@ -22,10 +21,6 @@ const Headers = forwardRef(function Headers({ onChange, onChangeMenu }: HeaderPr
     const newState = !collapsed;
     onChange(newState);
     setCollapsed(newState);
-  }
-
-  function handleChangeMenu(item: any) {
-    onChangeMenu(item)
   }
 
   return (
@@ -41,7 +36,6 @@ const Headers = forwardRef(function Headers({ onChange, onChangeMenu }: HeaderPr
             height: 'var(--gt-header-height)'
           }}
         />
-        <Menu onChangeMenu={handleChangeMenu} />
       </div>
 
       <HeaderMenu />

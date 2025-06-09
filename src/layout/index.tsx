@@ -10,8 +10,6 @@ import {
   useNavigate
 } from 'react-router-dom';
 import Breadcumbs from './Breadcumbs';
-import Footer from './Footer';
-import Headers from './Header';
 import { HeaderRef } from './Header/types';
 import SiderBar from './SiderBar';
 import { MenuItem, SideBarRef } from './SiderBar/types';
@@ -20,7 +18,7 @@ import { LOCAL_STORAGE } from '@/constants/common';
 import { CollapsedStatusEnums } from '@/constants/enums';
 import { useAppDispatch } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
-// import PhanCongHoSo from '@/pages/PhanCongHoSo';
+import useTheme from '@/hooks/useTheme';
 import NotFound from '@/pages/404';
 import App from '@/pages/App';
 import LoginForm from '@/pages/Login';
@@ -28,7 +26,6 @@ import ForgotPassword from '@/pages/Login/ForgotPassword';
 import ResetPassword from '@/pages/Login/ResetPassword';
 import { bottomMenu } from '@/routes';
 import { setUserConfig } from '@/store/slices/auth';
-import { findFirstMenu } from '@/utilities/common';
 
 const contextPath = import.meta.env.VITE_CONTEXT_PATH || '/';
 // Định nghĩa kiểu dữ liệu cho tham số children là ReactNode
@@ -39,6 +36,7 @@ const PageLayout = () => {
   const headerRef = useRef<HeaderRef>(null);
   const user = useAccountLogin();
   const navigate = useNavigate();
+  const { theme, selectTheme } = useTheme();
   const activeMenu = localStorage.getItem('activeMenu') || '';
   useEffect(() => {
     dispatch(
@@ -75,25 +73,9 @@ const PageLayout = () => {
     localStorage.setItem(LOCAL_STORAGE.COLLAPSED_MENU, newLocalStorageCollapseValue);
   }
 
-  function onChangeMenu(item: any) {
-    const newMenu = user.config?.menuSidebar[item?.name];
-    const finUrlMenu = findFirstMenu(newMenu);
-    navigate(finUrlMenu.url);
-    localStorage.setItem('activeMenu', item.name);
-    dispatch(
-      setUserConfig({
-        config: {
-          ...user.config,
-          menuUser: newMenu || []
-        }
-      })
-    );
-  }
-
   return (
     <>
       <Layout style={{ height: '100vh' }}>
-        <Headers ref={headerRef} onChange={handleChangeCollapse} onChangeMenu={onChangeMenu} />
         <Layout>
           <SiderBar ref={sideBarRef} mainMenu={mainMenu} bottomMenu={bottomMenu} />
           <Layout>
@@ -101,7 +83,6 @@ const PageLayout = () => {
             <Content className='m-0 p-0 rounded-none'>
               <Outlet />
             </Content>
-            <Footer />
           </Layout>
         </Layout>
       </Layout>

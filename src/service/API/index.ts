@@ -31,3 +31,5 @@ export * as GeometricElmsApi from './RoadDistanceGeometricElms';
 export * as AuxiliaryCommonApi from './auxiliary';
 
 export * as ConnectionsApi from './intersection/connections';
+
+export * as ChinhSachQuyDinhApi from './ChinhSachQuyDinh';

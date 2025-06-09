@@ -58,10 +58,6 @@ const LoginForm: React.FC = () => {
 
   return (
     <div className='form-login h-[100vh] w-full items-center justify-center'>
-      <label className='title-header'>
-        Hệ thống quản lý
-        <br /> kết cấu hạ tầng giao thông
-      </label>
       <div className='form-wapper'>
         <label className='title'> ĐĂNG NHẬP</label>
         <Form form={form} onFinish={handleSubmit}>

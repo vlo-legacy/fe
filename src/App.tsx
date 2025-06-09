@@ -29,7 +29,7 @@ export function App() {
   useAxiosInterceptor();
 
   const currentUrl = new URL(window.location.href);
-  const { createAuthState } = useAuth();
+  // const { createAuthState } = useAuth();
   const { loading } = useAppSelector(loadingStore);
   const isFirst = localStorage.getItem(LOCAL_STORAGE.FIRST_LOGIN);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
@@ -56,9 +56,9 @@ export function App() {
     }
   }, []);
 
-  useAsyncEffect(async () => {
-    await fetchUserInfo();
-  }, []);
+  // useAsyncEffect(async () => {
+  //   await fetchUserInfo();
+  // }, []);
   // const eventSource = new EventSource('https://test/sse');
   // eventSource.onmessage = (event) => {
   //   const data = JSON.parse(event.data);
@@ -67,18 +67,18 @@ export function App() {
   //     store.dispatch(checkUpdateDm({ danhMucKey: DanhMucEnums.Area, checkUpdate: true }));
   //   }
   // };
-  const fetchUserInfo = async () => {
-    try {
-      await createAuthState();
-      // if (authCode) {
-      // clearUrlSearchQuery();
-      // }
-    } catch (_) {
-      //
-    } finally {
-      //
-    }
-  };
+  // const fetchUserInfo = async () => {
+  //   try {
+  //     await createAuthState();
+  //     // if (authCode) {
+  //     // clearUrlSearchQuery();
+  //     // }
+  //   } catch (_) {
+  //     //
+  //   } finally {
+  //     //
+  //   }
+  // };
 
   useIdleTimer({
     timeout: 3600000,
