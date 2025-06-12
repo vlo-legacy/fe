@@ -84,7 +84,7 @@ root.render(
             headerBg: '#fff',
             rowSelectedBg: 'rgb(219,235,221)',
             rowSelectedHoverBg: 'rgb(219,235,221)',
-            headerColor: '#71717a',
+            headerColor: '#595959',
             headerBorderRadius: 0,
             cellPaddingBlockSM: 4,
             headerSortActiveBg: 'var(--gt-active-sort-bg-color)'

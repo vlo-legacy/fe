@@ -15,7 +15,7 @@ import {
   MenuOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Dropdown, MenuProps, Tooltip } from 'antd';
+import { Dropdown, MenuProps, Popconfirm, Tooltip } from 'antd';
 import { Space } from 'antd/lib';
 import { Button } from '../Button';
 import './styles.less';
@@ -129,16 +129,16 @@ export const TableAction = ({
             {/* }></Button> */}
           </Dropdown>
         )}
+        {anotherEvent}
         {onDelete && (
           <Tooltip title='Xóa'>
-            {/* <span className='pop-up-delete'>
-              <Popconfirm title='Xác nhận xóa' description='Bạn có chắc muốn xoá?' onConfirm={onDelete}> */}
-            <Button disabled={disabled?.delete} onClick={onDelete} icon={<DeleteOutlined />} />
-            {/* </Popconfirm>
-            </span> */}
+            <span className='pop-up-delete'>
+              <Popconfirm title='Xác nhận xóa' description='Bạn có chắc muốn xoá?' onConfirm={onDelete}>
+                <Button disabled={disabled?.delete} icon={<DeleteOutlined />} danger />
+              </Popconfirm>
+            </span>
           </Tooltip>
         )}
-        {anotherEvent}
       </Space>
     </div>
   );

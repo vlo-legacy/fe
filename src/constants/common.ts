@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 import quarterOfYear from 'dayjs/plugin/quarterOfYear';
+import { StatusEnums } from './enums';
 import { BaseDatePickerProps, BaseRangePickerProps } from '@/components/Atoms';
 import { PAGE_SIZE } from '@/utilities/pagination';
 
@@ -157,220 +158,18 @@ export const thangOptions = [
     value: 12
   }
 ];
-export const RoadMarkingsOptionType = [
-  {
-    label: 'Vạch dọc đường đơn',
-    value: 'LONGITUDINAL_SINGLE_LINE'
-  },
-  {
-    label: 'Vạch dọc đường đôi',
-    value: 'LONGITUDINAL_DOUBLE_LINE'
-  },
-  {
-    label: 'Vạch đi bộ',
-    value: 'WALKING_LINE'
-  },
-  {
-    label: 'Vạch giảm tốc',
-    value: 'SPEED_REDUCTION'
-  },
-  {
-    label: 'Vạch hình thoi',
-    value: 'DIAMOND_MARKING'
-  },
-  {
-    label: 'Vạch mũi tên chỉ hướng',
-    value: 'DIRECTION_ARROW'
-  },
-  {
-    label: 'Vạch dừng xe',
-    value: 'STOP_LINE'
-  }
-];
 
-export const TypeSign = [
+export const statusOptions = [
   {
-    label: 'Khác',
-    value: 'OTHER'
+    label: 'Hoạt động',
+    value: StatusEnums.Active
   },
   {
-    label: 'Biển báo cấm',
-    value: 'PROHIBITION'
+    label: 'Tạm dừng',
+    value: StatusEnums.Inactive
   },
   {
-    label: 'Biển báo nguy hiểm và cảnh báo',
-    value: 'WARNING'
-  },
-  {
-    label: 'Biển hiệu lệnh',
-    value: 'MANDATORY'
-  },
-  {
-    label: 'Biển chỉ dẫn trên đường ô tô không phải là đường cao tốc',
-    value: 'INFORMATION_NON_HIGHWAY'
-  },
-  {
-    label: 'Biển phụ, biển viết bằng chữ',
-    value: 'SUPPLEMENTARY'
-  },
-  {
-    label: 'Biển chỉ dẫn trên đường cao tốc',
-    value: 'INFORMATION_HIGHWAY'
-  },
-  {
-    label: 'Tên phố',
-    value: 'STREET_NAME'
-  }
-];
-
-export const ShapeSign = [
-  {
-    label: 'Biển báo tròn',
-    value: 'CIRCULAR'
-  },
-  {
-    label: 'Biển báo bát giác',
-    value: 'OCTAGONAL'
-  },
-  {
-    label: 'Biển báo tam giác',
-    value: 'TRIANGULAR'
-  },
-  {
-    label: 'Biển báo hình chữ nhật',
-    value: 'RECTANGULAR'
-  }
-];
-
-export const dataFake = [
-  {
-    label: 'dataFake1',
-    value: 1
-  },
-  {
-    label: 'dataFake2',
-    value: 2
-  },
-  {
-    label: 'dataFake3',
-    value: 3
-  }
-];
-
-export const categoryUrlPath: { [key: string]: string } = {
-  roadLevel: 'road-level',
-  roadRank: 'road-rank',
-  typeCulvert: 'culvert-type',
-  roadType: 'road-type',
-  faceRoadStructure: 'face-road-structure',
-  planningLevel: 'planning-level',
-  technicallevel: 'technical-level'
-};
-
-// đánh giá trình trạng đường
-export const statusRoadReview = [
-  { id: 1, name: 'Tốt' },
-  { id: 2, name: 'Khá' },
-  { id: 3, name: 'Trung bình' },
-  { id: 4, name: 'Yếu' },
-  { id: 5, name: 'Xấu' },
-  { id: 6, name: 'Rất xấu' }
-];
-
-export const dynamicConfigProperty = [
-  { id: 1, name: 'Danh sách cầu lớn', desTable: 'bridge' },
-  { id: 2, name: 'Danh sách cầu khác', desTable: 'bridgeOther' }
-];
-
-export const PositionType: any = [
-  {
-    label: 'Trái',
-    value: 'LEFT'
-  },
-  {
-    label: 'Phải',
-    value: 'RIGHT'
-  },
-  {
-    label: 'Tim',
-    value: 'CENTER'
-  }
-];
-
-export const BelongsRoute: any = [
-  {
-    label: 'Tuyến chính',
-    value: 'MAIN'
-  },
-  {
-    label: 'Tuyến phụ',
-    value: 'SECONDARY'
-  }
-];
-
-export const LevelCrossingType: any = [
-  {
-    label: 'Đồng mức',
-    value: 'SAME_LEVEL'
-  },
-  {
-    label: 'Khác mức',
-    value: 'DIFFERENT_LEVEL'
-  }
-];
-
-export const CrossingDirection: any = [
-  {
-    label: 'Dọc',
-    value: 'LONGITUDINAL'
-  },
-  {
-    label: 'Ngang',
-    value: 'TRANSVERSE'
-  }
-];
-
-export const GuardingStatus: any = [
-  {
-    label: 'Có',
-    value: 'NO'
-  },
-  {
-    label: 'Không',
-    value: 'YES'
-  }
-];
-
-export const TypeObject: any = [
-  {
-    label: 'Đường',
-    value: 'ROAD'
-  },
-  {
-    label: 'Cầu lớn',
-    value: 'BIG_BRIDGE'
-  },
-  {
-    label: 'Cầu khác',
-    value: 'OTHER_BRIDGE'
-  },
-  {
-    label: 'Hầm đường bộ',
-    value: 'ROAD_TUNNEL'
-  },
-  {
-    label: 'Đường ngang(Giao cắt đường sắt)',
-    value: 'LEVEL_CROSSING'
-  }
-];
-
-export const DirectionType: any = [
-  {
-    label: 'Dọc',
-    value: 'LONGITUDINAL'
-  },
-  {
-    label: 'Ngang',
-    value: 'TRANSVERSE'
+    label: 'Ngừng hoạt động',
+    value: StatusEnums.Delete
   }
 ];

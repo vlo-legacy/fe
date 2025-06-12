@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import * as path from 'path';
 import { defineConfig, loadEnv } from 'vite';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 const fs = require('fs');
 
@@ -61,6 +62,12 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      // visualizer({
+      //   open: false,            // Tự động mở trình duyệt sau khi build
+      //   gzipSize: true,        // Hiển thị kích thước gzip
+      //   brotliSize: true,      // Hiển thị kích thước brotli
+      //   filename: 'dist/stats.html',
+      // }),
       {
         name: 'version-plugin',
         writeBundle() {

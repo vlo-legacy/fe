@@ -1,0 +1,124 @@
+import React, { useEffect, useState } from 'react';
+import { Col, Form, Row } from 'antd';
+import { footerDialog, getTitleDialogByAction } from '../helper';
+import { BankDialogProps } from '../type';
+import { Input, Modal, Select } from '@/components/Atoms';
+import { statusOptions } from '@/constants/common';
+import { ActionEnums, StatusEnums } from '@/constants/enums';
+import { QuanLyNganHangApi } from '@/service/API';
+import { ruleNoSpecialCharacter } from '@/utilities/form/rules/common';
+
+const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSuccess, action }) => {
+  const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = () => {
+    form.validateFields().then((values) => {
+      if (action === ActionEnums.Add) {
+        values.status = StatusEnums.Active;
+        handleAddBank(values);
+      }
+
+      if (action === ActionEnums.Edit) {
+        if (!data?.id) return;
+        values.id = data.id;
+        handleEditBank(values);
+      }
+    });
+  };
+
+  const handleClose = () => {
+    form.resetFields();
+    close();
+  };
+
+  async function handleAddBank(newBank: QuanLyNganHangApi.Bank) {
+    try {
+      setLoading(true);
+      const res = await QuanLyNganHangApi.postBank(newBank);
+      if (res.data) {
+        onSuccess('Thêm ngân hàng thành công');
+      }
+    } catch (error) {
+      //
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleEditBank(updatedBank: QuanLyNganHangApi.Bank) {
+    if (!data?.id) return;
+
+    try {
+      setLoading(true);
+      const res = await QuanLyNganHangApi.putBank(updatedBank, data?.id);
+      if (res.data) {
+        onSuccess('Cập nhật ngân hàng thành công');
+      }
+    } catch (error) {
+      //
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (data && open) {
+      form.setFieldsValue(data);
+    }
+  }, [data, open]);
+
+  return (
+    <Modal
+      title={getTitleDialogByAction(action)}
+      loading={loading}
+      onCancel={() => handleClose()}
+      footer={footerDialog(handleSubmit, handleClose, action)}
+      width='max(30%, 600px)'
+      open={open}
+    >
+      <Form layout='vertical' form={form} disabled={action === ActionEnums.View}>
+        <Row gutter={[16, 16]}>
+          <Col xl={24} lg={24} md={24} sm={24} xs={24}>
+            <Input
+              label='Tên ngân hàng'
+              name='name'
+              placeholder='Nhập tên đầy đủ của ngân hàng'
+              required
+              rules={[ruleNoSpecialCharacter]}
+            />
+          </Col>
+          <Col xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Input
+              label='Mã ngân hàng'
+              name='code'
+              placeholder='Nhập mã ngân hàng'
+              required
+              rules={[ruleNoSpecialCharacter]}
+            />
+          </Col>
+          <Col xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Input
+              label='Mã SWIFT'
+              name='swiftCode'
+              placeholder='Nhập mã SWIFT'
+              required
+              rules={[ruleNoSpecialCharacter]}
+            />
+          </Col>
+          <Col xl={24} lg={24} md={24} sm={24} xs={24}>
+            <Input label='URL ảnh logo' name='imageUrl' placeholder='Nhập URL ảnh logo' required />
+          </Col>
+
+          {action !== ActionEnums.Add && (
+            <Col xl={24} lg={24} md={24} sm={24} xs={24}>
+              <Select label='Trạng thái' name='status' placeholder='Chọn trạng thái' options={statusOptions} />
+            </Col>
+          )}
+        </Row>
+      </Form>
+    </Modal>
+  );
+};
+
+export default DialogQLNganHang;

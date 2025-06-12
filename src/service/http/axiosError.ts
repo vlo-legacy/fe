@@ -162,8 +162,9 @@ export function handleAxiosError(axiosError: AxiosError, errorMessageMode: Servi
       // Unsuccessful request error
       Boolean(axiosError.response),
       () => {
+        debugger;
         const errorCode: ErrorStatus = (axiosError.response?.status as ErrorStatus) || 'DEFAULT';
-        const msg = axiosError.response?.data?.errorDetail || ERROR_STATUS[errorCode];
+        const msg = axiosError.response?.data?.message || ERROR_STATUS[errorCode];
         Object.assign(error, { code: errorCode, msg });
       }
     ]

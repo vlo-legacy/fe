@@ -1,7 +1,7 @@
 export enum StatusEnums {
   Active = 'ACTIVE',
   Inactive = 'INACTIVE',
-  Delete = 'DELETE'
+  Delete = 'DELETED'
 }
 
 export enum NotificationEnums {
