@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
+import { clearAllStorage } from './localStorage';
 import { LOCAL_STORAGE } from '@/constants/common';
-import { localUrl, qtudApiUrl } from '@/service';
 import { modal } from '@/staticAlert';
 
 export const logoutExpired = () => {
@@ -57,9 +57,6 @@ export const getRemainWorkingTimes = () => {
 };
 
 export const logout = () => {
-  localStorage.setItem(LOCAL_STORAGE.ACCESS_TOKEN, '');
-  localStorage.setItem(LOCAL_STORAGE.COLLAPSED_MENU, '');
-  sessionStorage.clear();
-  const logoutURL = `/logout`;
-  if (window.location.pathname != logoutURL) window.location.href = logoutURL;
+  clearAllStorage();
+  window.location.reload();
 };

@@ -1,9 +1,9 @@
 import React, { Suspense, createElement, useEffect, useMemo, useRef } from 'react';
 import { Layout } from 'antd';
 import {
+  Navigate,
   Outlet,
   Route,
-  RouteObject,
   RouterProvider,
   createBrowserRouter,
   createRoutesFromElements,
@@ -13,6 +13,8 @@ import Breadcumbs from './Breadcumbs';
 import { HeaderRef } from './Header/types';
 import SiderBar from './SiderBar';
 import { MenuItem, SideBarRef } from './SiderBar/types';
+import PrivateRoute from '@/PrivateRoute';
+import { PublicRoute } from '@/PublicRoute';
 import LoadComponentFallback from '@/components/Atoms/LoadComponentFallback';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { CollapsedStatusEnums } from '@/constants/enums';
@@ -20,10 +22,8 @@ import { useAppDispatch } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
 import useTheme from '@/hooks/useTheme';
 import NotFound from '@/pages/404';
-import App from '@/pages/App';
 import LoginForm from '@/pages/Login';
 import ForgotPassword from '@/pages/Login/ForgotPassword';
-import ResetPassword from '@/pages/Login/ResetPassword';
 import { bottomMenu } from '@/routes';
 import { setUserConfig } from '@/store/slices/auth';
 
@@ -92,7 +92,47 @@ const PageLayout = () => {
 const switchRoutes = (routes: MenuItem[]) =>
   createRoutesFromElements(
     <Route>
-      <Route element={<PageLayout />}>
+      <Route
+        index
+        path={'/login'}
+        element={
+          <PublicRoute>
+            <Suspense fallback={<LoadComponentFallback />}>
+              <LoginForm />
+            </Suspense>
+          </PublicRoute>
+        }
+        errorElement={<NotFound />}
+      />
+
+      <Route
+        path='/'
+        element={
+          <PublicRoute>
+            <Navigate to='/login' replace />
+          </PublicRoute>
+        }
+      />
+
+      <Route
+        path='/forgotpw'
+        element={
+          <PublicRoute>
+            <Suspense fallback={<LoadComponentFallback />}>
+              <ForgotPassword />
+            </Suspense>
+          </PublicRoute>
+        }
+        errorElement={<NotFound />}
+      />
+
+      <Route
+        element={
+          <PrivateRoute>
+            <PageLayout />
+          </PrivateRoute>
+        }
+      >
         {routes.map((prop: MenuItem, key: number) => {
           return (
             <Route
@@ -107,76 +147,12 @@ const switchRoutes = (routes: MenuItem[]) =>
             ></Route>
           );
         })}
-        {handleGenerateRouterRecursive(routes)}
-        <Route path='*' element={<NotFound notFound />} />
       </Route>
-      <Route
-        path='/logout'
-        element={
-          <Suspense fallback={<LoadComponentFallback />}>
-            <LoginForm />
-          </Suspense>
-        }
-        errorElement={<NotFound />}
-      />
-      <Route
-        path='/forgotpw'
-        element={
-          <Suspense fallback={<LoadComponentFallback />}>
-            <ForgotPassword />
-          </Suspense>
-        }
-        errorElement={<NotFound />}
-      />
-      <Route
-        path='/resetPassword'
-        element={
-          <Suspense fallback={<LoadComponentFallback />}>
-            <ResetPassword />
-          </Suspense>
-        }
-        errorElement={<NotFound />}
-      />
 
-      <Route
-        path='/'
-        element={
-          <Suspense fallback={<LoadComponentFallback />}>
-            <App />
-          </Suspense>
-        }
-        errorElement={<NotFound />}
-      />
+      <Route path='*' element={<NotFound notFound />} />
     </Route>
   );
 
-function handleGenerateRouterRecursive(routes: MenuItem[]): any {
-  const finalRouters: RouteObject[] = [];
-  const mapRouter = (routes: any) => {
-    routes.forEach((prop: MenuItem, key: number) => {
-      if (prop.children) {
-        mapRouter(prop.children);
-      } else {
-        finalRouters.push(
-          (
-            <Route
-              path={`${prop.key?.substring(0, prop.key?.includes('?') ? prop.key?.indexOf('?') : prop.key.length)}`}
-              key={key}
-              errorElement={<NotFound />}
-              element={
-                prop.component && (
-                  <Suspense fallback={<LoadComponentFallback />}>{createElement(prop.component)}</Suspense>
-                )
-              }
-            />
-          ) as RouteObject
-        );
-      }
-    });
-  };
-  mapRouter(routes);
-  return finalRouters;
-}
 const AuthLayout: React.FC = () => {
   //TODO: logic dynamic router here
   const user = useAccountLogin();

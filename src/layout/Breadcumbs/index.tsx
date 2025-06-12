@@ -11,6 +11,7 @@ import './styles.less';
 import { useLocation } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
 import { MenuItem } from '@/layout/SiderBar/types';
+import { logout } from '@/utilities/auth';
 
 const { Header } = Layout;
 // 330.3;
@@ -61,7 +62,10 @@ const Breadcumbs: React.FC = () => {
       key: '3',
       type: 'item',
       label: 'Đăng xuất',
-      icon: <LogoutOutlined />
+      icon: <LogoutOutlined />,
+      onClick: () => {
+        logout();
+      }
     }
   ];
 

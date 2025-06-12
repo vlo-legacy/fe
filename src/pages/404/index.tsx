@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Typography } from 'antd';
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom';
 import LoadComponentFallback from '@/components/Atoms/LoadComponentFallback';
-import { LOCAL_STORAGE } from '@/constants/common';
 import useAuth from '@/hooks/useAuth';
-import { qtudApiUrl } from '@/service';
 import { isDev } from '@/utilities/env';
 
 export default function NotFound({ notFound }: { notFound?: boolean }) {
@@ -103,7 +101,7 @@ export default function NotFound({ notFound }: { notFound?: boolean }) {
       <div
         style={{
           height: 'calc(100vh - 37px)',
-          backgroundColor: '#e6939f40',
+          backgroundColor: '',
           textAlign: 'center',
           paddingTop: '5%'
         }}
@@ -112,10 +110,8 @@ export default function NotFound({ notFound }: { notFound?: boolean }) {
         <Typography.Title level={1} style={{ color: '#f87171', fontSize: '6rem', margin: 0 }}>
           404
         </Typography.Title>
-        <Typography.Title level={3} style={{ color: 'white', marginTop: '-1rem' }}>
-          Đường dẫn không hợp lệ!
-        </Typography.Title>
-        <p className='text-gray-400 text-lg mb-4'>Trang bạn đang tìm không tồn tại hoặc đã bị xoá.</p>
+        <Typography.Text className='text-red-500 text-lg'>Đường dẫn không hợp lệ!</Typography.Text>
+        <p className='text-red-500 text-lg mb-4'>Trang bạn đang tìm không tồn tại hoặc đã bị xoá.</p>
         <a
           href='/'
           className='mt-4 px-6 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-md transition duration-300'

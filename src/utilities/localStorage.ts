@@ -1,5 +1,4 @@
-export const ACCESS_TOKEN = 'access-token';
-export const AUTHENTICATOR = 'mkt-authen';
+import { LOCAL_STORAGE } from '@/constants/common';
 
 export const setStorageByName = (key: string, value: any) => {
   window.localStorage.setItem(key, value);
@@ -21,14 +20,14 @@ export const clearAllStorage = () => {
 // authen by localStorage
 
 export const getAuthenticator = () => {
-  const item: any = window.localStorage.getItem(AUTHENTICATOR);
-  return JSON.parse(item);
+  const accessToken: any = window.localStorage.getItem(LOCAL_STORAGE.ACCESS_TOKEN);
+  return accessToken;
 };
 
 export const setAuthenticator = (value: any) => {
-  setStorageByName(AUTHENTICATOR, JSON.stringify(value));
+  setStorageByName(LOCAL_STORAGE.ACCESS_TOKEN, value);
 };
 
 export const clearAccessToken = () => {
-  window.localStorage.removeItem(AUTHENTICATOR);
+  window.localStorage.removeItem(LOCAL_STORAGE.ACCESS_TOKEN);
 };
