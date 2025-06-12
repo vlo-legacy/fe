@@ -9,14 +9,14 @@ export const MenuConfig = [
     iconCls: 'HomeOutlined',
     component: 'Dashboard'
   },
-  {
-    name: '01.02',
-    description: 'Chính sách và quy định',
-    id: nanoid(),
-    url: '/chinh-sach-va-quy-dinh',
-    iconCls: 'BookOutlined',
-    component: 'ChinhSachVaQuyDinh'
-  },
+  // {
+  //   name: '01.02',
+  //   description: 'Chính sách và quy định',
+  //   id: nanoid(),
+  //   url: '/chinh-sach-va-quy-dinh',
+  //   iconCls: 'BookOutlined',
+  //   component: 'ChinhSachVaQuyDinh'
+  // },
   {
     name: '01.03',
     description: 'Quản lý danh sách ngân hàng',

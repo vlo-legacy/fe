@@ -1,8 +1,7 @@
 import React from 'react';
 import { Form, message } from 'antd';
 import './index.less';
-import { Button, Input, InputPassword } from '@/components/Atoms';
-import Checkbox from '@/components/Atoms/Checkbox';
+import { Button, Input } from '@/components/Atoms';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { Login } from '@/service/API';
 
@@ -20,7 +19,7 @@ const ForgotPassword: React.FC = () => {
   };
 
   const handleBack = () => {
-    window.location.href = '/logout';
+    window.location.href = '/';
   };
 
   return (

@@ -1,10 +1,12 @@
 import React from 'react';
-import { Form, message } from 'antd';
-import './index.less';
-import { Button, Input, InputPassword } from '@/components/Atoms';
+import { LockOutlined, LoginOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons';
+import { Card, Form, message } from 'antd';
+import { Link } from 'react-router-dom';
+import { Button, Input } from '@/components/Atoms';
 import Checkbox from '@/components/Atoms/Checkbox';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { Login } from '@/service/API';
+import { setAuthenticator } from '@/utilities/localStorage';
 
 interface LoginFormData {
   username: string;
@@ -56,66 +58,120 @@ const LoginForm: React.FC = () => {
     window.location.href = '/forgotpw';
   };
 
+  const fakeLogin = () => {
+    setAuthenticator('1234567890');
+    window.location.reload();
+  };
+
   return (
-    <div className='form-login h-[100vh] w-full items-center justify-center'>
-      <div className='form-wapper'>
-        <label className='title'> ĐĂNG NHẬP</label>
-        <Form form={form} onFinish={handleSubmit}>
-          <Form.Item className='h-[56px]'>
-            <label className='font-semibold leading-none text-[#2b5654]'>
-              Tài khoản<span className='text-red-500'>*</span>
-            </label>
-            <Input
-              prefix={<img src='/svg/user.svg' alt='User' width={20} height={20} />}
-              className='w-full border-[#2b5654] color-[#2b5654]'
-              placeholder='Nhập tên tài khoản'
-              label=''
-              name='username'
-              size='large'
-              rules={[
-                {
-                  required: true,
-                  message: 'Tài khoản bắt buộc!'
-                }
-              ]}
-            />
-          </Form.Item>
-          <Form.Item className='h-[80px]'>
-            <label className='font-semibold leading-none text-[#2b5654]'>
-              Mật khẩu<span className='text-red-500'>*</span>
-            </label>
-            <InputPassword
-              prefix={<img src='/svg/key.svg' alt='User' width={20} height={20} />}
-              className='w-full mb-4 border-[#2b5654] color-[#2b5654]'
-              type='password'
-              name='password'
-              label=''
-              size='large'
-              rules={[
-                {
-                  required: true,
-                  message: 'Mật khẩu bắt buộc!'
-                }
-              ]}
-            />
-          </Form.Item>
-          <Button className='w-full rounded-md mb-4' size='large' type='primary' htmlType='submit'>
-            Đăng nhập
-          </Button>
-          <Form.Item className='h-[20px]'>
-            <div className='flex items-center justify-between'>
-              <Checkbox
-                style={{ color: '#2b5654' }}
-                name='rememberMe'
-                className='checkbox'
-                label=' Ghi nhớ đăng nhập'
-              />
-              <Button style={{ color: '#2b5654' }} type='link' className='btn-forgot' onClick={handleForgotPassword}>
-                Quên mật khẩu?
-              </Button>
+    <div className='min-h-screen bg-gradient-to-br from-emerald-50 via-white to-slate-50 flex items-center justify-center p-4'>
+      <div className='w-full max-w-lg'>
+        {/* Login Card - Enhanced */}
+        <Card className='border-0 shadow-xl bg-white/80 backdrop-blur-sm'>
+          <div className='text-center pb-6'>
+            <div className='text-xl font-bold text-slate-800 flex items-center justify-center gap-2'>
+              <div className='w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center'>
+                <LockOutlined className='w-4 h-4 text-emerald-600' />
+              </div>
+              Đăng Nhập Hệ Thống
             </div>
-          </Form.Item>
-        </Form>
+            <div className='text-slate-600'>Vui lòng nhập thông tin để truy cập bảng điều khiển</div>
+          </div>
+
+          <div className='space-y-6'>
+            <div className='space-y-2'>
+              <label htmlFor='username' className='text-sm font-medium text-slate-700 flex items-center gap-2'>
+                <UserOutlined className='w-4 h-4 text-emerald-600' />
+                Tên đăng nhập
+              </label>
+              <Input
+                type='text'
+                name='username'
+                label=''
+                placeholder='Nhập tên đăng nhập của bạn'
+                className='custom-input h-12 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 bg-slate-50 focus:bg-white transition-all duration-200 placeholder-opacity-70'
+                required
+              />
+            </div>
+
+            <div className='space-y-2'>
+              <label htmlFor='password' className='text-sm font-medium text-slate-700 flex items-center gap-2'>
+                <LockOutlined className='w-4 h-4 text-emerald-600' />
+                Mật khẩu
+              </label>
+              <Input
+                type='password'
+                name='password'
+                label=''
+                placeholder='Nhập mật khẩu của bạn'
+                className='custom-input h-12 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 bg-slate-50 focus:bg-white transition-all duration-200'
+                required
+              />
+            </div>
+
+            <div className='flex items-center justify-between'>
+              <div className='flex items-center space-x-2'>
+                <Checkbox
+                  id='remember'
+                  name='rememberMe'
+                  label='Ghi nhớ đăng nhập'
+                  className='border-slate-300 data-[state=checked]:bg-emerald-600 data-[state=checked]:border-emerald-600'
+                />
+              </div>
+              <Link
+                to='/admin/forgot-password'
+                className='text-sm text-emerald-600 hover:text-emerald-700 font-medium transition-colors'
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
+
+            <Button
+              type='primary'
+              htmlType='submit'
+              onClick={() => fakeLogin()}
+              className='w-full h-12 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]'
+            >
+              <LoginOutlined className='w-4 h-4 mr-2' />
+              Đăng Nhập Ngay
+            </Button>
+
+            {/* Support Section */}
+            <div className='text-center pt-2 border-t border-slate-200'>
+              <p className='text-sm text-slate-600'>
+                Cần hỗ trợ kỹ thuật?{' '}
+                <Link
+                  to='/admin/support'
+                  className='text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1'
+                >
+                  <PhoneOutlined className='w-3 h-3' />
+                  Liên hệ ngay
+                </Link>
+              </p>
+            </div>
+          </div>
+        </Card>
+
+        {/* Footer - Enhanced */}
+        <div className='text-center mt-8 space-y-3'>
+          <div className='flex items-center justify-center gap-2 text-sm text-slate-500'>
+            <div className='w-2 h-2 bg-emerald-500 rounded-full animate-pulse'></div>
+            <span>VLO Admin v2.1.0</span>
+          </div>
+          <div className='flex items-center justify-center gap-4 text-xs text-slate-600'>
+            <Link to='/admin/terms' className='hover:text-emerald-600 transition-colors'>
+              Điều khoản sử dụng
+            </Link>
+            <span className='text-slate-400'>•</span>
+            <Link to='/admin/privacy' className='hover:text-emerald-600 transition-colors'>
+              Chính sách bảo mật
+            </Link>
+            <span className='text-slate-400'>•</span>
+            <Link to='/admin/security' className='hover:text-emerald-600 transition-colors'>
+              Hướng dẫn bảo mật
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
