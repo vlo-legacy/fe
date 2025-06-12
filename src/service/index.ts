@@ -9,6 +9,7 @@ import { HttpRequestConfig } from './http/types';
 import { LOCAL_STORAGE, REQUEST_METHOD, STATUS } from '@/constants/common';
 import { logoutExpired } from '@/utilities/auth';
 import { deepMerge } from '@/utilities/object';
+import { handleAxiosError } from './http/axiosError';
 
 export const qtudApiUrl = `${import.meta.env.VITE_USER_API_URL}`;
 export const cmsApiUrl = `${import.meta.env.VITE_CMS_API_URL}`;
@@ -160,7 +161,7 @@ const defaultConfig: HttpRequestConfig = {
     // }
 
     // show error
-    // handleAxiosError(httpError as AxiosError, requestOptions?.errorMessageMode);
+    handleAxiosError(httpError as AxiosError, config.requestOptions?.errorMessageMode);
 
     // retry axios when error
     const retryRequest = new AxiosRetry();

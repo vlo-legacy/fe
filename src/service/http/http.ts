@@ -153,19 +153,22 @@ export class Http {
     return this.request<T>({ ...config, method: 'DELETE' }, options);
   }
 
+  patch<T>(config: AxiosRequestConfig, options?: RequestOptions): Promise<T> {
+    return this.request<T>({ ...config, method: 'PATCH' }, options);
+  }
+
   formData<T>(config: AxiosRequestConfig, options?: RequestOptions): Promise<T> {
     return this.request<T>(
       {
         ...config,
         method: 'POST',
         headers: {
-          'Content-Type': 'multipart/form-data',
+          'Content-Type': 'multipart/form-data'
         }
       },
       options
-    );;
+    );
   }
-
 
   uploadFile<T>(config: AxiosRequestConfig, params: UploadFileParams, options?: RequestOptions) {
     const formData = new window.FormData();

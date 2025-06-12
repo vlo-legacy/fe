@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { BellOutlined, CaretRightOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
-import { Breadcrumb, Button, Layout } from 'antd';
-import { Avatar } from 'antd/lib';
+import { BellOutlined, CaretRightOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import Avatar from 'antd/es/avatar';
+import Breadcrumb from 'antd/es/breadcrumb';
+import Button from 'antd/es/button';
+import Dropdown from 'antd/es/dropdown/dropdown';
+import Layout from 'antd/es/layout';
+import type { MenuProps } from 'antd/lib/menu';
 import { Helmet } from 'react-helmet';
 import './styles.less';
 import { useLocation } from '@/hooks';
@@ -9,7 +13,7 @@ import useAccountLogin from '@/hooks/useAccountLogin';
 import { MenuItem } from '@/layout/SiderBar/types';
 
 const { Header } = Layout;
-
+// 330.3;
 const Breadcumbs: React.FC = () => {
   const defaultLabels = [''];
   const { pathname } = useLocation();
@@ -31,6 +35,36 @@ const Breadcumbs: React.FC = () => {
     setLabels(activeLabelArr.length > 0 ? activeLabelArr : defaultLabels);
   }, [pathname, menu.length]);
 
+  const items: MenuProps['items'] = [
+    {
+      key: '1',
+      type: 'group',
+      label: (
+        <div className='flex items-center justify-start gap-2 p-2'>
+          <div className='flex flex-col space-y-0.5'>
+            <span className='text-sm font-medium text-gray-700'>Admin</span>
+            <span className='text-xs text-slate-500'>admin@vlo.com.vn</span>
+          </div>
+        </div>
+      )
+    },
+    {
+      type: 'divider'
+    },
+    {
+      key: '2',
+      type: 'item',
+      label: 'Thông tin cá nhân',
+      icon: <UserOutlined />
+    },
+    {
+      key: '3',
+      type: 'item',
+      label: 'Đăng xuất',
+      icon: <LogoutOutlined />
+    }
+  ];
+
   return (
     <div>
       <Header className='breadcumbs-layout-header'>
@@ -49,7 +83,15 @@ const Breadcumbs: React.FC = () => {
         <div className='flex items-center gap-5'>
           <Button icon={<BellOutlined style={{ fontSize: '18px' }} />} style={{ border: 'none' }} />
           <Button icon={<SettingOutlined style={{ fontSize: '18px' }} />} style={{ border: 'none' }} />
-          <Avatar icon={<UserOutlined style={{ fontSize: '18px' }} />} />
+          <Dropdown
+            menu={{ items }}
+            trigger={['click']}
+            placement='bottomRight'
+            arrow
+            className='cursor-pointer leading-4'
+          >
+            <Avatar icon={<UserOutlined style={{ fontSize: '18px' }} />} />
+          </Dropdown>
         </div>
       </Header>
     </div>

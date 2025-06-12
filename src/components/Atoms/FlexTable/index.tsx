@@ -56,8 +56,6 @@ export const FlexTable: React.FC<TableProps> = ({ className, onChange, columns, 
     });
   }, [columns]);
 
-  const rowClassName = (record: any, index: number) => (index % 2 === 0 ? 'even-row' : 'odd-row');
-
   const handlerChangePagination = (page: number, size: number) => {
     if (pagination && pagination.onChange) {
       if (size !== pagination.pageSize) {
@@ -71,8 +69,7 @@ export const FlexTable: React.FC<TableProps> = ({ className, onChange, columns, 
   return (
     <div className='flex-1 overflow-auto' style={{ maxHeight: height || 'auto' }}>
       <AntTable
-        className={classNames('gt-flex-table', className)}
-        rowClassName={rowClassName}
+        className={classNames('gt-flex-table min-h-[500px]', className)}
         rowKey='id'
         size='small'
         bordered

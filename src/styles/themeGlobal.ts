@@ -7,7 +7,7 @@ export enum Theme {
 }
 export const themes: { [key: string]: { [key: string]: string } } = {
   [Theme.Primary]: {
-    '--gt-base-color': '#F3F5F9',
+    '--gt-base-color': '#24A85D',
     '--gt-primary-color-rgb': '27, 82, 79' /** #1b594f*/,
     '--gt-primary-color': 'rgb(var(--gt-primary-color-rgb))',
     '--gt-success-color': '#52c41a',
