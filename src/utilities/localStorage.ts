@@ -26,11 +26,11 @@ export const getAuthenticator = () => {
 };
 
 export const setAuthenticator = (value: any) => {
-  setStorageByName(LOCAL_STORAGE.ACCESS_TOKEN, `Bearer ${value}`);
+  setStorageByName(LOCAL_STORAGE.SESSION_TOKEN, `${value}`);
 };
 
 export const clearAccessToken = () => {
-  window.localStorage.removeItem(LOCAL_STORAGE.ACCESS_TOKEN);
+  window.localStorage.removeItem(LOCAL_STORAGE.SESSION_TOKEN);
 };
 
 // user info by localStorage
