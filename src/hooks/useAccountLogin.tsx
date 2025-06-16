@@ -16,7 +16,6 @@ export default function useAccountLogin() {
   const currentUser = userState?.userInfo;
   const currentMenu = generateRoutes(MenuConfig);
 
-  console.log('userState::: ', userState);
   return {
     currentUser,
     currentMenu

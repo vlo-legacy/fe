@@ -7,13 +7,7 @@ import { UserState, setUserConfig, setUserInfo } from '@/store/slices/auth';
 import { loadingStore, startAuthLoading, stopAuthLoading } from '@/store/slices/loading';
 import { getRemainWorkingTimes, logout } from '@/utilities/auth';
 import { isDev } from '@/utilities/env';
-import {
-  getAuthenticator,
-  getUserInfo,
-  setAuthenticator,
-  setStorageByName,
-  setUserInfoStore
-} from '@/utilities/localStorage';
+import { getAuthenticator, getUserInfo, setStorageByName, setUserInfoStore } from '@/utilities/localStorage';
 import { checkExpiredSessionFlow, getSessionStoreFlow, setSessionFlow } from '@/utilities/sessionStorage';
 
 type AttributeType = {
@@ -46,10 +40,10 @@ interface MenuItem {
 export default function useAuth() {
   const dispatch = useAppDispatch();
   const { authLoading } = useAppSelector<any>(loadingStore);
-  const token = getAuthenticator();
 
   const initSessionFlow = async () => {
     const sessionFlow = getSessionStoreFlow();
+    const token = getAuthenticator();
 
     if (!sessionFlow) {
       await _getSessionFlow();
@@ -62,6 +56,8 @@ export default function useAuth() {
   };
 
   async function createAuthState() {
+    const token = getAuthenticator();
+
     if (token) {
       await _initUser();
     }
@@ -69,6 +65,8 @@ export default function useAuth() {
 
   const _initUser = async () => {
     const remainWorkingTimes = getRemainWorkingTimes();
+    const token = getAuthenticator();
+
     if (remainWorkingTimes && remainWorkingTimes < 60) {
       logout();
       return;
@@ -82,7 +80,7 @@ export default function useAuth() {
 
     try {
       dispatch(startAuthLoading());
-      _getJwt();
+      _getUserInfoBySession();
       !isDev && (await _savingAppVersion());
     } catch (_) {
       //
@@ -91,7 +89,9 @@ export default function useAuth() {
     }
   };
 
-  async function _getJwt() {
+  async function _getUserInfoBySession() {
+    const token = getAuthenticator();
+
     if (token && getUserInfo()) {
       _updateOtherInfo(getUserInfo()!);
       return;
@@ -103,7 +103,6 @@ export default function useAuth() {
         setUserInfoStore(res?.identity);
         _updateOtherInfo(res.identity);
         setStorageByName(LOCAL_STORAGE.EXPIRES_AT, res?.expires_at);
-        setAuthenticator(res?.tokenized);
       }
     } catch (_) {
       //

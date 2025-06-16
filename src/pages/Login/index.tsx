@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { LockOutlined, LoginOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons';
 import { Card, Form, message } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button, Input } from '@/components/Atoms';
 import Checkbox from '@/components/Atoms/Checkbox';
-import { LOCAL_STORAGE } from '@/constants/common';
 import { Login } from '@/service/API';
-import { setStorageByName } from '@/utilities/localStorage';
+import { setAuthenticator } from '@/utilities/localStorage';
 
 interface LoginFormData {
   identifier: string;
@@ -16,7 +15,6 @@ interface LoginFormData {
 const LoginForm: React.FC = () => {
   const [form] = Form.useForm<LoginFormData>();
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleSubmit = () => {
     form.validateFields().then((data) => {
@@ -37,8 +35,8 @@ const LoginForm: React.FC = () => {
       setLoading(true);
       const res = await Login.getSessionToken(params);
       if (res.session_token) {
-        setStorageByName(LOCAL_STORAGE.SESSION_TOKEN, res.session_token);
-        navigate('/trang-chu');
+        setAuthenticator(res.session_token);
+        window.location.reload();
       } else {
         message.error('Đăng nhập thất bại, vui lòng thử lại sau');
       }

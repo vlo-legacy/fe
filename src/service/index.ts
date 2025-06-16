@@ -1,6 +1,5 @@
 import { AxiosError, CustomParamsSerializer } from 'axios';
 import { isString } from 'lodash';
-import { nanoid } from 'nanoid';
 import { stringify } from 'qs';
 import { handleAxiosError } from './http/axiosError';
 import { AxiosRetry } from './http/axiosRetry';
@@ -9,8 +8,8 @@ import { Http } from './http/http';
 import { HttpRequestConfig } from './http/types';
 import { LOCAL_STORAGE, REQUEST_METHOD, STATUS } from '@/constants/common';
 import { logoutExpired } from '@/utilities/auth';
+import { getAuthenticator } from '@/utilities/localStorage';
 import { deepMerge } from '@/utilities/object';
-import { getStorageByName } from '@/utilities/localStorage';
 
 export const qtudApiUrl = `${import.meta.env.VITE_USER_API_URL}`;
 export const cmsApiUrl = `${import.meta.env.VITE_CMS_API_URL}`;
@@ -65,27 +64,14 @@ const defaultConfig: HttpRequestConfig = {
   },
   requestInterceptors: (config) => {
     const handleConfig = { ...config };
-
-    // Kratos auth token
-    if (handleConfig.headers && handleConfig.requestOptions?.authTokenType === 'Kratos') {
-      const sessionToken = getStorageByName(LOCAL_STORAGE.SESSION_TOKEN);
-      if (sessionToken) {
-        handleConfig.headers.Authorization = `Bearer ${sessionToken}`;
-      }
-
-      return config;
-    }
-
     if (handleConfig.headers) {
-      const token = localStorage.getItem(LOCAL_STORAGE.ACCESS_TOKEN) || '';
+      const token = getAuthenticator() || '';
       if (token && handleConfig.requestOptions?.withToken) {
-        handleConfig.headers.Authorization = `${token}`;
-        handleConfig.headers.traceId = `${nanoid(36)}`;
+        handleConfig.headers.Authorization = `Bearer ${token}`;
       } else {
         delete handleConfig.headers.Authorization;
       }
     }
-
     return config;
   },
   beforeRequestHook: (config, options) => {
@@ -276,11 +262,7 @@ export const cmsHttp = createHttp({
 });
 
 export const kratosHttp = createHttp({
-  baseURL: `${kratosApiUrl}`,
-  requestOptions: {
-    authTokenType: 'Kratos',
-    withToken: false
-  }
+  baseURL: `${kratosApiUrl}`
 });
 
 /**
