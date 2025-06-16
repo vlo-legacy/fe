@@ -10,15 +10,13 @@ import {
   Role,
   UserBasic,
   UserConfig,
-  UserInfo,
-  UserInfoDetail
+  UserInfo
 } from './types';
 import { WebHttp8701, WebHttpBase, personHttp, qtudHttp, webHttp } from '@/service';
 import { omitNil } from '@/utilities/object';
 
-export type { AuthModel, LanhDao, ParamsSearchLanhDao, Role, UserBasic, UserConfig, UserInfo, UserInfoDetail };
+export type { AuthModel, LanhDao, ParamsSearchLanhDao, Role, UserBasic, UserConfig, UserInfo };
 export const APP_CODE = `${import.meta.env.VITE_APP_CODE}`;
-
 
 export const getMe = () => {
   return WebHttp8701.get<Service.Response<any>>(

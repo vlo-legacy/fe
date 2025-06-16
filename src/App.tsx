@@ -6,6 +6,7 @@
  * contain code that should be seen on all pages. (e.g. navigation bar)
  *
  */
+import { useEffect } from 'react';
 import { Spin } from 'antd';
 import { useIdleTimer } from 'react-idle-timer';
 import { useAppSelector, useAxiosInterceptor } from './hooks';
@@ -51,9 +52,14 @@ export function App() {
       logout();
     }
   };
-  const { authLoading } = useAuth();
+  const { authLoading, initSessionFlow, createAuthState } = useAuth();
 
   useStaticAlert();
+
+  useEffect(() => {
+    initSessionFlow();
+    createAuthState();
+  }, []);
 
   return (
     <>

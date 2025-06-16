@@ -7,6 +7,14 @@ import { UserState, setUserConfig, setUserInfo } from '@/store/slices/auth';
 import { loadingStore, startAuthLoading, stopAuthLoading } from '@/store/slices/loading';
 import { getRemainWorkingTimes, logout } from '@/utilities/auth';
 import { isDev } from '@/utilities/env';
+import {
+  getAuthenticator,
+  getUserInfo,
+  setAuthenticator,
+  setStorageByName,
+  setUserInfoStore
+} from '@/utilities/localStorage';
+import { checkExpiredSessionFlow, getSessionStoreFlow, setSessionFlow } from '@/utilities/sessionStorage';
 
 type AttributeType = {
   URL: string[];
@@ -38,8 +46,22 @@ interface MenuItem {
 export default function useAuth() {
   const dispatch = useAppDispatch();
   const { authLoading } = useAppSelector<any>(loadingStore);
+  const token = getAuthenticator();
+
+  const initSessionFlow = async () => {
+    const sessionFlow = getSessionStoreFlow();
+
+    if (!sessionFlow) {
+      await _getSessionFlow();
+      return;
+    }
+
+    if (!!checkExpiredSessionFlow() && !token) {
+      await _getSessionFlow();
+    }
+  };
+
   async function createAuthState() {
-    const token = localStorage.getItem(LOCAL_STORAGE.ACCESS_TOKEN);
     if (token) {
       await _initUser();
     }
@@ -48,11 +70,10 @@ export default function useAuth() {
   const _initUser = async () => {
     const remainWorkingTimes = getRemainWorkingTimes();
     if (remainWorkingTimes && remainWorkingTimes < 60) {
-      //   logout();
-      //   return;
+      logout();
+      return;
     }
 
-    const token = localStorage.getItem(LOCAL_STORAGE.ACCESS_TOKEN);
     const maybeTokenUndefined = 'Bearer undefined';
     if (!token || token === maybeTokenUndefined) {
       logout();
@@ -61,9 +82,7 @@ export default function useAuth() {
 
     try {
       dispatch(startAuthLoading());
-      await _getMe();
-      await _getUserConfig();
-      _updateOtherInfo();
+      _getJwt();
       !isDev && (await _savingAppVersion());
     } catch (_) {
       //
@@ -72,59 +91,39 @@ export default function useAuth() {
     }
   };
 
-  const _getMe = async () => {
+  async function _getJwt() {
+    if (token && getUserInfo()) {
+      _updateOtherInfo(getUserInfo()!);
+      return;
+    }
+
     try {
-      const res = await Login.getUser();
-      const dataUser = res.data;
-      const dataUserStorage = {
-        id: dataUser?.id,
-        username: dataUser?.username || '',
-        fullName: dataUser?.fullName || '',
-        email: dataUser?.email || '',
-        groupNames: dataUser?.groupNames || [],
-        groupIds: dataUser?.groupIds || '',
-        des: dataUser?.attributes?.des?.[0] || '',
-        nameUnitManagement: dataUser?.attributes?.nameUnitManagement?.[0] || '',
-        phone: dataUser?.attributes?.phone?.[0] || '',
-        position: dataUser?.attributes?.position?.[0] || '',
-        unitManagement: dataUser?.attributes?.unitManagement?.[0] || ''
-      };
-      localStorage.setItem(LOCAL_STORAGE.USER_INFO, JSON.stringify(dataUserStorage));
-      setUserInfo({
-        userInfo: {
-          userInfo: {
-            ...res
-          }
-        }
-      });
-      dispatch(
-        setUserInfo({
-          clientRoles: dataUser?.clientRoles,
-          menuOfUsers: dataUser?.roleFlat?.map((e: any) => ({
-            name: e?.name,
-            url: e?.attributes?.URL?.[0],
-            component: e?.attributes?.COMPONENT?.[0]
-          }))
-        })
-      );
-      if (dataUser.requireChangePassword == true) {
-        localStorage.setItem(LOCAL_STORAGE.FIRST_LOGIN, dataUser.requireChangePassword);
+      const res = await Login.getSessionWhoami();
+      if (res && res?.identity) {
+        setUserInfoStore(res?.identity);
+        _updateOtherInfo(res.identity);
+        setStorageByName(LOCAL_STORAGE.EXPIRES_AT, res?.expires_at);
+        setAuthenticator(res?.tokenized);
       }
-    } catch (error) {
-      // logoutByGetMeFail();
+    } catch (_) {
+      //
+    }
+  }
+
+  const _getSessionFlow = async () => {
+    const res = await Login.getSessionFlow();
+    if (res.id && res.expires_at) {
+      setSessionFlow(res);
     }
   };
 
-  const _updateOtherInfo = async () => {
+  const _updateOtherInfo = async (identityTraits: Login.KratosIdentity) => {
     const userState = store.getState().authManager as UserState;
-    if (!userState.userInfo) return;
+    if (userState.userInfo) return;
+
     dispatch(
       setUserInfo({
-        userInfo: {
-          detail: {
-            ...userState.userInfo?.detail
-          }
-        }
+        userInfo: { ...identityTraits }
       })
     );
   };
@@ -196,6 +195,7 @@ export default function useAuth() {
 
   return {
     createAuthState,
-    authLoading
+    authLoading,
+    initSessionFlow
   };
 }

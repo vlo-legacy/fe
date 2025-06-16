@@ -47,6 +47,10 @@ export const ERROR_STATUS = {
   [DEFAULT_REQUEST_ERROR_CODE]: DEFAULT_REQUEST_ERROR_MSG
 };
 
+export const KRATOS_ERROR_ID = {
+  4000006: 'Tài khoản hoặc mật khẩu không chính xác'
+};
+
 /** Code that does not pop up an error message */
 export const NO_ERROR_MSG_CODE: StringOrNumber[] = [];
 
@@ -162,9 +166,11 @@ export function handleAxiosError(axiosError: AxiosError, errorMessageMode: Servi
       // Unsuccessful request error
       Boolean(axiosError.response),
       () => {
-        debugger;
         const errorCode: ErrorStatus = (axiosError.response?.status as ErrorStatus) || 'DEFAULT';
-        const msg = axiosError.response?.data?.message || ERROR_STATUS[errorCode];
+        const msg =
+          axiosError.response?.data?.message ||
+          KRATOS_ERROR_ID[axiosError.response?.data?.ui?.messages?.[0].id as keyof typeof KRATOS_ERROR_ID] ||
+          ERROR_STATUS[errorCode];
         Object.assign(error, { code: errorCode, msg });
       }
     ]

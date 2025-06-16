@@ -1,70 +1,56 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LockOutlined, LoginOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons';
 import { Card, Form, message } from 'antd';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input } from '@/components/Atoms';
 import Checkbox from '@/components/Atoms/Checkbox';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { Login } from '@/service/API';
-import { setAuthenticator } from '@/utilities/localStorage';
+import { setStorageByName } from '@/utilities/localStorage';
 
 interface LoginFormData {
-  username: string;
+  identifier: string;
   password: string;
-  rememberMe: boolean;
 }
 
-export const initValues: LoginFormData = {
-  username: '',
-  password: '',
-  rememberMe: false
-};
-
 const LoginForm: React.FC = () => {
-  const [form] = Form.useForm();
-  localStorage.clear();
+  const [form] = Form.useForm<LoginFormData>();
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSubmit = (data: LoginFormData) => {
-    const params = {
-      username: data.username,
-      password: data.password,
-      rememberMe: data.rememberMe || false
-    };
-    handleLogin(params);
+  const handleSubmit = () => {
+    form.validateFields().then((data) => {
+      const loginRequest: Login.LoginRequest = {
+        identifier: data.identifier,
+        password: data.password,
+        csrf_token: '',
+        method: 'password',
+        transient_payload: ''
+      };
+
+      getSesstionToken(loginRequest);
+    });
   };
 
-  const handleLogin = async (params: any) => {
+  async function getSesstionToken(params: Login.LoginRequest) {
     try {
-      const res = await Login.Login(params);
-      if (res.status) {
-        const data = res.data;
-        localStorage.setItem(LOCAL_STORAGE.ACCESS_TOKEN, `Bearer ${data.access_token}`);
-        localStorage.setItem(LOCAL_STORAGE.EXPIRES_IN, data.expires_in);
-        localStorage.setItem(LOCAL_STORAGE.REFRESH_EXPIRES_IN, data.refresh_expires_in);
-        localStorage.setItem(LOCAL_STORAGE.REFRESH_TOKEN, data.refresh_token);
-        message.success('Đăng nhập thành công!', 1);
-        setTimeout(() => {
-          window.location.href = window.location.origin;
-        }, 1000);
+      setLoading(true);
+      const res = await Login.getSessionToken(params);
+      if (res.session_token) {
+        setStorageByName(LOCAL_STORAGE.SESSION_TOKEN, res.session_token);
+        navigate('/trang-chu');
       } else {
-        message.error(res.error);
+        message.error('Đăng nhập thất bại, vui lòng thử lại sau');
       }
     } catch (error) {
-      message.error('Đăng nhập thất bại, vui lòng thử lại sau');
+      //
+    } finally {
+      setLoading(false);
     }
-  };
-
-  const handleForgotPassword = () => {
-    window.location.href = '/forgotpw';
-  };
-
-  const fakeLogin = () => {
-    setAuthenticator('1234567890');
-    window.location.reload();
-  };
+  }
 
   return (
-    <div className='min-h-screen bg-gradient-to-br from-emerald-50 via-white to-slate-50 flex items-center justify-center p-4'>
+    <div className='min-h-screen bg-gradient-to-br from-emerald-50 via-white to-slate-50 flex items-center justify-center'>
       <div className='w-full max-w-lg'>
         {/* Login Card - Enhanced */}
         <Card className='border-0 shadow-xl bg-white/80 backdrop-blur-sm'>
@@ -78,16 +64,17 @@ const LoginForm: React.FC = () => {
             <div className='text-slate-600'>Vui lòng nhập thông tin để truy cập bảng điều khiển</div>
           </div>
 
-          <div className='space-y-6'>
+          <Form form={form} className='space-y-6' onFinish={handleSubmit}>
             <div className='space-y-2'>
-              <label htmlFor='username' className='text-sm font-medium text-slate-700 flex items-center gap-2'>
+              <label htmlFor='identifier' className='text-sm font-medium text-slate-700 flex items-center gap-2'>
                 <UserOutlined className='w-4 h-4 text-emerald-600' />
                 Tên đăng nhập
               </label>
               <Input
                 type='text'
-                name='username'
+                name='identifier'
                 label=''
+                autoFocus
                 placeholder='Nhập tên đăng nhập của bạn'
                 className='custom-input h-12 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 bg-slate-50 focus:bg-white transition-all duration-200 placeholder-opacity-70'
                 required
@@ -129,7 +116,7 @@ const LoginForm: React.FC = () => {
             <Button
               type='primary'
               htmlType='submit'
-              onClick={() => fakeLogin()}
+              loading={loading}
               className='w-full h-12 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]'
             >
               <LoginOutlined className='w-4 h-4 mr-2' />
@@ -149,7 +136,7 @@ const LoginForm: React.FC = () => {
                 </Link>
               </p>
             </div>
-          </div>
+          </Form>
         </Card>
 
         {/* Footer - Enhanced */}

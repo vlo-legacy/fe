@@ -1,19 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { getDanhSachLanhDao, getDanhSachNhomQuyen } from './services';
-import { UserApi } from '@/service/API';
+import { getDanhSachNhomQuyen } from './services';
+import { Login, UserApi } from '@/service/API';
 import { AUTH_MANAGER } from '@/store/config';
 
 export interface UserState {
-  userInfo?: UserApi.UserInfo;
-  chuKy?: string;
+  userInfo?: Login.KratosIdentity;
   config?: {
     menuHeader: any[];
     menuSidebar: any;
     menuUser: any[];
-  };
-  danhSachLanhDao: {
-    hasData: boolean;
-    data: UserApi.LanhDao[];
   };
   nhomQuyen: {
     hasData: boolean;
@@ -28,15 +23,10 @@ export interface UserState {
 
 const initialState: UserState = {
   userInfo: undefined,
-  chuKy: undefined,
   config: {
     menuHeader: [],
     menuSidebar: {},
     menuUser: []
-  },
-  danhSachLanhDao: {
-    hasData: false,
-    data: []
   },
   nhomQuyen: {
     hasData: false,
@@ -55,7 +45,6 @@ export const authSlice = createSlice({
   reducers: {
     setUserInfo(state, action) {
       state.userInfo = action.payload?.userInfo;
-      state.chuKy = action.payload?.chuKy;
       state.clientRoles = action.payload?.clientRoles;
       state.menuOfUsers = action.payload?.menuOfUsers?.filter((e: any) => e?.url?.length > 0);
     },
@@ -68,10 +57,6 @@ export const authSlice = createSlice({
     }
   },
   extraReducers: (builder) => {
-    builder.addCase(getDanhSachLanhDao.fulfilled, (state, action) => {
-      state.danhSachLanhDao.data = (action.payload as Service.PageResponse<UserApi.LanhDao>)?.data?.list;
-      state.danhSachLanhDao.hasData = true;
-    });
     builder.addCase(getDanhSachNhomQuyen.fulfilled, (state, action) => {
       state.nhomQuyen.data = (action.payload as Service.PageResponse<UserApi.Role>)?.data?.list;
       state.nhomQuyen.hasData = true;

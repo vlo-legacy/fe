@@ -1,4 +1,4 @@
-import { CapDonViEnums, FetchUsersStrategyEnums, TrucThuocCoQuanHoSoEnums } from '@/constants/enums';
+import { Login } from '..';
 
 export interface AuthModel {
   access_token: string;
@@ -11,69 +11,13 @@ export interface AuthModel {
 }
 
 export interface UserInfo {
-  detail: UserInfoDetail;
+  detail: Login.KratosIdentity;
 }
 
 export interface ChuKy {
   account: string;
   signImg: string;
   signImgName: string;
-}
-
-export interface UserInfoDetail extends Omit<UserBasic, 'name' | 'status' | 'statusName'> {
-  //TODO: check to delete unused fields
-
-  fullName: string;
-  dignity: string; //TODO: update enum
-  policeNumber: string;
-  phone: string;
-  organizationParent: string; //TODO: update enum
-  organizationParentName: string;
-  organizationLevel: CapDonViEnums;
-  organizationLevelCode: string;
-  gender: string; //TODO: update enum
-  genderName: string;
-  sign: string;
-  isLocal: number;
-  provinceCode: string;
-  province: string;
-  bds_province: string;
-  v06: TrucThuocCoQuanHoSoEnums; //TODO: update enum
-  pv01: string; //TODO: update enum
-  leaderCadres: number; //TODO: update enum
-  accountType: number; //TODO: update enum
-  directManager: string;
-  orgFb: number; //TODO: update enum
-  nameAcronym: string;
-  nameAcronymD: string;
-  updateAt: string;
-  listAccountDetailOrgTop: AccountDetailOrgTop[];
-  timeOut: string;
-  forceSystem: string; //TODO: update enum
-  roleMap: number; //TODO: update enum
-  passwordStart: string;
-  investigativeAgencyType: number; //TODO: update enum
-  expiredNotificationDate: Date;
-  expirationDate: Date;
-  statusConfirmInfo: number; //TODO: update enum
-  virtualUser: number; //TODO: update enum
-  birthDate?: string;
-  address?: string;
-  academicLevel?: string;
-  politicalLevel?: string;
-  signature?: string;
-  signImg?: string;
-  districtCode?: string;
-  district?: string;
-  bds_district?: string;
-  villageCode?: string;
-  village?: string;
-  bds_village?: string;
-  groupCode?: string;
-  reasonRefuse?: string;
-  chuKy?: string;
-  heLucLuong?: string;
-  isV01OrPV01?: boolean;
 }
 
 export interface AccountDetailOrgTop {

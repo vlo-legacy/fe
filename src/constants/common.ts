@@ -10,14 +10,19 @@ dayjs.extend(quarterOfYear).locale('vi');
 export const LOCAL_STORAGE = {
   ACCESS_TOKEN: 'accessToken',
   REFRESH_TOKEN: 'refreshToken',
-  EXPIRES_IN: 'expires_in',
+  EXPIRES_AT: 'expires_at',
   SESSION_STATE: 'session_state',
   COLLAPSED_MENU: 'collapsedMenu',
   SCHEDULE_ON: 'scheduleOn',
   FIRST_LOGIN: 'firstLogin',
   REFRESH_EXPIRES_IN: 'refresh_expires_in',
-  USER_INFO: 'userInfo'
+  USER_INFO: 'userInfo',
+  SESSION_FLOW: 'sessionFlow',
+  SESSION_FLOW_EXPIRES_IN: 'sessionFlowExpiresIn',
+  SESSION_TOKEN: 'sessionToken'
 };
+
+export const INTERNAL_SERVICE_JWT_TEMPLATE = 'internal_service_jwt_template';
 
 export const SCHEDULE_ON_STATUS = '1';
 
