@@ -18,7 +18,7 @@ const { Header } = Layout;
 const Breadcumbs: React.FC = () => {
   const defaultLabels = [''];
   const { pathname } = useLocation();
-  const { currentMenu } = useAccountLogin();
+  const { currentMenu, currentUser } = useAccountLogin();
   const [labels, setLabels] = useState<string[]>(defaultLabels);
   const lastestLabel = labels[labels.length - 1];
   const menu: MenuItem[] = [...currentMenu];
@@ -43,7 +43,7 @@ const Breadcumbs: React.FC = () => {
       label: (
         <div className='flex items-center justify-start gap-2 p-2'>
           <div className='flex flex-col space-y-0.5'>
-            <span className='text-sm font-medium text-gray-700'>Admin</span>
+            <span className='text-sm font-medium text-gray-700'>{currentUser?.traits?.fullName}</span>
             <span className='text-xs text-slate-500'>admin@vlo.com.vn</span>
           </div>
         </div>

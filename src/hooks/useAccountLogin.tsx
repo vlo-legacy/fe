@@ -1,6 +1,5 @@
 import { lazy } from 'react';
 import * as AntdIcons from '@ant-design/icons';
-import { useAppDispatch } from './useAppDispatch';
 import { useAppSelector } from './useAppSelector';
 import { MenuConfig } from '@/config';
 import { componentMap } from '@/routes';
@@ -8,42 +7,19 @@ import { componentMap } from '@/routes';
 // import { componentMap } from '@/routes';
 import { UserApi } from '@/service/API';
 import { AUTH_MANAGER } from '@/store/config';
-import { UserState, setUserInfo } from '@/store/slices/auth';
-import { logout } from '@/utilities/auth';
+import { UserState } from '@/store/slices/auth';
 
 const NotFound = lazy(() => import('../pages/404/index'));
+
 export default function useAccountLogin() {
   const userState = useAppSelector<UserState>((state) => state[AUTH_MANAGER]);
-  const dispatch = useAppDispatch();
-
-  const currentUser = userState?.userInfo?.detail;
-  const currentNhomQuyen = userState?.nhomQuyen?.data;
-  const chuKy = currentUser?.chuKy;
-  const config = userState?.config;
-
+  const currentUser = userState?.userInfo;
   const currentMenu = generateRoutes(MenuConfig);
-  function signOut() {
-    dispatch(setUserInfo(undefined));
-    logout();
-  }
 
-  function getToken() {
-    //logic get token
-  }
-
-  function isCreatedByCurrentUser(idNguoiTao: string) {
-    return idNguoiTao === currentUser?.id;
-  }
-
+  console.log('userState::: ', userState);
   return {
     currentUser,
-    currentNhomQuyen,
-    chuKy,
-    config,
-    currentMenu,
-    signOut,
-    getToken,
-    isCreatedByCurrentUser
+    currentMenu
   };
 }
 

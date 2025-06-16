@@ -11,19 +11,6 @@ const _getCurrentState = (currentConfig: GetThunkAPI<AsyncThunkConfig>) => {
   return authManager;
 };
 
-export const getDanhSachLanhDao = createAsyncThunk('auth/lanh-dao', async (_, thunkApi) => {
-  const user = _getCurrentState(thunkApi);
-
-  if (user?.danhSachLanhDao?.hasData) {
-    return { data: { list: user?.danhSachLanhDao.data } };
-  }
-
-  return await UserApi.getAllLanhDaosOfCurrentUser({
-    position: user?.userInfo?.detail?.position,
-    org: user?.userInfo?.detail?.organization
-  });
-});
-
 export const getDanhSachNhomQuyen = createAsyncThunk('auth/nhom-quyen', async (_, thunkApi) => {
   const user = _getCurrentState(thunkApi);
 

@@ -26,6 +26,8 @@ export interface RequestOptions {
   withToken?: boolean;
   // request retry mechanism
   retryRequest?: RetryRequest;
+  // auth type
+  authTokenType?: 'Kratos' | 'Bearer';
 }
 
 export interface RetryRequest {

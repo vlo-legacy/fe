@@ -31,31 +31,19 @@ const contextPath = import.meta.env.VITE_CONTEXT_PATH || '/';
 // Định nghĩa kiểu dữ liệu cho tham số children là ReactNode
 const { Content } = Layout;
 const PageLayout = () => {
-  const dispatch = useAppDispatch();
   const sideBarRef = useRef<SideBarRef>(null);
   const headerRef = useRef<HeaderRef>(null);
   const user = useAccountLogin();
   const navigate = useNavigate();
   const { theme, selectTheme } = useTheme();
-  const activeMenu = localStorage.getItem('activeMenu') || '';
-  useEffect(() => {
-    dispatch(
-      setUserConfig({
-        config: {
-          ...user.config,
-          menuUser: user.config?.menuSidebar[activeMenu] || []
-        }
-      })
-    );
-  }, [activeMenu, user.config?.menuSidebar]);
-
   // Điều hướng đến trang hiện tại khi F5
   useEffect(() => {
     navigate(window.location.pathname);
   }, [navigate]);
+
   const mainMenu = useMemo(() => {
-    return user.currentMenu || user.config?.menuSidebar[activeMenu];
-  }, [user.currentNhomQuyen, user.currentMenu, activeMenu, user.config?.menuSidebar]);
+    return user.currentMenu;
+  }, []);
 
   useEffect(() => {
     const localStorageCollapseValue = localStorage.getItem(LOCAL_STORAGE.COLLAPSED_MENU);

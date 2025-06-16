@@ -2,6 +2,7 @@ import { AxiosError, CustomParamsSerializer } from 'axios';
 import { isString } from 'lodash';
 import { nanoid } from 'nanoid';
 import { stringify } from 'qs';
+import { handleAxiosError } from './http/axiosError';
 import { AxiosRetry } from './http/axiosRetry';
 import { joinTimestamp, setObjToUrlParams } from './http/helper';
 import { Http } from './http/http';
@@ -9,11 +10,12 @@ import { HttpRequestConfig } from './http/types';
 import { LOCAL_STORAGE, REQUEST_METHOD, STATUS } from '@/constants/common';
 import { logoutExpired } from '@/utilities/auth';
 import { deepMerge } from '@/utilities/object';
-import { handleAxiosError } from './http/axiosError';
+import { getStorageByName } from '@/utilities/localStorage';
 
 export const qtudApiUrl = `${import.meta.env.VITE_USER_API_URL}`;
 export const cmsApiUrl = `${import.meta.env.VITE_CMS_API_URL}`;
 export const notificationUrl = `${import.meta.env.VITE_NOTIFICATION_API_URL}`;
+export const kratosApiUrl = `${import.meta.env.VITE_KRATOS_API_URL}`;
 
 /**
  ***********
@@ -21,7 +23,6 @@ export const notificationUrl = `${import.meta.env.VITE_NOTIFICATION_API_URL}`;
  ***********
  */
 
-const isSessionExpired = false;
 let failedRequestsQueue: any[] = [];
 // let isRefreshing = false;
 
@@ -64,6 +65,17 @@ const defaultConfig: HttpRequestConfig = {
   },
   requestInterceptors: (config) => {
     const handleConfig = { ...config };
+
+    // Kratos auth token
+    if (handleConfig.headers && handleConfig.requestOptions?.authTokenType === 'Kratos') {
+      const sessionToken = getStorageByName(LOCAL_STORAGE.SESSION_TOKEN);
+      if (sessionToken) {
+        handleConfig.headers.Authorization = `Bearer ${sessionToken}`;
+      }
+
+      return config;
+    }
+
     if (handleConfig.headers) {
       const token = localStorage.getItem(LOCAL_STORAGE.ACCESS_TOKEN) || '';
       if (token && handleConfig.requestOptions?.withToken) {
@@ -259,6 +271,14 @@ export const qtudHttp = createHttp({
 export const cmsHttp = createHttp({
   baseURL: `${cmsApiUrl}`,
   requestOptions: {
+    withToken: false
+  }
+});
+
+export const kratosHttp = createHttp({
+  baseURL: `${kratosApiUrl}`,
+  requestOptions: {
+    authTokenType: 'Kratos',
     withToken: false
   }
 });

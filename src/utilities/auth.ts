@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { clearAllStorage } from './localStorage';
+import { clearAllStorage, getStorageByName } from './localStorage';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { modal } from '@/staticAlert';
 
@@ -48,11 +48,10 @@ export const logoutByGetMeFail = () => {
 };
 
 export const getRemainWorkingTimes = () => {
-  const expiredDateStr = localStorage.getItem(LOCAL_STORAGE.EXPIRES_IN);
+  const expiredDateStr = getStorageByName(LOCAL_STORAGE.EXPIRES_AT);
   if (!expiredDateStr) return;
   const currentTime = dayjs();
   const remainWorkingTimes = dayjs(expiredDateStr).diff(currentTime, 'minute');
-  // debugger
   return remainWorkingTimes;
 };
 

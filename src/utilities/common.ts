@@ -76,7 +76,6 @@ export const handleAfterDelete = async (
   query: any,
   setQuery: any
 ) => {
-  debugger;
   if (totalRecordInPage === 1 && query?.page !== 0) {
     setQuery({
       ...query,
