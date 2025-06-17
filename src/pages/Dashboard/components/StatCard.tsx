@@ -1,4 +1,5 @@
 import { StatCardProps } from '../types';
+import { formatNumber } from '@/utilities/number';
 
 const StatCard: React.FC<StatCardProps> = ({
   icon,
@@ -17,7 +18,7 @@ const StatCard: React.FC<StatCardProps> = ({
       </div>
 
       <div className='flex items-center gap-2 mb-2 mx-2'>
-        <div className='text-4xl font-bold'>{mainValue}</div>
+        <div className='text-4xl font-bold'>{formatNumber(mainValue)}</div>
 
         {status && (
           <div
@@ -56,7 +57,7 @@ const StatCard: React.FC<StatCardProps> = ({
       </div>
 
       {breakdown && (
-        <div className='grid grid-cols-2 gap-1 my-1.5'>
+        <div className={`grid gap-1 my-1.5 ${'grid-cols-' + breakdown.length}`}>
           {breakdown.map((item, index) => (
             <div key={index} className='text-center'>
               <div className='text-base font-semibold'>{item.value}</div>
@@ -66,7 +67,7 @@ const StatCard: React.FC<StatCardProps> = ({
         </div>
       )}
 
-      {description && <p className='text-xs text-gray-500 mt-1 line-clamp-1'>{description}</p>}
+      {description && <p className='text-xs text-gray-500 mt-3 line-clamp-1'>{description}</p>}
     </div>
   );
 };

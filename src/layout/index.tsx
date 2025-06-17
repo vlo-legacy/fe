@@ -18,18 +18,40 @@ import { PublicRoute } from '@/PublicRoute';
 import LoadComponentFallback from '@/components/Atoms/LoadComponentFallback';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { CollapsedStatusEnums } from '@/constants/enums';
-import { useAppDispatch } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
 import useTheme from '@/hooks/useTheme';
 import NotFound from '@/pages/404';
 import LoginForm from '@/pages/Login';
 import ForgotPassword from '@/pages/Login/ForgotPassword';
 import { bottomMenu } from '@/routes';
-import { setUserConfig } from '@/store/slices/auth';
 
 const contextPath = import.meta.env.VITE_CONTEXT_PATH || '/';
 // Định nghĩa kiểu dữ liệu cho tham số children là ReactNode
+
+// Đệ quy map routes từ MenuConfig
+const generateRouteComponents = (items: MenuItem[], parentPath = ''): JSX.Element[] => {
+  return items.flatMap((item) => {
+    const fullPath = item.key.startsWith('/') ? item.key : `${parentPath}/${item.key}`.replace(/\/+/g, '/');
+
+    if (item.children?.length) {
+      return generateRouteComponents(item.children, fullPath);
+    }
+
+    return item.component ? (
+      <Route
+        key={fullPath}
+        path={fullPath}
+        element={<Suspense fallback={<LoadComponentFallback />}>{createElement(item.component)}</Suspense>}
+        errorElement={<NotFound />}
+      />
+    ) : (
+      []
+    );
+  });
+};
+
 const { Content } = Layout;
+
 const PageLayout = () => {
   const sideBarRef = useRef<SideBarRef>(null);
   const headerRef = useRef<HeaderRef>(null);
@@ -121,20 +143,7 @@ const switchRoutes = (routes: MenuItem[]) =>
           </PrivateRoute>
         }
       >
-        {routes.map((prop: MenuItem, key: number) => {
-          return (
-            <Route
-              path={`${prop.key}`}
-              key={key}
-              errorElement={<NotFound />}
-              element={
-                prop.component && (
-                  <Suspense fallback={<LoadComponentFallback />}>{createElement(prop.component)}</Suspense>
-                )
-              }
-            ></Route>
-          );
-        })}
+        {generateRouteComponents(routes)}
       </Route>
 
       <Route path='*' element={<NotFound notFound />} />

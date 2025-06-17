@@ -81,7 +81,7 @@ const index = () => {
       width: '80px',
       render(value, _) {
         return (
-          <Tag color={value === UserStateEnums.Active ? 'success' : 'warning'}>
+          <Tag color={value === UserStateEnums.Active ? '#87d068' : '#f50'}>
             {value === UserStateEnums.Active ? 'Hoạt động' : 'Chưa xác thực'}
           </Tag>
         );
