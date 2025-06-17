@@ -48,5 +48,13 @@ export const MenuConfig = [
     url: '/quan-ly-moi-quan-he-gia-dinh',
     iconCls: 'TeamOutlined',
     component: 'QuanLyMoiQuanHeGiaDinh'
+  },
+  {
+    name: '01.07',
+    description: 'Người dùng',
+    id: nanoid(),
+    url: '/quan-ly-tai-khoan',
+    iconCls: 'UserOutlined',
+    component: 'QuanLyTaiKhoan'
   }
 ];

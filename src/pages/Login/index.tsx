@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LockOutlined, LoginOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons';
+import { LockOutlined, PhoneOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
 import { Card, Form, message } from 'antd';
 import { Link } from 'react-router-dom';
 import { Button, Input } from '@/components/Atoms';
@@ -117,7 +117,7 @@ const LoginForm: React.FC = () => {
               loading={loading}
               className='w-full h-12 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]'
             >
-              <LoginOutlined className='w-4 h-4 mr-2' />
+              <SafetyOutlined style={{ fontSize: 24 }} />
               Đăng Nhập Ngay
             </Button>
 

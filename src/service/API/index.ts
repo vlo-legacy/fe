@@ -9,3 +9,4 @@ export * as QuanLyNganHangApi from './QuanLyNganHang';
 export * as QuanLyQuocGiaApi from './QuanLyQuocGia';
 export * as QuanLyMangXaHoiApi from './QuanLyMangXaHoi';
 export * as QuanLyMoiQuanHeGiaDinhApi from './QuanLyMoiQuanHeGiaDinh';
+export * as QuanLyTaiKhoanApi from './QuanLyTaiKhoan';

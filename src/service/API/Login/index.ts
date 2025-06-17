@@ -1,6 +1,6 @@
 import { KratosIdentity, KratosSessionFlow, KratosSessionToken, KratosSessionWhoami, LoginRequest } from './type';
 import { INTERNAL_SERVICE_JWT_TEMPLATE } from '@/constants/common';
-import { WebHttpBase, kratosHttp } from '@/service';
+import { WebHttpBase, kratosHttp, kratosHttpNonAuth } from '@/service';
 import { getSessionStoreFlow } from '@/utilities/sessionStorage';
 
 export const APP_CODE = `${import.meta.env.VITE_APP_CODE}`;
@@ -40,14 +40,14 @@ export const changePassword = (body: any) => {
 };
 
 export const getSessionFlow = () => {
-  return kratosHttp.get<KratosSessionFlow>({
+  return kratosHttpNonAuth.get<KratosSessionFlow>({
     url: '/self-service/login/api'
   });
 };
 
 export const getSessionToken = (loginRequest: LoginRequest) => {
   const idFlow = getSessionStoreFlow()?.id;
-  return kratosHttp.post<KratosSessionToken>({
+  return kratosHttpNonAuth.post<KratosSessionToken>({
     url: `/self-service/login`,
     params: {
       flow: idFlow
