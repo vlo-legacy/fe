@@ -265,6 +265,11 @@ declare namespace Model {
 }
 
 declare namespace Param {
+  interface CursorParams {
+    page_size: number;
+    page_token?: string;
+  }
+
   interface PageParams {
     page: number;
     size: number;
@@ -324,6 +329,11 @@ declare namespace Service {
 
   interface PageResponse<T> extends Omit<Response<T>, 'data'> {
     data: Model.Page<T>;
+  }
+
+  interface KratosPaginationResponse<T> extends Response<T[]> {
+    data: T[];
+    next: string | null;
   }
 
   /** Data structure configuration returned by the backend interface */

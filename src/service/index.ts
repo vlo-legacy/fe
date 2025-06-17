@@ -15,6 +15,7 @@ export const qtudApiUrl = `${import.meta.env.VITE_USER_API_URL}`;
 export const cmsApiUrl = `${import.meta.env.VITE_CMS_API_URL}`;
 export const notificationUrl = `${import.meta.env.VITE_NOTIFICATION_API_URL}`;
 export const kratosApiUrl = `${import.meta.env.VITE_KRATOS_API_URL}`;
+export const kratosApiIP = `${import.meta.env.VITE_KRATOS_API_URL_IP}`;
 
 /**
  ***********
@@ -123,6 +124,24 @@ const defaultConfig: HttpRequestConfig = {
 
     return config;
   },
+  responseInterceptors: async (response) => {
+    // kratos pagination response
+    const { headers } = response;
+    const linkHeader = headers['link'];
+
+    if (!linkHeader) {
+      return response;
+    }
+
+    const next = parseLinkHeader(linkHeader);
+
+    response.data = {
+      data: [...response.data],
+      next
+    };
+
+    return response;
+  },
   responseInterceptorsCatch: (axiosInstance, httpError) => {
     const { config } = (httpError || {}) as { config: HttpRequestConfig };
     const errorCode = (httpError as AxiosError).response?.status;
@@ -198,6 +217,25 @@ const defaultConfig: HttpRequestConfig = {
   }
 };
 
+function parseLinkHeader(linkHeader: string | null) {
+  if (!linkHeader) return { next: null, prev: null };
+  const links = linkHeader.split(',').map((s) => s.trim());
+  const result: Record<string, string> = {};
+
+  for (const link of links) {
+    const match = link.match(/<([^>]+)>;\s*rel="([^"]+)"/);
+    if (match) {
+      const [, url, rel] = match;
+      const tokenMatch = url.match(/page_token=([^&>]+)/);
+      if (tokenMatch) {
+        result[rel] = tokenMatch[1];
+      }
+    }
+  }
+
+  return result['next'] || null;
+}
+
 function _processQueue(access_token: string) {
   failedRequestsQueue.forEach((request) => {
     request.resolve(access_token);
@@ -263,6 +301,17 @@ export const cmsHttp = createHttp({
 
 export const kratosHttp = createHttp({
   baseURL: `${kratosApiUrl}`
+});
+
+export const kratosIP = createHttp({
+  baseURL: `${kratosApiIP}`
+});
+
+export const kratosHttpNonAuth = createHttp({
+  baseURL: `${kratosApiUrl}`,
+  requestOptions: {
+    withToken: false
+  }
 });
 
 /**

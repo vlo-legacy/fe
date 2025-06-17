@@ -37,7 +37,7 @@ export const footerDialog = (handleSubmit: () => void, close: () => void, action
     case ActionEnums.View:
       return [
         <Button key='close' type='default' onClick={() => close()}>
-          Hủy
+          Đóng
         </Button>
       ];
   }

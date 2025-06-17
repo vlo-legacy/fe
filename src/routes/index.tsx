@@ -8,7 +8,8 @@ export const componentMap: { [x: string]: any } = {
   QuanLyDanhSachNganHang: lazy(() => import('../pages/QuanLyDanhSachNganHang')),
   QuanLyDanhSachQuocGia: lazy(() => import('../pages/QuanLyDanhSachQuocGia')),
   QuanLyMangXaHoiLienKet: lazy(() => import('../pages/QuanLyMangXaHoiLienKet')),
-  QuanLyMoiQuanHeGiaDinh: lazy(() => import('../pages/QuanLyMoiQuanHeGiaDinh'))
+  QuanLyMoiQuanHeGiaDinh: lazy(() => import('../pages/QuanLyMoiQuanHeGiaDinh')),
+  QuanLyTaiKhoan: lazy(() => import('../pages/QuanLyTaiKhoan'))
 };
 
 export const mainMenu: MenuItem[] = [

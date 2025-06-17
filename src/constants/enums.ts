@@ -105,3 +105,9 @@ export enum ActionEnums {
   Edit = 'edit',
   Add = 'add'
 }
+
+export enum UserStateEnums {
+  Active = 'active',
+  Inactive = 'inactive',
+  Deleted = 'deleted'
+}
