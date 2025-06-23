@@ -1,14 +1,21 @@
+import { PolicyStatusEnums, PolicyTypeEnums } from '@/constants/enums';
+
 export interface Policy {
   id: string;
   version: string;
-  policyName: string;
+  name: string;
   content: string;
-  satus: string;
+  status: PolicyStatusEnums;
+  type: PolicyTypeEnums;
 }
 
 export interface SearchPolicyParams extends Param.PageParams {
   keySearch?: string;
   version?: string;
-  startDate?: string;
-  endDate?: string;
+  status?: PolicyStatusEnums;
+  type?: PolicyTypeEnums;
+}
+
+export interface ChangeStatusPolicyParams {
+  status: Omit<PolicyStatusEnums, 'DELETED'>;
 }

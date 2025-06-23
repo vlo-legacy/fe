@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 import quarterOfYear from 'dayjs/plugin/quarterOfYear';
-import { StatusEnums } from './enums';
+import { PolicyStatusEnums, PolicyTypeEnums, StatusEnums } from './enums';
 import { BaseDatePickerProps, BaseRangePickerProps } from '@/components/Atoms';
 import { PAGE_SIZE } from '@/utilities/pagination';
 
@@ -40,6 +40,7 @@ export const STATUS = {
   SUCCESS: '200'
 };
 
+export const MAX_IMAGE_UPLOAD_SIZE_MB = import.meta.env.VITE_MAX_SIZE;
 export const MAX_BIEU_MAU_UPLOAD_SIZE_MB = 100;
 export const MAX_CHUNK_SIZE_BYTES = 2500000; //2.5mb
 
@@ -176,5 +177,35 @@ export const statusOptions = [
   {
     label: 'Ngừng hoạt động',
     value: StatusEnums.Delete
+  }
+];
+
+export const POLICY_TYPE_OPTIONS = [
+  {
+    label: 'Điều khoản sử dụng',
+    value: PolicyTypeEnums.TermsOfUse
+  },
+  {
+    label: 'Chính sách bảo mật',
+    value: PolicyTypeEnums.PrivacyPolicy
+  },
+  {
+    label: 'Điều khoản dịch vụ',
+    value: PolicyTypeEnums.TermsOfService
+  }
+];
+
+export const POLICY_STATUS_OPTIONS = [
+  {
+    label: 'Đang áp dụng',
+    value: PolicyStatusEnums.Active
+  },
+  {
+    label: 'Ngừng áp dụng',
+    value: PolicyStatusEnums.Inactive
+  },
+  {
+    label: 'Bản nháp',
+    value: PolicyStatusEnums.Draft
   }
 ];

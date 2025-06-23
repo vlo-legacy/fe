@@ -1,43 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Col, Form, Row, notification } from 'antd';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
-import { DrawerChinhSachProps } from '../type';
+import { getFooterDrawer, getTitleDrawer } from '../helper';
+import { ContentRef, DrawerChinhSachProps } from '../type';
 import { Button, Drawer, Input, Select } from '@/components/Atoms';
+import CKEditor from '@/components/Atoms/CKEditor';
+import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
 import { ChinhSachQuyDinhApi } from '@/service/API';
 
 const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, action }) => {
   const [form] = Form.useForm<ChinhSachQuyDinhApi.Policy>();
-  const [dataEditor, setDataEditor] = useState<string>('');
+  const contentRef = useRef<ContentRef>(null);
 
-  const onFinish = () => {
-    form.validateFields().then((dataFields) => {
+  const onFinish = async () => {
+    try {
+      const dataFields = await form.validateFields();
+
+      // Extract và upload ảnh từ CKEditor lên MinIO trước khi lưu
+      const finalContent = await contentRef.current?.extractAndUploadImages();
+
       const newData = {
         ...dataFields,
-        content: dataEditor
+        content: finalContent || contentRef.current?.content || ''
       };
 
       if (action === ActionEnums.Edit) {
         if (!data) return;
         newData.id = data.id;
-        updatePolicy(newData);
+        await updatePolicy(newData);
         return;
       }
 
-      savePolicy(newData);
-    });
+      await savePolicy(newData);
+    } catch (error) {
+      //
+    }
   };
 
-  useEffect(() => {
+  const handleCkEditorReady = () => {
     if (data) {
-      setDataEditor(data.content);
+      contentRef.current?.setContent(data.content);
     }
-  }, [data]);
+  };
 
   const handleClose = () => {
     form.resetFields();
-    setDataEditor('');
+    contentRef.current?.setContent('');
   };
 
   async function savePolicy(policy: ChinhSachQuyDinhApi.Policy) {
@@ -50,7 +58,11 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
         onClose(true);
       }
     } catch (error) {
-      //
+      try {
+        await contentRef.current?.rollbackUploadedImages();
+      } catch (rollbackError) {
+        //
+      }
     }
   }
 
@@ -64,21 +76,64 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
         onClose(true);
       }
     } catch (error) {
-      //
+      // Nếu cập nhật policy thất bại, rollback (xóa ảnh đã upload)
+      try {
+        await contentRef.current?.rollbackUploadedImages();
+      } catch (rollbackError) {
+        //
+      }
     }
   }
 
+  useEffect(() => {
+    if (data) {
+      form.setFieldsValue({ ...data });
+    }
+  }, [data]);
+
   return (
-    <Drawer open={open} title={'Chính sách và quy định'} width={800} onClose={() => onClose()} afterClose={handleClose}>
-      <div className='p-3 h-full'>
-        <Form form={form} initialValues={{ ...data }} disabled={action === ActionEnums.View}>
-          <Row gutter={[12, 12]}>
-            <Col xxl={12} xl={12} sm={12}>
-              <Input label='Tên chính sách' name='policyName' placeholder='Nhập tên chính sách...' required />
-            </Col>
-            <Col xxl={6} xl={6} sm={6}>
-              <Input label='Version' name='version' placeholder='Nhập version...' required />
-            </Col>
+    <Drawer
+      open={open}
+      title={getTitleDrawer(action)}
+      onClose={() => onClose()}
+      afterClose={handleClose}
+      footer={
+        <>
+          <Button danger type='default' onClick={() => onClose()}>
+            Thoát
+          </Button>
+          {action !== ActionEnums.View && (
+            <Button type='primary' onClick={onFinish}>
+              {getFooterDrawer(action)}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <Form
+        form={form}
+        initialValues={{ ...data }}
+        disabled={action === ActionEnums.View}
+        className='h-full flex flex-col gap-4'
+      >
+        <Row gutter={[12, 12]}>
+          <Col xxl={6} xl={6} sm={6}>
+            <Input label='Tên chính sách' name='name' placeholder='Nhập tên chính sách...' required />
+          </Col>
+          <Col xxl={6} xl={6} sm={6}>
+            <Input label='Version' name='version' placeholder='Nhập version...' required />
+          </Col>
+          <Col xxl={6} xl={6} sm={6}>
+            <Select
+              label='Loại chính sách'
+              name='type'
+              placeholder='Chọn loại chính sách...'
+              required
+              options={POLICY_TYPE_OPTIONS}
+            />
+          </Col>
+
+          {action !== ActionEnums.Add && (
             <Col xxl={6} xl={6} sm={6}>
               <Select
                 label='Trạng thái'
@@ -87,42 +142,16 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
                 name='status'
                 allowClear={true}
                 showSearch={true}
-                options={[
-                  { value: 'true', name: 'Đang áp dụng' },
-                  { value: 'false', name: 'Ngừng áp dụng' }
-                ]}
-                fieldNames={{
-                  value: 'value',
-                  label: 'name'
-                }}
+                options={POLICY_STATUS_OPTIONS}
               />
             </Col>
-            <Col xxl={24} xl={24} sm={24}>
-              <ReactQuill
-                theme='snow'
-                style={{ height: '700px' }}
-                value={dataEditor}
-                onChange={(value) => {
-                  setDataEditor(value);
-                }}
-                readOnly={action === ActionEnums.View}
-              />
-            </Col>
-          </Row>
-        </Form>
-      </div>
-      <div className='tab-footer-in-drawer'>
-        {action !== ActionEnums.View ? (
-          <Button type='primary' onClick={onFinish}>
-            Lưu
-          </Button>
-        ) : (
-          <></>
-        )}
-        <Button danger type='primary' onClick={() => onClose()}>
-          Đóng
-        </Button>
-      </div>
+          )}
+        </Row>
+
+        <div className='flex-1 overflow-auto'>
+          <CKEditor ref={contentRef} onReady={handleCkEditorReady} readonly={action === ActionEnums.View} />
+        </div>
+      </Form>
     </Drawer>
   );
 };
