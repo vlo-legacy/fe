@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { LockOutlined, PhoneOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
 import { Card, Form, message } from 'antd';
+import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { Button, Input } from '@/components/Atoms';
 import Checkbox from '@/components/Atoms/Checkbox';
+import useAuth from '@/hooks/useAuth';
 import { Login } from '@/service/API';
 import { setAuthenticator } from '@/utilities/localStorage';
 
@@ -15,6 +17,7 @@ interface LoginFormData {
 const LoginForm: React.FC = () => {
   const [form] = Form.useForm<LoginFormData>();
   const [loading, setLoading] = useState(false);
+  const { initSessionFlow } = useAuth();
 
   const handleSubmit = () => {
     form.validateFields().then((data) => {
@@ -41,6 +44,10 @@ const LoginForm: React.FC = () => {
         message.error('Đăng nhập thất bại, vui lòng thử lại sau');
       }
     } catch (error) {
+      if (error instanceof AxiosError && error.response?.status === 410) {
+        initSessionFlow();
+        handleSubmit();
+      }
       //
     } finally {
       setLoading(false);

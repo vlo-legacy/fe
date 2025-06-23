@@ -2,7 +2,7 @@ import { ActionEnums } from '@/constants/enums';
 import { ChinhSachQuyDinhApi } from '@/service/API';
 
 export interface SearchFormsProps {
-  onSearch: (policyProps: PolicyProps) => void;
+  onSearch: (keySearch: string) => void;
   onAdd: () => void;
 }
 
@@ -24,4 +24,11 @@ export interface DrawerChinhSachProps {
 export interface StatusProps {
   value: boolean;
   name: string;
+}
+
+export interface ContentRef {
+  content: string;
+  setContent: (content: string) => void;
+  extractAndUploadImages: () => Promise<string>;
+  rollbackUploadedImages: () => Promise<void>;
 }

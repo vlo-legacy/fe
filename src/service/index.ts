@@ -16,6 +16,7 @@ export const cmsApiUrl = `${import.meta.env.VITE_CMS_API_URL}`;
 export const notificationUrl = `${import.meta.env.VITE_NOTIFICATION_API_URL}`;
 export const kratosApiUrl = `${import.meta.env.VITE_KRATOS_API_URL}`;
 export const kratosApiIP = `${import.meta.env.VITE_KRATOS_API_URL_IP}`;
+export const minioUrl = `${import.meta.env.VITE_MINIO_API_URL}`;
 
 /**
  ***********
@@ -309,6 +310,13 @@ export const kratosIP = createHttp({
 
 export const kratosHttpNonAuth = createHttp({
   baseURL: `${kratosApiUrl}`,
+  requestOptions: {
+    withToken: false
+  }
+});
+
+export const minioHttp = createHttp({
+  baseURL: `${minioUrl}`,
   requestOptions: {
     withToken: false
   }

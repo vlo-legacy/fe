@@ -111,3 +111,16 @@ export enum UserStateEnums {
   Inactive = 'inactive',
   Deleted = 'deleted'
 }
+
+export enum PolicyTypeEnums {
+  TermsOfService = 'TERMS_OF_SERVICE',
+  PrivacyPolicy = 'PRIVACY_POLICY',
+  TermsOfUse = 'TERMS_OF_USE'
+}
+
+export enum PolicyStatusEnums {
+  Active = 'ACTIVE',
+  Inactive = 'INACTIVE',
+  Deleted = 'DELETED',
+  Draft = 'DRAFT'
+}

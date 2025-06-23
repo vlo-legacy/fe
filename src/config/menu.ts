@@ -56,5 +56,13 @@ export const MenuConfig = [
     url: '/quan-ly-tai-khoan',
     iconCls: 'UserOutlined',
     component: 'QuanLyTaiKhoan'
+  },
+  {
+    name: '01.04',
+    description: 'Chính sách và quy định',
+    id: nanoid(),
+    url: '/chinh-sach-va-quy-dinh',
+    iconCls: 'FileOutlined',
+    component: 'ChinhSachVaQuyDinh'
   }
 ];

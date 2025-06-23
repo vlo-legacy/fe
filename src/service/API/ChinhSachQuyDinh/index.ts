@@ -1,25 +1,38 @@
-import { Policy, SearchPolicyParams } from './type';
-import { cmsHttp } from '@/service';
+import { ChangeStatusPolicyParams, Policy, SearchPolicyParams } from './type';
+import { kratosHttp } from '@/service';
 
 export type { Policy, SearchPolicyParams };
 
 export const getPolicies = (params: SearchPolicyParams) => {
-  return cmsHttp.get<Service.PageResponse<Policy>>({
-    url: `/v1/policy/list`,
+  return kratosHttp.get<Service.PageResponse<Policy>>({
+    url: `/cms/v1/policy/list`,
     params: params
   });
 };
 
 export const postPolicies = (data: Policy) => {
-  return cmsHttp.post<Service.PageResponse<Policy>>({
-    url: `/v1/policy`,
+  return kratosHttp.post<Service.PageResponse<Policy>>({
+    url: `/cms/v1/policy`,
     data
   });
 };
 
 export const putPolicies = (data: Policy) => {
-  return cmsHttp.put<Service.PageResponse<Policy>>({
-    url: `/v1/policy/${data.id}`,
+  return kratosHttp.put<Service.PageResponse<Policy>>({
+    url: `/cms/v1/policy/${data.id}`,
     data
+  });
+};
+
+export const changeStatusPolicy = (id: string, status: ChangeStatusPolicyParams) => {
+  return kratosHttp.put<Service.PageResponse<string>>({
+    url: `/cms/v1/policy/status/${id}`,
+    data: status
+  });
+};
+
+export const deletePolicy = (id: string) => {
+  return kratosHttp.delete<Service.PageResponse<string>>({
+    url: `/cms/v1/policy/${id}`
   });
 };
