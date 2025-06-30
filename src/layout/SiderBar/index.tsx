@@ -8,6 +8,7 @@ import './index.less';
 import { MenuItem, SideBarProps, SideBarRef } from './types';
 import { EachElement, TextTooltip } from '@/components/Atoms';
 import { useAppSelector, useDrawer } from '@/hooks';
+import { extraMenu } from '@/routes';
 import { loadingStore } from '@/store/slices/loading';
 
 const SiderBar = forwardRef(function SiderBar({ mainMenu, bottomMenu }: SideBarProps, ref: ForwardedRef<SideBarRef>) {
@@ -66,7 +67,11 @@ const SiderBar = forwardRef(function SiderBar({ mainMenu, bottomMenu }: SideBarP
   }
 
   useEffect(() => {
-    setSelectionMenu([location.pathname]);
+    if (extraMenu.some((item) => location.pathname.includes(item.key))) {
+      setSelectionMenu(['']);
+    } else {
+      setSelectionMenu([location.pathname]);
+    }
   }, [location]);
 
   function renderMainMenu(menu: MenuItem[]): MenuItemType[] {
@@ -95,9 +100,12 @@ const SiderBar = forwardRef(function SiderBar({ mainMenu, bottomMenu }: SideBarP
       collapsed={collapsed}
       width={collapsed ? 80 : 280}
     >
-      <div className='flex items-center px-6 py-4 gap-2 cursor-pointer'>
+      <div
+        className='flex items-center px-6 py-2 gap-2 cursor-pointer mb-2'
+        style={{ borderBottom: '1px solid #e0e0e0' }}
+      >
         <div className='logo' />
-        <div className='text-2xl font-medium'>VLO CMS</div>
+        <div className='text-xl font-bold'>VLO CMS</div>
       </div>
 
       <Spin

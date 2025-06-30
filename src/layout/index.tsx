@@ -23,7 +23,7 @@ import useTheme from '@/hooks/useTheme';
 import NotFound from '@/pages/404';
 import LoginForm from '@/pages/Login';
 import ForgotPassword from '@/pages/Login/ForgotPassword';
-import { bottomMenu } from '@/routes';
+import { bottomMenu, extraMenu } from '@/routes';
 
 const contextPath = import.meta.env.VITE_CONTEXT_PATH || '/';
 // Định nghĩa kiểu dữ liệu cho tham số children là ReactNode
@@ -154,7 +154,7 @@ const AuthLayout: React.FC = () => {
   //TODO: logic dynamic router here
   const user = useAccountLogin();
   const router = useMemo(() => {
-    return createBrowserRouter(switchRoutes([...user.currentMenu, ...bottomMenu]), {
+    return createBrowserRouter(switchRoutes([...user.currentMenu, ...bottomMenu, ...extraMenu]), {
       basename: `${contextPath}`
     });
   }, [user.currentMenu, bottomMenu, contextPath]);
