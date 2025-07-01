@@ -9,11 +9,12 @@ export const componentMap: { [x: string]: any } = {
   QuanLyDanhSachQuocGia: lazy(() => import('../pages/QuanLyDanhSachQuocGia')),
   QuanLyMangXaHoiLienKet: lazy(() => import('../pages/QuanLyMangXaHoiLienKet')),
   QuanLyMoiQuanHeGiaDinh: lazy(() => import('../pages/QuanLyMoiQuanHeGiaDinh')),
-  QuanLyTaiKhoan: lazy(() => import('../pages/QuanLyTaiKhoan'))
+  QuanLyTaiKhoan: lazy(() => import('../pages/QuanLyTaiKhoan')),
+  CauHinh: lazy(() => import('../pages/CauHinh'))
 };
 
-export const mainMenu: MenuItem[] = [
-  { key: '/dashboard', icon: <BookOutlined />, label: 'Dashboard', component: componentMap.Dashboard }
+export const extraMenu: MenuItem[] = [
+  { key: '/cau-hinh', label: 'Cấu hình hệ thống', component: componentMap.CauHinh }
 ];
 
 export const bottomMenu: MenuItem[] = [

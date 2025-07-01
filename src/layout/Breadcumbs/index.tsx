@@ -7,10 +7,12 @@ import Dropdown from 'antd/es/dropdown/dropdown';
 import Layout from 'antd/es/layout';
 import type { MenuProps } from 'antd/lib/menu';
 import { Helmet } from 'react-helmet';
+import { useNavigate } from 'react-router-dom';
 import './styles.less';
 import { useLocation } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
 import { MenuItem } from '@/layout/SiderBar/types';
+import { extraMenu } from '@/routes';
 import { logout } from '@/utilities/auth';
 
 const { Header } = Layout;
@@ -21,8 +23,8 @@ const Breadcumbs: React.FC = () => {
   const { currentMenu, currentUser } = useAccountLogin();
   const [labels, setLabels] = useState<string[]>(defaultLabels);
   const lastestLabel = labels[labels.length - 1];
-  const menu: MenuItem[] = [...currentMenu];
-
+  const menu: MenuItem[] = [...currentMenu, ...extraMenu];
+  const navigate = useNavigate();
   function getActiveBreadCumbs(menu: MenuItem[], initialValue: string[] = []) {
     menu.forEach((item) => {
       item.key && item.key !== '/' && pathname.includes(item.key) && initialValue.push(item.label);
@@ -86,7 +88,11 @@ const Breadcumbs: React.FC = () => {
 
         <div className='flex items-center gap-5'>
           <Button icon={<BellOutlined style={{ fontSize: '18px' }} />} style={{ border: 'none' }} />
-          <Button icon={<SettingOutlined style={{ fontSize: '18px' }} />} style={{ border: 'none' }} />
+          <Button
+            icon={<SettingOutlined style={{ fontSize: '18px' }} />}
+            style={{ border: 'none' }}
+            onClick={() => navigate('/cau-hinh')}
+          />
           <Dropdown
             menu={{ items }}
             trigger={['click']}
