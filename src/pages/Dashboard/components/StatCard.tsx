@@ -57,7 +57,7 @@ const StatCard: React.FC<StatCardProps> = ({
       </div>
 
       {breakdown && (
-        <div className={`grid gap-1 my-1.5 ${'grid-cols-' + breakdown.length}`}>
+        <div className={`grid gap-1 my-1.5 grid-flow-col ${'grid-cols-' + breakdown.length}`}>
           {breakdown.map((item, index) => (
             <div key={index} className='text-center'>
               <div className='text-base font-semibold'>{item.value}</div>

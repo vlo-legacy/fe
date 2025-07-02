@@ -124,3 +124,10 @@ export enum PolicyStatusEnums {
   Deleted = 'DELETED',
   Draft = 'DRAFT'
 }
+
+export enum ActionAdministrativeUnitEnums {
+  AddProvince = 'addProvince',
+  AddWard = 'addWard',
+  UpdateProvince = 'updateProvince',
+  UpdateWard = 'updateWard'
+}

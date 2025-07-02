@@ -11,3 +11,4 @@ export * as QuanLyMangXaHoiApi from './QuanLyMangXaHoi';
 export * as QuanLyMoiQuanHeGiaDinhApi from './QuanLyMoiQuanHeGiaDinh';
 export * as QuanLyTaiKhoanApi from './QuanLyTaiKhoan';
 export * as TemplateApi from './TemplateThongBao';
+export * as QuanLyDiaGioiHanhChinhApi from './QuanLyDiaGioi';

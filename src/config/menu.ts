@@ -46,6 +46,14 @@ export const MenuConfig = [
         url: '/danh-muc/quan-ly-moi-quan-he-gia-dinh',
         iconCls: 'TeamOutlined',
         component: 'QuanLyMoiQuanHeGiaDinh'
+      },
+      {
+        name: '01.02.05',
+        description: 'Địa giới hành chính',
+        id: nanoid(),
+        url: '/danh-muc/quan-ly-dia-gioi-hanh-chinh',
+        iconCls: 'GlobalOutlined',
+        component: 'DanhMucDiaGioiHanhChinh'
       }
     ]
   },
