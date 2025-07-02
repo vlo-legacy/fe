@@ -18,13 +18,13 @@ export function useAdministrativeUnitSearch(
     item.name.toLowerCase().includes(searchText.toLowerCase()) ||
     item.code.toLowerCase().includes(searchText.toLowerCase());
 
+  // Khi searchLevel === 1, chỉ filter tỉnh/thành, không filter xã/phường
   const filteredProvinces = provinces.filter((p) => searchLevel === 1 && filterBySearch(p));
 
+  // Khi searchLevel === 1, giữ nguyên toàn bộ xã/phường của từng tỉnh/thành
   const filteredWardsByProvince: Record<string, QuanLyDiaGioiHanhChinhApi.WardRes[]> = {};
   Object.keys(wardsByProvince).forEach((provinceCode) => {
-    filteredWardsByProvince[provinceCode] = wardsByProvince[provinceCode].filter(
-      (w) => searchLevel === 2 && filterBySearch(w)
-    );
+    filteredWardsByProvince[provinceCode] = wardsByProvince[provinceCode];
   });
 
   // API search xã/phường
