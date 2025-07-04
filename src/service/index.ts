@@ -294,10 +294,7 @@ export const qtudHttp = createHttp({
 });
 
 export const cmsHttp = createHttp({
-  baseURL: `${cmsApiUrl}`,
-  requestOptions: {
-    withToken: false
-  }
+  baseURL: `${cmsApiUrl}`
 });
 
 export const kratosHttp = createHttp({
