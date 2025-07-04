@@ -68,7 +68,7 @@ root.render(
             darkPopupBg: 'var(--gt-base-color)',
             darkSubMenuItemBg: 'var(--gt-base-color)',
             darkItemColor: '#494949',
-            darkItemSelectedBg: '#ECFDF5',
+            darkItemSelectedBg: 'var(--gt-color-selected)',
             darkItemSelectedColor: 'var(--gt-hover-text-color)',
             darkItemHoverColor: 'var(--gt-hover-text-color)',
             darkItemHoverBg: '#E3E8ED',

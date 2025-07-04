@@ -45,7 +45,8 @@ export const themes: { [key: string]: { [key: string]: string } } = {
     '--gt-footer-height': '43px',
     '--gt-border-radius-button': '5px',
     '--gt-placeholder-color': '#a9a1a1e0',
-    '--gt-text-color': '#ffffff'
+    '--gt-text-color': '#ffffff',
+    '--gt-color-selected': '#ECFDF5'
   },
   [Theme.Secondary]: {
     '--gt-base-color': '#ab1818e3',
