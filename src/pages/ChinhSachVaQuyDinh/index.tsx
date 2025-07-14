@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { CaretDownOutlined, FilterOutlined } from '@ant-design/icons';
+import { CaretDownOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
 import { Select, TableColumnsType, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import { omit } from 'lodash';
 import DrawerChinhSach from './components/DrawerChinhSach';
 import SearchForm from './components/SearchForm';
-import { Container, TableAction, TextTooltip } from '@/components/Atoms';
+import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
+import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums, PolicyStatusEnums, PolicyTypeEnums } from '@/constants/enums';
@@ -212,7 +213,18 @@ const index = () => {
   return (
     <Container>
       <div className='flex flex-col gap-2 h-full'>
-        <SearchForm onSearch={onSearch} onAdd={onAdd} />
+        <DescriptionHeader
+          title='Quản lý chính sách và quy định'
+          description='Quản lý thông tin các chính sách và quy định'
+          extra={
+            <Button type='primary' icon={<PlusOutlined />} onClick={onAdd}>
+              Thêm chính sách
+            </Button>
+          }
+        />
+
+        <SearchForm onSearch={onSearch} />
+
         <div className='flex-1 overflow-auto'>
           <TableDynamicHeight
             loading={loading}

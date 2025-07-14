@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CaretDownOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
-import { Col, Row, Select, TableColumnsType, Typography, notification } from 'antd';
+import { Col, Row, Select, TableColumnsType, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogQLMoiQuanHe from './components/DialogQLMoiQuanHe';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
+import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
@@ -191,17 +192,16 @@ const index = () => {
   return (
     <Container>
       <div className='h-full flex flex-col gap-2'>
-        <div className='flex justify-between items-center mx-3 mt-3'>
-          <div className='flex flex-col'>
-            <Typography.Text className='text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100'>
-              Quản lý mối quan hệ gia đình
-            </Typography.Text>
-            <Typography.Text className='text-gray-500'>Quản lý thông tin các mối quan hệ gia đình</Typography.Text>
-          </div>
-          <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
-            Thêm mối quan hệ
-          </Button>
-        </div>
+        <DescriptionHeader
+          title='Quản lý mối quan hệ gia đình'
+          description='Quản lý thông tin các mối quan hệ gia đình'
+          extra={
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
+              Thêm mối quan hệ
+            </Button>
+          }
+        />
+
         <Row gutter={[16, 16]} className='p-3'>
           <Col xl={8}>
             <Search placeholder='Nhập từ khóa tìm kiếm...' onSearch={handleSearch} />

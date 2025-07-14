@@ -8,6 +8,7 @@ import ReviewQueue from './components/ReviewQueue';
 import { pendingReviews, spamCategories } from './data';
 import { PendingReview } from './types';
 import { Container } from '@/components/Atoms';
+import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 
 const { Title, Text } = Typography;
 
@@ -58,18 +59,14 @@ const SpamReviewPage: React.FC = () => {
 
   return (
     <Container>
-      <div className='h-full flex flex-col p-6 pt-0 space-y-6'>
+      <div className='h-full flex flex-col p-3 pt-0 space-y-6'>
         {contextHolder}
 
         {/* Header */}
-        <div className='flex items-center gap-4'>
-          <div>
-            <Title level={2} className='!mb-1'>
-              Duyệt Spam Thủ Công
-            </Title>
-            <Text type='secondary'>Xem xét và duyệt các báo cáo spam cần xác nhận thủ công</Text>
-          </div>
-        </div>
+        <DescriptionHeader
+          title='Duyệt Spam Thủ Công'
+          description='Xem xét và duyệt các báo cáo spam cần xác nhận thủ công'
+        />
 
         <Row gutter={24} className='flex flex-1 overflow-auto'>
           {/* Review Queue */}

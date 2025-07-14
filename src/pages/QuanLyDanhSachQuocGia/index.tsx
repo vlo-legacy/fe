@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CaretDownOutlined, PlusOutlined } from '@ant-design/icons';
-import { Col, Row, Select, TableColumnsType, Tag, Typography, notification } from 'antd';
+import { Col, Row, Select, TableColumnsType, Tag, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogQLQuocGia from './components/DialogQLQuocGia';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
+import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { statusOptions } from '@/constants/common';
@@ -195,17 +196,17 @@ const index = () => {
   return (
     <Container>
       <div className='h-full flex flex-col gap-2'>
-        <div className='flex justify-between items-center mx-3 mt-3'>
-          <div className='flex flex-col'>
-            <Typography.Text className='text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100'>
-              Quản lý danh sách quốc gia
-            </Typography.Text>
-            <Typography.Text className='text-gray-500'>Quản lý thông tin các quốc gia</Typography.Text>
-          </div>
-          <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
-            Thêm quốc gia
-          </Button>
-        </div>
+        <DescriptionHeader
+          title='Quản lý danh sách quốc gia'
+          description='Quản lý thông tin các quốc gia'
+          extra={
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
+              Thêm quốc gia
+            </Button>
+          }
+          style={{ marginBottom: 0 }}
+        />
+
         <Row gutter={[16, 16]} className='p-3'>
           <Col xl={8}>
             <Search placeholder='Nhập từ khóa tìm kiếm...' onSearch={handleSearch} />

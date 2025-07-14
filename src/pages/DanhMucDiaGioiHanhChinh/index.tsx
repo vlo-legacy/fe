@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { DownOutlined, InfoCircleOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
-import { Badge, Pagination, Spin, Tooltip, Typography, notification } from 'antd';
+import { Badge, Pagination, Spin, Tooltip, notification } from 'antd';
 import AdministrativeUnitSearchBar from './components/AdministrativeUnitSearchBar';
 import ModalDiaGioiHanhChinh from './components/ModalDiaGioiHanhChinh';
 import WardsSearchResult from './components/WardsSearchResult';
 import { useAdministrativeUnitSearch } from './hooks/useAdministrativeUnitSearch';
 import { Button, Container, TableAction } from '@/components/Atoms';
+import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import { ActionEnums } from '@/constants/enums';
 import { useAsyncEffect } from '@/hooks';
 import { QuanLyDiaGioiHanhChinhApi } from '@/service/API';
@@ -141,19 +142,16 @@ const DanhMucDiaGioiHanhChinh = () => {
   return (
     <Container>
       <div className='flex flex-col h-full'>
-        <div className='flex items-center justify-between mb-4 p-5'>
-          <div className='flex flex-col'>
-            <Typography.Text className='text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100'>
-              Quản lý địa giới hành chính
-            </Typography.Text>
-            <Typography.Text className='text-gray-500'>
-              Quản lý thông tin các địa giới hành chính (Tỉnh/Thành phố, Xã/Phường)
-            </Typography.Text>
-          </div>
-          <Button type='primary' icon={<PlusOutlined />} onClick={() => handleOpenDialog()}>
-            Thêm đơn vị
-          </Button>
-        </div>
+        <DescriptionHeader
+          title='Quản lý địa giới hành chính'
+          description='Quản lý thông tin các địa giới hành chính (Tỉnh/Thành phố, Xã/Phường)'
+          extra={
+            <Button type='primary' icon={<PlusOutlined />} onClick={() => handleOpenDialog()}>
+              Thêm đơn vị
+            </Button>
+          }
+        />
+
         <AdministrativeUnitSearchBar
           searchText={searchText}
           setSearchText={setSearchText}
