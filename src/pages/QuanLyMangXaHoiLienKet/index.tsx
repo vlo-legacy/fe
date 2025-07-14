@@ -4,6 +4,7 @@ import { Col, Row, Select, TableColumnsType, Typography, notification } from 'an
 import Search from 'antd/es/input/Search';
 import DialogQLMangXaHoi from './components/DialogQLMangXaHoi';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
+import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
@@ -29,7 +30,14 @@ const index = () => {
       title: 'Tên mạng xã hội',
       dataIndex: 'name',
       render(value, _record) {
-        return <TextTooltip>{value}</TextTooltip>;
+        return (
+          <TextTooltip>
+            <div className='flex items-center gap-2'>
+              <MinioImageFiles endPoint={_record.iconUrl} width={32} />
+              {value}
+            </div>
+          </TextTooltip>
+        );
       },
       align: 'left'
     },
@@ -41,14 +49,6 @@ const index = () => {
       },
       align: 'center',
       width: '150px'
-    },
-    {
-      title: 'URL Icon',
-      dataIndex: 'iconUrl',
-      render(value, _) {
-        return <TextTooltip>{value}</TextTooltip>;
-      },
-      align: 'left'
     },
     {
       title: 'Trạng thái',

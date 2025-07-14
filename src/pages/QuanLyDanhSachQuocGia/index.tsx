@@ -4,6 +4,7 @@ import { Col, Row, Select, TableColumnsType, Tag, Typography, notification } fro
 import Search from 'antd/es/input/Search';
 import DialogQLQuocGia from './components/DialogQLQuocGia';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
+import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
@@ -29,7 +30,14 @@ const index = () => {
       title: 'Tên quốc gia',
       dataIndex: 'name',
       render(value, _record) {
-        return <TextTooltip>{value}</TextTooltip>;
+        return (
+          <TextTooltip>
+            <div className='flex items-center gap-2'>
+              <MinioImageFiles endPoint={_record.imageUrl} width={36} />
+              {value}
+            </div>
+          </TextTooltip>
+        );
       },
       align: 'left'
     },

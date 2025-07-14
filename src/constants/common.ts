@@ -24,6 +24,8 @@ export const LOCAL_STORAGE = {
 
 export const INTERNAL_SERVICE_JWT_TEMPLATE = 'internal_service_jwt_template';
 
+export const MINIO_URL = import.meta.env.VITE_MINIO_API_URL;
+
 export const SCHEDULE_ON_STATUS = '1';
 
 export const SESSION_STORAGE = {
