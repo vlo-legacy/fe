@@ -6,6 +6,7 @@ import { defaultFormValues, mapTemplateToTableItem } from './helper';
 import { TemplateFormValues, TemplateTableItem } from './type';
 import { Container, TableAction, TextTooltip } from '@/components/Atoms';
 import { Button } from '@/components/Atoms/Button';
+import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { ActionEnums } from '@/constants/enums';
 import { TemplateApi } from '@/service/API';
@@ -152,12 +153,15 @@ const QuanLyTemplate: React.FC = () => {
   return (
     <Container>
       <div className='h-full flex flex-col gap-2'>
-        <div className='flex justify-between items-center px-4'>
-          <h2>Template thông báo</h2>
-          <Button type='primary' onClick={handleAdd} icon={<PlusOutlined />}>
-            Thêm Template
-          </Button>
-        </div>
+        <DescriptionHeader
+          title='Template thông báo'
+          description='Quản lý thông tin các template thông báo'
+          extra={
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleAdd}>
+              Thêm template
+            </Button>
+          }
+        />
 
         <div className='flex-1 overflow-auto'>
           <TableDynamicHeight

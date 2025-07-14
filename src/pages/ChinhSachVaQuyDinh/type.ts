@@ -3,7 +3,6 @@ import { ChinhSachQuyDinhApi } from '@/service/API';
 
 export interface SearchFormsProps {
   onSearch: (keySearch: string) => void;
-  onAdd: () => void;
 }
 
 export interface PolicyProps {

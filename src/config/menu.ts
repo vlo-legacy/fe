@@ -66,7 +66,7 @@ export const MenuConfig = [
     component: 'QuanLyTaiKhoan'
   },
   {
-    name: '01.03.01',
+    name: '01.04',
     description: 'Duyệt spam thủ công',
     id: nanoid(),
     url: '/duyet-thu-cong',
@@ -74,7 +74,15 @@ export const MenuConfig = [
     component: 'DuyetThuCong'
   },
   {
-    name: '01.04',
+    name: '01.05',
+    description: 'Template thông báo',
+    id: nanoid(),
+    url: '/template-thong-bao',
+    iconCls: 'FileOutlined',
+    component: 'TemplateThongBao'
+  },
+  {
+    name: '01.06',
     description: 'Chính sách và quy định',
     id: nanoid(),
     url: '/chinh-sach-va-quy-dinh',

@@ -12,7 +12,8 @@ export const componentMap: { [x: string]: any } = {
   QuanLyTaiKhoan: lazy(() => import('../pages/QuanLyTaiKhoan')),
   CauHinh: lazy(() => import('../pages/CauHinh')),
   DanhMucDiaGioiHanhChinh: lazy(() => import('../pages/DanhMucDiaGioiHanhChinh')),
-  DuyetThuCong: lazy(() => import('../pages/DuyetThuCong'))
+  DuyetThuCong: lazy(() => import('../pages/DuyetThuCong')),
+  TemplateThongBao: lazy(() => import('../pages/CauHinhTemplate'))
 };
 
 export const extraMenu: MenuItem[] = [

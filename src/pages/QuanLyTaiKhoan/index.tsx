@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
-import { Button, Col, Row, Space, TableColumnsType, Tag, Typography } from 'antd';
+import { Button, Col, Row, Space, TableColumnsType, Tag } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogView from './components/DialogView';
 import { Container, TableAction, TextTooltip } from '@/components/Atoms';
+import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { UserStateEnums } from '@/constants/enums';
 import { useKratosPagination } from '@/hooks/useKratosPagination';
@@ -115,14 +116,11 @@ const index = () => {
   return (
     <Container>
       <div className='h-full flex flex-col gap-2'>
-        <div className='flex justify-between items-center mx-3 mt-3'>
-          <div className='flex flex-col'>
-            <Typography.Text className='text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100'>
-              Danh sách người dùng
-            </Typography.Text>
-            <Typography.Text className='text-gray-500'>Quản lý tài khoản người dùng trong hệ thống</Typography.Text>
-          </div>
-        </div>
+        <DescriptionHeader
+          title='Danh sách người dùng'
+          description='Quản lý tài khoản người dùng trong hệ thống'
+          style={{ marginBottom: 0 }}
+        />
 
         <Row gutter={[16, 16]} className='p-3'>
           <Col xl={8}>
