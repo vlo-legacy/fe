@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { clearAllStorage, getStorageByName } from './localStorage';
 import { LOCAL_STORAGE } from '@/constants/common';
+import { indexedDBImageCache } from '@/service/indexedDBImageCache';
 import { modal } from '@/staticAlert';
 
 export const logoutExpired = () => {
@@ -57,5 +58,6 @@ export const getRemainWorkingTimes = () => {
 
 export const logout = () => {
   clearAllStorage();
+  indexedDBImageCache.clearAll();
   window.location.reload();
 };
