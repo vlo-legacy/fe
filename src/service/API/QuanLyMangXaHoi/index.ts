@@ -1,43 +1,43 @@
 import { SocialMediaLink, SocialMediaLinkParams } from './type';
-import { cmsHttp } from '@/service';
+import { userHttp } from '@/service';
 
 export type { SocialMediaLink, SocialMediaLinkParams };
 
 export const getSocialMediaLink = (id: string) => {
-  return cmsHttp.get<Service.Response<SocialMediaLink>>({
+  return userHttp.get<Service.Response<SocialMediaLink>>({
     url: `/v1/social-media-links/${id}`
   });
 };
 
 export const filterSocialMediaLinks = (params: SocialMediaLinkParams) => {
-  return cmsHttp.post<Service.PageResponse<SocialMediaLink>>({
+  return userHttp.get<Service.PageResponse<SocialMediaLink>>({
     url: `/v1/social-media-links/filter`,
-    data: params
+    params
   });
 };
 
 export const postSocialMediaLink = (data: SocialMediaLink) => {
-  return cmsHttp.post<Service.Response<SocialMediaLink>>({
+  return userHttp.post<Service.Response<SocialMediaLink>>({
     url: `/v1/social-media-links`,
     data
   });
 };
 
 export const putSocialMediaLink = (data: SocialMediaLink, id: string) => {
-  return cmsHttp.put<Service.Response<SocialMediaLink>>({
+  return userHttp.put<Service.Response<SocialMediaLink>>({
     url: `/v1/social-media-links/${id}`,
     data
   });
 };
 
 export const deleteSocialMediaLink = (id: string) => {
-  return cmsHttp.delete<Service.Response<string>>({
+  return userHttp.delete<Service.Response<string>>({
     url: `/v1/social-media-links/${id}`
   });
 };
 
 export const patchSocialMediaLink = (id: string) => {
-  return cmsHttp.patch<Service.Response<SocialMediaLink>>({
+  return userHttp.patch<Service.Response<SocialMediaLink>>({
     url: `/v1/social-media-links/${id}`
   });
 };
