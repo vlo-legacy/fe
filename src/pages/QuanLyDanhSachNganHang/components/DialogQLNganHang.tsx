@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Col, Form, Row } from 'antd';
 import { footerDialog, getTitleDialogByAction } from '../helper';
 import { BankDialogProps } from '../type';
-import { ImageUploader } from './ImageUploader';
-import { Input, Modal, Select, Textarea } from '@/components/Atoms';
+import { ImageUploader, Input, Modal, Select, Textarea } from '@/components/Atoms';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
 import { QuanLyNganHangApi } from '@/service/API';
@@ -111,6 +110,7 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
           {/* Logo upload section - Left side */}
           <Col xl={6} lg={6} md={24} sm={24} xs={24}>
             <ImageUploader
+              label='Logo ngân hàng'
               disabled={action === ActionEnums.View}
               initialImageUrl={(data as any)?.imageUrl}
               maxSize={2}

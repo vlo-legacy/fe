@@ -3,7 +3,7 @@ import { Col, Form, Row } from 'antd';
 import { ImageUploader } from '../../QuanLyDanhSachNganHang/components/ImageUploader';
 import { footerDialog, getTitleDialogByAction } from '../helper';
 import { SocialMediaLinkDialogProps } from '../type';
-import { Input, Modal, Select, Textarea } from '@/components/Atoms';
+import { ImageUploader, Input, Modal, Select, Textarea } from '@/components/Atoms';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
 import { QuanLyMangXaHoiApi } from '@/service/API';
