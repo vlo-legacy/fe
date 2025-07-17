@@ -28,3 +28,4 @@ export * from './TableAction';
 export * from './Textarea';
 export * from './TextField';
 export * from './TextTooltip';
+export * from './ImageUploader';
