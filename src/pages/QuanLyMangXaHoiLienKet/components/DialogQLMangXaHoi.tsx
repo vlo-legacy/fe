@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Col, Form, Row } from 'antd';
-import { ImageUploader } from '../../QuanLyDanhSachNganHang/components/ImageUploader';
 import { footerDialog, getTitleDialogByAction } from '../helper';
 import { SocialMediaLinkDialogProps } from '../type';
 import { ImageUploader, Input, Modal, Select, Textarea } from '@/components/Atoms';
