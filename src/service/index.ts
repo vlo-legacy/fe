@@ -13,6 +13,7 @@ import { deepMerge } from '@/utilities/object';
 
 export const qtudApiUrl = `${import.meta.env.VITE_USER_API_URL}`;
 export const cmsApiUrl = `${import.meta.env.VITE_CMS_API_URL}`;
+export const contactsApiUrl = `${import.meta.env.VITE_CONTACTS_API_URL}`;
 export const notificationUrl = `${import.meta.env.VITE_NOTIFICATION_API_URL}`;
 export const kratosApiUrl = `${import.meta.env.VITE_KRATOS_API_URL}`;
 export const kratosApiIP = `${import.meta.env.VITE_KRATOS_API_URL_IP}`;
@@ -295,6 +296,10 @@ export const qtudHttp = createHttp({
 
 export const cmsHttp = createHttp({
   baseURL: `${cmsApiUrl}`
+});
+
+export const contactsHttp = createHttp({
+  baseURL: `${contactsApiUrl}`
 });
 
 export const kratosHttp = createHttp({

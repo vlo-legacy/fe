@@ -1,37 +1,38 @@
 import { Country, CountryParams } from './type';
-import { cmsHttp } from '@/service';
+import { contactsHttp } from '@/service';
 
 export type { Country, CountryParams };
 
 export const getCountries = (params: CountryParams) => {
-  return cmsHttp.get<Service.PageResponse<Country>>({
+  return contactsHttp.get<Service.PageResponse<Country>>({
     url: `/v1/countries`,
     params
   });
 };
 
-export const postCountry = (data: Country) => {
-  return cmsHttp.post<Service.Response<Country>>({
+export const postCountry = (formData: FormData) => {
+  return contactsHttp.formData<Service.Response<Country>>({
     url: `/v1/countries`,
-    data
+    data: formData
   });
 };
 
-export const putCountry = (data: Country, id: string) => {
-  return cmsHttp.put<Service.Response<Country>>({
+export const putCountry = (id: string, formData: FormData) => {
+  return contactsHttp.formData<Service.Response<Country>>({
     url: `/v1/countries/${id}`,
-    data
+    data: formData,
+    method: 'PUT'
   });
 };
 
 export const deleteCountry = (id: string) => {
-  return cmsHttp.delete<Service.Response<string>>({
+  return contactsHttp.delete<Service.Response<string>>({
     url: `/v1/countries/${id}`
   });
 };
 
 export const patchCountry = (id: string) => {
-  return cmsHttp.patch<Service.Response<Country>>({
+  return contactsHttp.patch<Service.Response<Country>>({
     url: `/v1/countries/${id}`
   });
 };

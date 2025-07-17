@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Col, Form, Row } from 'antd';
 import { footerDialog, getTitleDialogByAction } from '../helper';
 import { BankDialogProps } from '../type';
-import { Input, Modal, Select } from '@/components/Atoms';
+import { ImageUploader } from './ImageUploader';
+import { Input, Modal, Select, Textarea } from '@/components/Atoms';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
 import { QuanLyNganHangApi } from '@/service/API';
@@ -11,31 +12,54 @@ import { ruleNoSpecialCharacter } from '@/utilities/form/rules/common';
 const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSuccess, action }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const handleSubmit = () => {
     form.validateFields().then((values) => {
+      const formData = new FormData();
+
+      // Prepare bank data
+      const bankData = { ...values };
+
       if (action === ActionEnums.Add) {
-        values.status = StatusEnums.Active;
-        handleAddBank(values);
+        bankData.status = StatusEnums.Active;
+      }
+
+      if (action === ActionEnums.Edit && data?.id) {
+        bankData.id = data.id;
+      }
+
+      // Add dataBank as JSON string (required by swagger)
+      formData.append('dataBank', JSON.stringify(bankData));
+
+      // Add iconFile if exists (optional)
+      if (selectedFile) {
+        formData.append('iconFile', selectedFile);
+      }
+
+      if (action === ActionEnums.Add) {
+        handleAddBank(formData);
       }
 
       if (action === ActionEnums.Edit) {
         if (!data?.id) return;
-        values.id = data.id;
-        handleEditBank(values);
+        handleEditBank(formData);
       }
     });
   };
 
   const handleClose = () => {
     form.resetFields();
+    setSelectedFile(null);
     close();
   };
 
-  async function handleAddBank(newBank: QuanLyNganHangApi.Bank) {
+  async function handleAddBank(formData: FormData) {
     try {
       setLoading(true);
-      const res = await QuanLyNganHangApi.postBank(newBank);
+
+      const res = await QuanLyNganHangApi.postBank(formData);
+
       if (res.data) {
         onSuccess('Thêm ngân hàng thành công');
       }
@@ -46,12 +70,14 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
     }
   }
 
-  async function handleEditBank(updatedBank: QuanLyNganHangApi.Bank) {
+  async function handleEditBank(formData: FormData) {
     if (!data?.id) return;
 
     try {
       setLoading(true);
-      const res = await QuanLyNganHangApi.putBank(updatedBank, data?.id);
+
+      const res = await QuanLyNganHangApi.putBank(data.id, formData);
+
       if (res.data) {
         onSuccess('Cập nhật ngân hàng thành công');
       }
@@ -66,6 +92,9 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
     if (data && open) {
       form.setFieldsValue(data);
     }
+    if (open) {
+      setSelectedFile(null);
+    }
   }, [data, open]);
 
   return (
@@ -74,47 +103,73 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
       loading={loading}
       onCancel={() => handleClose()}
       footer={footerDialog(handleSubmit, handleClose, action)}
-      width='max(30%, 600px)'
+      width='max(35%, 680px)'
       open={open}
     >
       <Form layout='vertical' form={form} disabled={action === ActionEnums.View}>
         <Row gutter={[16, 16]}>
-          <Col xl={24} lg={24} md={24} sm={24} xs={24}>
-            <Input
-              label='Tên ngân hàng'
-              name='name'
-              placeholder='Nhập tên đầy đủ của ngân hàng'
-              required
-              rules={[ruleNoSpecialCharacter]}
+          {/* Logo upload section - Left side */}
+          <Col xl={6} lg={6} md={24} sm={24} xs={24}>
+            <ImageUploader
+              disabled={action === ActionEnums.View}
+              initialImageUrl={(data as any)?.imageUrl}
+              maxSize={2}
+              onFileChange={setSelectedFile}
             />
-          </Col>
-          <Col xl={12} lg={12} md={12} sm={12} xs={12}>
-            <Input
-              label='Mã ngân hàng'
-              name='code'
-              placeholder='Nhập mã ngân hàng'
-              required
-              rules={[ruleNoSpecialCharacter]}
-            />
-          </Col>
-          <Col xl={12} lg={12} md={12} sm={12} xs={12}>
-            <Input
-              label='Mã SWIFT'
-              name='swiftCode'
-              placeholder='Nhập mã SWIFT'
-              required
-              rules={[ruleNoSpecialCharacter]}
-            />
-          </Col>
-          <Col xl={24} lg={24} md={24} sm={24} xs={24}>
-            <Input label='URL ảnh logo' name='imageUrl' placeholder='Nhập URL ảnh logo' required />
           </Col>
 
-          {action !== ActionEnums.Add && (
-            <Col xl={24} lg={24} md={24} sm={24} xs={24}>
-              <Select label='Trạng thái' name='status' placeholder='Chọn trạng thái' options={statusOptions} />
-            </Col>
-          )}
+          {/* Form fields - Right side */}
+          <Col xl={18} lg={18} md={24} sm={24} xs={24}>
+            <Row gutter={[16, 16]}>
+              {/* Tên ngân hàng */}
+              <Col xl={24} lg={24} md={24} sm={24} xs={24}>
+                <Input
+                  label='Tên ngân hàng'
+                  name='name'
+                  placeholder='Nhập tên đầy đủ của ngân hàng'
+                  required
+                  rules={[ruleNoSpecialCharacter]}
+                />
+              </Col>
+
+              {/* Mã ngân hàng và Mã SWIFT */}
+              <Col xl={12} lg={12} md={12} sm={24} xs={24}>
+                <Input
+                  label='Mã ngân hàng'
+                  name='code'
+                  placeholder='Nhập mã ngân hàng'
+                  required
+                  rules={[ruleNoSpecialCharacter]}
+                />
+              </Col>
+              <Col xl={12} lg={12} md={12} sm={24} xs={24}>
+                <Input
+                  label='Mã SWIFT'
+                  name='swiftCode'
+                  placeholder='Nhập mã SWIFT'
+                  required
+                  rules={[ruleNoSpecialCharacter]}
+                />
+              </Col>
+
+              {/* Trạng thái (chỉ hiển thị khi không phải Add) */}
+              {action !== ActionEnums.Add && (
+                <Col xl={24} lg={24} md={24} sm={24} xs={24}>
+                  <Select
+                    label='Trạng thái'
+                    name='status'
+                    placeholder='Chọn trạng thái'
+                    options={statusOptions}
+                    required
+                  />
+                </Col>
+              )}
+
+              <Col xl={24} lg={24} md={24} sm={24} xs={24}>
+                <Textarea label='Mô tả' name='description' placeholder='Nhập mô tả ngân hàng' rows={4} />
+              </Col>
+            </Row>
+          </Col>
         </Row>
       </Form>
     </Modal>

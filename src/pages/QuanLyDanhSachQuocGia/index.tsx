@@ -158,13 +158,11 @@ const index = () => {
   async function handleDeleteCountry(id: string) {
     try {
       setLoading(true);
-      const res = await QuanLyQuocGiaApi.deleteCountry(id);
-      if (res.data) {
-        fetchCountries();
-        notification.success({
-          message: 'Xóa quốc gia thành công'
-        });
-      }
+      await QuanLyQuocGiaApi.deleteCountry(id);
+      fetchCountries();
+      notification.success({
+        message: 'Xóa quốc gia thành công'
+      });
     } catch (error) {
       //
     } finally {

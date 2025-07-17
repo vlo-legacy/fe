@@ -12,3 +12,8 @@ export interface Bank {
 export interface BankParams extends Param.PageParams {
   keyword?: string;
 }
+
+export interface BankPostData {
+  data?: string;
+  iconFile?: FormData;
+}
