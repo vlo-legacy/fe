@@ -1,37 +1,43 @@
 import { Bank, BankParams } from './type';
-import { cmsHttp } from '@/service';
+import { contactsHttp } from '@/service';
 
 export type { Bank, BankParams };
 
 export const getBanks = (params: BankParams) => {
-  return cmsHttp.get<Service.PageResponse<Bank>>({
+  return contactsHttp.get<Service.PageResponse<Bank>>({
     url: `/v1/banks`,
     params
   });
 };
 
-export const postBank = (data: Bank) => {
-  return cmsHttp.post<Service.Response<Bank>>({
+export const postBank = (formData: FormData) => {
+  return contactsHttp.post<Service.Response<Bank>>({
     url: `/v1/banks`,
-    data
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
   });
 };
 
-export const putBank = (data: Bank, id: string) => {
-  return cmsHttp.put<Service.Response<Bank>>({
+export const putBank = (id: string, formData: FormData) => {
+  return contactsHttp.put<Service.Response<Bank>>({
     url: `/v1/banks/${id}`,
-    data
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
   });
 };
 
 export const deleteBank = (id: string) => {
-  return cmsHttp.delete<Service.Response<string>>({
+  return contactsHttp.delete<Service.Response<string>>({
     url: `/v1/banks/${id}`
   });
 };
 
 export const patchBank = (id: string) => {
-  return cmsHttp.patch<Service.Response<Bank>>({
+  return contactsHttp.patch<Service.Response<Bank>>({
     url: `/v1/banks/${id}`
   });
 };

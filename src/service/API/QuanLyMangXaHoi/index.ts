@@ -16,17 +16,18 @@ export const filterSocialMediaLinks = (params: SocialMediaLinkParams) => {
   });
 };
 
-export const postSocialMediaLink = (data: SocialMediaLink) => {
-  return userHttp.post<Service.Response<SocialMediaLink>>({
+export const postSocialMediaLink = (formData: FormData) => {
+  return userHttp.formData<Service.Response<SocialMediaLink>>({
     url: `/v1/social-media-links`,
-    data
+    data: formData
   });
 };
 
-export const putSocialMediaLink = (data: SocialMediaLink, id: string) => {
-  return userHttp.put<Service.Response<SocialMediaLink>>({
+export const putSocialMediaLink = (id: string, formData: FormData) => {
+  return userHttp.formData<Service.Response<SocialMediaLink>>({
     url: `/v1/social-media-links/${id}`,
-    data
+    data: formData,
+    method: 'PUT'
   });
 };
 

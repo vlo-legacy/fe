@@ -1,6 +1,6 @@
 import { FileUnknownOutlined } from '@ant-design/icons';
 import { Image, ImageProps, Spin } from 'antd';
-import { MINIO_URL } from '@/constants/common';
+import { MINIO_ROOT_PATH } from '@/constants/common';
 import { useCachedImage } from '@/hooks/useCachedImage';
 import { CACHE_CONFIG } from '@/config/cacheConfig';
 
@@ -22,7 +22,7 @@ const MinioImageFiles: React.FC<MinioImageFilesProps> = ({
   fallback,
   ...rest
 }) => {
-  const imageUrl = `${MINIO_URL}${endPoint}`;
+  const imageUrl = `${MINIO_ROOT_PATH}${endPoint}`;
   const fallbackUrl = fallback ? `${window.location.origin}${fallback}` : undefined;
 
   const { image, status, progress } = useCachedImage(imageUrl, {

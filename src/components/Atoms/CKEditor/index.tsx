@@ -3,6 +3,7 @@ import JoditEditor from 'jodit-react';
 import ImageUploadModal from '../ImageUploadModal';
 import './style.less';
 import { ContentRef } from '@/pages/ChinhSachVaQuyDinh/type';
+import { MINIO_ROOT_PATH } from '@/constants/common';
 
 interface CKEditorProps {
   onReady?: () => void;
@@ -77,8 +78,7 @@ const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = fa
           setUploadedImages((prev) => [...prev, ...newUploadedImages]);
           // Replace base64 images with MinIO URLs
           results.forEach(({ originalSrc, minioUrl }) => {
-            const urlMinio = import.meta.env.VITE_MINIO_API_URL;
-            updatedContent = updatedContent.replace(originalSrc, `${urlMinio}${minioUrl}`);
+            updatedContent = updatedContent.replace(originalSrc, `${MINIO_ROOT_PATH}${minioUrl}`);
           });
           // setContent(updatedContent); // Không cập nhật editor trực tiếp
           return updatedContent;

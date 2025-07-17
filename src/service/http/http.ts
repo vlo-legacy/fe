@@ -160,11 +160,11 @@ export class Http {
   formData<T>(config: AxiosRequestConfig, options?: RequestOptions): Promise<T> {
     return this.request<T>(
       {
-        ...config,
         method: 'POST',
         headers: {
           'Content-Type': 'multipart/form-data'
-        }
+        },
+        ...config
       },
       options
     );

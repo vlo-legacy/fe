@@ -158,13 +158,11 @@ const index = () => {
   async function handleDeleteBank(id: string) {
     try {
       setLoading(true);
-      const res = await QuanLyNganHangApi.deleteBank(id);
-      if (res.data) {
-        fetchBanks();
-        notification.success({
-          message: 'Xóa ngân hàng thành công'
-        });
-      }
+      await QuanLyNganHangApi.deleteBank(id);
+      fetchBanks();
+      notification.success({
+        message: 'Xóa ngân hàng thành công'
+      });
     } catch (error) {
       //
     } finally {
