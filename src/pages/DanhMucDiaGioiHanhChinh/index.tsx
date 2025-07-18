@@ -48,7 +48,7 @@ const deleteWard = async (id: string, onSuccess: () => void) => {
 
 const DanhMucDiaGioiHanhChinh = () => {
   const [provinces, setProvinces] = useState<QuanLyDiaGioiHanhChinhApi.ProvinceRes[]>([]);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [expandedProvinceCode, setExpandedProvinceCode] = useState<string | null>(null);
   const [wardsByProvince, setWardsByProvince] = useState<Record<string, QuanLyDiaGioiHanhChinhApi.WardRes[]>>({});
   const [loadingProvinces, setLoadingProvinces] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);
@@ -79,18 +79,9 @@ const DanhMucDiaGioiHanhChinh = () => {
   }, []);
 
   const handleExpand = async (province: QuanLyDiaGioiHanhChinhApi.ProvinceRes) => {
-    setExpanded((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(province.code)) {
-        newSet.delete(province.code);
-      } else {
-        newSet.add(province.code);
-      }
-      return newSet;
-    });
-
-    // Nếu chưa có dữ liệu thì fetch
-    if (!wardsByProvince[province.code]) {
+    const isExpanding = expandedProvinceCode !== province.code;
+    setExpandedProvinceCode(isExpanding ? province.code : null);
+    if (isExpanding && !wardsByProvince[province.code]) {
       await loadWards(province.code);
     }
   };
@@ -208,12 +199,12 @@ const DanhMucDiaGioiHanhChinh = () => {
                     {/* Parent Unit */}
                     <div
                       className='flex items-center rounded-t-lg justify-between p-3 hover:bg-gray-50 hover:shadow-sm'
-                      style={{ borderBottom: expanded.has(province.code) ? '1px solid #E0E0E0' : 'none' }}
+                      style={{ borderBottom: expandedProvinceCode === province.code ? '1px solid #E0E0E0' : 'none' }}
                     >
                       <div
                         className='flex items-center gap-3 flex-1 cursor-pointer'
                         onClick={() => {
-                          const willExpand = !expanded.has(province.code);
+                          const willExpand = expandedProvinceCode !== province.code;
                           handleExpand(province);
                           if (willExpand) {
                             setTimeout(() => {
@@ -226,7 +217,7 @@ const DanhMucDiaGioiHanhChinh = () => {
                         }}
                       >
                         <div className=' flex items-center gap-2'>
-                          {expanded.has(province.code) ? (
+                          {expandedProvinceCode === province.code ? (
                             <DownOutlined className='text-gray-500' />
                           ) : (
                             <RightOutlined className='text-gray-500' />
@@ -277,7 +268,7 @@ const DanhMucDiaGioiHanhChinh = () => {
                       </div>
                     </div>
                     {/* Children Units */}
-                    {expanded.has(province.code) && (
+                    {expandedProvinceCode === province.code && (
                       <div className='bg-gray-50 max-h-[500px] overflow-y-auto'>
                         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 p-3'>
                           {(wardsByProvince[province.code] || []).map((ward) => (
