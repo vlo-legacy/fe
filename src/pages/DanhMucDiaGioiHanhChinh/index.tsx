@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { DownOutlined, InfoCircleOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
-import { Badge, Pagination, Spin, Tooltip, notification } from 'antd';
+import { useRef } from 'react';
+import { DeleteOutlined, DownOutlined, EditOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
+import { Pagination, Spin, notification } from 'antd';
 import AdministrativeUnitSearchBar from './components/AdministrativeUnitSearchBar';
 import ModalDiaGioiHanhChinh from './components/ModalDiaGioiHanhChinh';
 import WardsSearchResult from './components/WardsSearchResult';
 import { useAdministrativeUnitSearch } from './hooks/useAdministrativeUnitSearch';
-import { Button, Container, TableAction } from '@/components/Atoms';
+import { Button, Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import { ActionEnums } from '@/constants/enums';
 import { useAsyncEffect } from '@/hooks';
@@ -49,13 +50,13 @@ const DanhMucDiaGioiHanhChinh = () => {
   const [provinces, setProvinces] = useState<QuanLyDiaGioiHanhChinhApi.ProvinceRes[]>([]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [wardsByProvince, setWardsByProvince] = useState<Record<string, QuanLyDiaGioiHanhChinhApi.WardRes[]>>({});
-  const [loadingWards, setLoadingWards] = useState<Record<string, boolean>>({});
   const [loadingProvinces, setLoadingProvinces] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);
   const [dataEditing, setDataEditing] = useState<
     QuanLyDiaGioiHanhChinhApi.ProvinceRes | QuanLyDiaGioiHanhChinhApi.WardRes
   >();
   const [action, setAction] = useState<ActionEnums>(ActionEnums.Add);
+  const provinceRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Sử dụng custom hook cho toàn bộ logic tìm kiếm
   const {
@@ -64,7 +65,6 @@ const DanhMucDiaGioiHanhChinh = () => {
     searchLevel,
     setSearchLevel,
     filteredProvinces,
-    filteredWardsByProvince,
     searchingWards,
     loadingSearchWards,
     searchPage: searchPageFromHook,
@@ -109,17 +109,15 @@ const DanhMucDiaGioiHanhChinh = () => {
 
   const loadWards = async (provinceCode: string) => {
     try {
-      setLoadingWards((prev) => ({ ...prev, [provinceCode]: true }));
+      // setLoadingWards((prev) => ({ ...prev, [provinceCode]: true })); // Remove unused
       const wards = await fetchWardsByProvince(provinceCode);
       setWardsByProvince((prev) => ({ ...prev, [provinceCode]: wards }));
     } catch (error) {
       //
     } finally {
-      setLoadingWards((prev) => ({ ...prev, [provinceCode]: false }));
+      // setLoadingWards((prev) => ({ ...prev, [provinceCode]: false })); // Remove unused
     }
   };
-
-  const getStatusColor = (status: string) => (status === 'ACTIVE' ? 'green' : 'red');
 
   const handleOpenDialog = () => {
     setOpenDialog(true);
@@ -194,94 +192,142 @@ const DanhMucDiaGioiHanhChinh = () => {
             </div>
           </>
         ) : (
-          <div className='flex-1 overflow-auto space-y-2 px-10 pb-3'>
-            {filteredProvinces.map((province) => (
-              <div
-                key={province.id}
-                className='px-4'
-                style={{ borderColor: '#E0E0E0', borderWidth: '1px', borderStyle: 'solid', borderRadius: '10px' }}
-              >
-                <div className='flex items-center justify-between px-4 py-2 cursor-pointer'>
-                  <div className='flex items-center gap-3 flex-1' onClick={() => handleExpand(province)}>
-                    <div>{expanded.has(province.code) ? <DownOutlined /> : <RightOutlined />}</div>
-                    <div>
-                      <div className='font-medium'>{province.name}</div>
-                      <div className='text-sm text-gray-500'>Mã: {province.code}</div>
-                    </div>
-                  </div>
-                  <div className='flex items-center gap-2'>
-                    <Badge
-                      color={getStatusColor(province.status)}
-                      text={province.status === 'ACTIVE' ? 'Hoạt động' : 'Không hoạt động'}
-                    />
-                    <TableAction
-                      onEdit={() => {
-                        setDataEditing(province);
-                        setAction(ActionEnums.Edit);
-                        setOpenDialog(true);
-                      }}
-                      onDelete={() => {
-                        deleteProvince(province.id, () => {
-                          loadProvinces();
-                        });
-                      }}
-                    />
-                  </div>
-                </div>
-                {expanded.has(province.code) && (
-                  <div className='border-gray-200' style={{ borderTop: '1px solid #E0E0E0' }}>
-                    {loadingWards[province.code] ? (
-                      <div className='p-4 pl-12'>
-                        <Spin size='small' /> Đang tải phường/xã...
-                      </div>
-                    ) : (
-                      <>
-                        {(filteredWardsByProvince[province.code] || []).map((ward) => (
-                          <div
-                            key={ward.id}
-                            style={{ borderBottom: '1px solid #E0E0E0' }}
-                            className='flex items-center justify-between px-4 py-2 pl-10 ml-8 hover:bg-gray-50'
-                          >
-                            <div>
-                              <div className='font-medium'>
-                                {ward.name}
-                                {ward.note && (
-                                  <Tooltip title={ward.note} placement='top' className='ml-2'>
-                                    <InfoCircleOutlined className='w-3 h-3 text-blue-500 cursor-help flex-shrink-0' />
-                                  </Tooltip>
-                                )}
-                              </div>
-                              <div className='text-sm text-gray-500'>Mã: {ward.code}</div>
-                            </div>
-                            <div className='flex items-center gap-2'>
-                              <Badge
-                                color={getStatusColor(ward.status)}
-                                text={ward.status === 'ACTIVE' ? 'Hoạt động' : 'Không hoạt động'}
-                              />
-                              <TableAction
-                                onEdit={() => {
-                                  setDataEditing(ward);
-                                  setAction(ActionEnums.Edit);
-                                  setOpenDialog(true);
-                                }}
-                                onDelete={() => {
-                                  deleteWard(ward.id, () => {
-                                    setSearchText(searchText);
-                                  });
-                                }}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                        {(filteredWardsByProvince[province.code] || []).length === 0 && (
-                          <div className='p-4 pl-12 text-gray-500 text-sm'>Chưa có quận/huyện nào</div>
+          <div className='overflow-y-auto py-3'>
+            <div className='space-y-2'>
+              {filteredProvinces.map((province) => {
+                // WardRes không có type, mặc định tất cả là 'phường'
+                const wardCount = (wardsByProvince[province.code] || []).length;
+                const wardSummary = wardCount ? `${wardCount} phường` : '';
+                return (
+                  <div
+                    key={province.id}
+                    ref={(el) => (provinceRefs.current[province.code] = el)}
+                    className='border rounded-lg bg-white shadow-sm mx-5'
+                    style={{ border: '1px solid #E0E0E0' }}
+                  >
+                    {/* Parent Unit */}
+                    <div
+                      className='flex items-center rounded-t-lg justify-between p-3 hover:bg-gray-50 hover:shadow-sm'
+                      style={{ borderBottom: expanded.has(province.code) ? '1px solid #E0E0E0' : 'none' }}
+                    >
+                      <div
+                        className='flex items-center gap-3 flex-1 cursor-pointer'
+                        onClick={() => {
+                          const willExpand = !expanded.has(province.code);
+                          handleExpand(province);
+                          if (willExpand) {
+                            setTimeout(() => {
+                              const ref = provinceRefs.current[province.code];
+                              if (ref) {
+                                ref.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }
+                            }, 100);
+                          }
+                        }}
+                      >
+                        <div className=' flex items-center gap-2'>
+                          {expanded.has(province.code) ? (
+                            <DownOutlined className='text-gray-500' />
+                          ) : (
+                            <RightOutlined className='text-gray-500' />
+                          )}
+                        </div>
+                        {/* <BankOutlined className='h-5 w-5 text-gray-700' /> */}
+                        <span className='font-medium text-gray-900'>{province.name}</span>
+                        <span className='bg-blue-100 text-blue-800 rounded px-2 py-0.5 text-xs font-semibold'>
+                          Mã: {province.code}
+                        </span>
+                        <span
+                          className={`rounded px-2 py-0.5 text-xs font-semibold flex items-center gap-1 
+                            ${province.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+                        >
+                          <span
+                            className={`inline-block w-2 h-2 rounded-full ${province.status === 'ACTIVE' ? 'bg-green-500' : 'bg-red-500'}`}
+                          ></span>
+                          {province.status === 'ACTIVE' ? 'Hoạt động' : 'Không hoạt động'}
+                        </span>
+                        {wardSummary && (
+                          <span className='bg-gray-200 text-gray-800 rounded px-2 py-0.5 text-xs font-semibold'>
+                            {wardSummary}
+                          </span>
                         )}
-                      </>
+                      </div>
+                      <div className='flex items-center gap-2'>
+                        <Button
+                          type='text'
+                          size='small'
+                          icon={<EditOutlined />}
+                          onClick={() => {
+                            setDataEditing(province);
+                            setAction(ActionEnums.Edit);
+                            setOpenDialog(true);
+                          }}
+                        ></Button>
+                        <Button
+                          type='text'
+                          size='small'
+                          danger
+                          icon={<DeleteOutlined />}
+                          onClick={() => {
+                            deleteProvince(province.id, () => {
+                              loadProvinces();
+                            });
+                          }}
+                        ></Button>
+                      </div>
+                    </div>
+                    {/* Children Units */}
+                    {expanded.has(province.code) && (
+                      <div className='bg-gray-50 max-h-[500px] overflow-y-auto'>
+                        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 p-3'>
+                          {(wardsByProvince[province.code] || []).map((ward) => (
+                            <div
+                              key={ward.id}
+                              style={{ border: '1px solid #E0E0E0' }}
+                              className='flex items-center justify-between p-2 bg-white rounded border hover:shadow-sm hover:bg-gray-50 transition-shadow'
+                            >
+                              <div className='flex items-center gap-2 flex-1 min-w-0'>
+                                <span className='inline-block w-3 h-3 rounded-full bg-green-500 flex-shrink-0' />
+                                <div className='flex-1 min-w-0'>
+                                  <div className='text-sm font-medium text-gray-900 truncate'>{ward.name}</div>
+                                  <div className='text-xs text-gray-500'>Mã: {ward.code}</div>
+                                </div>
+                              </div>
+                              <div className='flex items-center gap-1 ml-2'>
+                                <Button
+                                  type='text'
+                                  size='small'
+                                  icon={<EditOutlined />}
+                                  onClick={() => {
+                                    setDataEditing(ward);
+                                    setAction(ActionEnums.Edit);
+                                    setOpenDialog(true);
+                                  }}
+                                ></Button>
+                                <Button
+                                  type='text'
+                                  size='small'
+                                  danger
+                                  icon={<DeleteOutlined />}
+                                  onClick={() => {
+                                    deleteWard(ward.id, () => {
+                                      setSearchText(searchText);
+                                    });
+                                  }}
+                                ></Button>
+                              </div>
+                            </div>
+                          ))}
+                          {(wardsByProvince[province.code] || []).length === 0 && (
+                            <div className='p-4 pl-12 text-gray-500 text-sm'>Chưa có quận/huyện nào</div>
+                          )}
+                        </div>
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
         )}
 

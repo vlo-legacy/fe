@@ -14,7 +14,7 @@ const AdministrativeUnitSearchBar = ({
   searchLevel,
   setSearchLevel
 }: AdministrativeUnitSearchBarProps) => (
-  <div className='flex items-center gap-2 mb-4 mx-10'>
+  <div className='flex items-center gap-2 mb-4 mx-5'>
     <AntInput
       allowClear
       prefix={<SearchOutlined />}
