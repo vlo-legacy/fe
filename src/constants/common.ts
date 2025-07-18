@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 import quarterOfYear from 'dayjs/plugin/quarterOfYear';
-import { PolicyStatusEnums, PolicyTypeEnums, StatusEnums } from './enums';
+import { PolicyStatusEnums, PolicyTypeEnums, StatusEnums, UserStateEnums } from './enums';
 import { BaseDatePickerProps, BaseRangePickerProps } from '@/components/Atoms';
 import { PAGE_SIZE } from '@/utilities/pagination';
 
@@ -209,5 +209,16 @@ export const POLICY_STATUS_OPTIONS = [
   {
     label: 'Bản nháp',
     value: PolicyStatusEnums.Draft
+  }
+];
+
+export const USER_STATE_OPTIONS = [
+  {
+    label: 'Hoạt động',
+    value: UserStateEnums.Active
+  },
+  {
+    label: 'Chưa xác thực',
+    value: UserStateEnums.Inactive
   }
 ];
