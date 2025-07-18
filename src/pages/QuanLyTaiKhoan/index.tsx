@@ -1,73 +1,52 @@
 import { useEffect, useState } from 'react';
-import { LeftOutlined, RightOutlined } from '@ant-design/icons';
-import { Button, Col, Row, Space, TableColumnsType, Tag } from 'antd';
+import { FilterOutlined } from '@ant-design/icons';
+import { Col, Row, Select, TableColumnsType, Tag } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogView from './components/DialogView';
 import { Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { USER_STATE_OPTIONS } from '@/constants/common';
 import { UserStateEnums } from '@/constants/enums';
-import { useKratosPagination } from '@/hooks/useKratosPagination';
 import { QuanLyTaiKhoanApi } from '@/service/API';
 import { formatDate } from '@/utilities/date';
-
-const fetchPageAsync = async (params: QuanLyTaiKhoanApi.CustomerParams) => {
-  const res = await QuanLyTaiKhoanApi.getIdentities(params);
-
-  return {
-    data: res.data,
-    nextToken: res.next
-  };
-};
+import { PAGE_SIZE } from '@/utilities/pagination';
+import { getColumnIndex } from '@/utilities/table';
 
 const index = () => {
-  const {
-    data: customers,
-    loading,
-    goNext,
-    goPrev,
-    hasNext,
-    hasPrev,
-    fetchPage,
-    reset
-  } = useKratosPagination<QuanLyTaiKhoanApi.Customer>({
-    fetchPageAsync
-  });
-
   const [open, setOpen] = useState(false);
+  const [customers, setCustomers] = useState<QuanLyTaiKhoanApi.Customer[]>([]);
   const [data, setData] = useState<QuanLyTaiKhoanApi.Customer>();
+  const [params, setParams] = useState<QuanLyTaiKhoanApi.CustomerParams>({
+    page: 0,
+    size: PAGE_SIZE
+  });
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
 
   const columnConfig: TableColumnsType<QuanLyTaiKhoanApi.Customer> = [
+    getColumnIndex(params, 30),
     {
       title: 'Tên người dùng',
-      dataIndex: 'traits.fullName',
+      dataIndex: 'fullName',
       render(_, record) {
-        return <TextTooltip>{record.traits.fullName}</TextTooltip>;
+        return <TextTooltip>{record.fullName}</TextTooltip>;
       },
       align: 'left',
       width: '250px'
     },
     {
       title: 'Số điện thoại',
-      dataIndex: 'traits.phoneNumber',
+      dataIndex: 'phoneNumber',
       render(_, record) {
-        return <TextTooltip>{record.traits.phoneNumber}</TextTooltip>;
-      },
-      align: 'center',
-      width: '120px'
-    },
-    {
-      title: 'Mức độ spam',
-      dataIndex: 'traits.spamLevel',
-      render(_) {
-        return <Tag color='red'></Tag>;
+        return <TextTooltip>{record.phoneNumber}</TextTooltip>;
       },
       align: 'center',
       width: '120px'
     },
     {
       title: 'Tham gia',
-      dataIndex: 'created_at',
+      dataIndex: 'joinAt',
       render(value, _) {
         return <TextTooltip>{formatDate(value)}</TextTooltip>;
       },
@@ -76,8 +55,8 @@ const index = () => {
     },
     {
       title: 'Trạng thái',
-      dataIndex: 'state',
-      key: 'state',
+      dataIndex: 'status',
+      key: 'status',
       align: 'center',
       width: '80px',
       render(value, _) {
@@ -86,7 +65,18 @@ const index = () => {
             {value === UserStateEnums.Active ? 'Hoạt động' : 'Chưa xác thực'}
           </Tag>
         );
-      }
+      },
+      filterDropdown: () => (
+        <Select
+          className='min-w-[185px] m-2'
+          options={USER_STATE_OPTIONS}
+          placeholder='Lọc trạng thái'
+          allowClear
+          onChange={(value) => setParams({ ...params, status: value as UserStateEnums })}
+        />
+      ),
+      filteredValue: params.status ? [params.status] : null,
+      filterIcon: (filtered) => <FilterOutlined style={{ color: filtered ? 'var(--gt-base-color)' : undefined }} />
     },
     {
       title: 'Thao tác',
@@ -104,13 +94,27 @@ const index = () => {
     }
   ];
 
+  const fetchPageAsync = async (params: QuanLyTaiKhoanApi.CustomerParams) => {
+    try {
+      setLoading(true);
+      const res = await QuanLyTaiKhoanApi.getUsers(params);
+      setCustomers(res.data.content);
+      setTotal(res.data.total);
+    } catch (error) {
+      //
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetchPage({});
-  }, [fetchPage]);
+    if (params) {
+      fetchPageAsync(params);
+    }
+  }, [params]);
 
   const handleSearch = (value: string) => {
-    reset();
-    fetchPage({ credentials_identifier: value });
+    setParams({ ...params, keySearch: value, page: 0 });
   };
 
   return (
@@ -124,7 +128,7 @@ const index = () => {
 
         <Row gutter={[16, 16]} className='p-3'>
           <Col xl={8}>
-            <Search placeholder='Nhập số điện thoại tìm kiếm...' onSearch={handleSearch} />
+            <Search placeholder='Nhập tên hoặc số điện thoại tìm kiếm...' onSearch={handleSearch} />
           </Col>
         </Row>
 
@@ -132,14 +136,13 @@ const index = () => {
           <TableDynamicHeight
             loading={loading}
             dataSource={customers}
-            pagination={false}
+            pagination={{
+              total,
+              pageSize: params.size,
+              current: params.page,
+              onChange: (page, size) => setParams({ ...params, page, size })
+            }}
             columns={columnConfig as TableColumnsType<any>}
-            footer={() => (
-              <Space className='mt-4 flex justify-end' style={{ display: customers.length <= 1 ? 'none' : 'flex' }}>
-                <Button icon={<LeftOutlined />} onClick={goPrev} disabled={!hasPrev} />
-                <Button icon={<RightOutlined />} onClick={goNext} disabled={!hasNext} />
-              </Space>
-            )}
           />
         </div>
       </div>

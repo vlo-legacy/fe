@@ -1,11 +1,11 @@
 import { Customer, CustomerParams } from './type';
-import { kratosIP } from '@/service';
+import { userHttp } from '@/service';
 
 export type { Customer, CustomerParams } from './type';
 
-export const getIdentities = (params: CustomerParams) => {
-  return kratosIP.get<Service.KratosPaginationResponse<Customer>>({
-    url: `/admin/identities`,
+export const getUsers = (params: CustomerParams) => {
+  return userHttp.get<Service.PageResponse<Customer>>({
+    url: `/v1/users`,
     params
   });
 };

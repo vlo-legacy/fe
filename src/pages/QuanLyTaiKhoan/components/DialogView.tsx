@@ -2,17 +2,13 @@ import {
   CalendarOutlined,
   CrownOutlined,
   DeleteOutlined,
-  EditOutlined,
   EnvironmentOutlined,
   LockOutlined,
   MailOutlined,
   MessageOutlined,
-  PhoneOutlined,
-  SafetyOutlined,
-  StopOutlined,
-  UserOutlined
+  PhoneOutlined
 } from '@ant-design/icons';
-import { Avatar, Button, Card, Col, Divider, Form, Progress, Row, Space, Table, Tag } from 'antd';
+import { Avatar, Button, Card, Col, Divider, Form, Row, Space, Table, Tag } from 'antd';
 import { DialogViewProps } from '../type';
 import { Drawer } from '@/components/Atoms';
 import Tabs from '@/components/Atoms/Tabs';
@@ -31,10 +27,8 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
     switch (status) {
       case UserStateEnums.Active:
         return <Tag color='success'>Hoạt động</Tag>;
-      case UserStateEnums.Inactive:
-        return <Tag color='warning'>Chưa xác thực</Tag>;
       default:
-        return <Tag color='error'>Tạm khóa</Tag>;
+        return <Tag color='error'>Chưa xác thực</Tag>;
     }
   };
 
@@ -48,18 +42,18 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
     );
   };
 
-  const getActivityIcon = (type: string) => {
-    switch (type) {
-      case 'call':
-        return <PhoneOutlined />;
-      case 'report':
-        return <SafetyOutlined />;
-      case 'block':
-        return <StopOutlined />;
-      default:
-        return <UserOutlined />;
-    }
-  };
+  // const getActivityIcon = (type: string) => {
+  //   switch (type) {
+  //     case 'call':
+  //       return <PhoneOutlined />;
+  //     case 'report':
+  //       return <SafetyOutlined />;
+  //     case 'block':
+  //       return <StopOutlined />;
+  //     default:
+  //       return <UserOutlined />;
+  //   }
+  // };
 
   return (
     <Drawer
@@ -75,19 +69,19 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
             <Card>
               <div className='flex items-start gap-6'>
                 <Avatar size={80} className='bg-primary'>
-                  {data?.traits.fullName?.[0]?.toUpperCase() || 'A'}
+                  {data?.fullName?.[0]?.toUpperCase() || 'A'}
                 </Avatar>
                 <div className='flex-1'>
                   <div className='flex items-center gap-3 mb-2'>
-                    <h3 className='text-xl font-semibold'>{data?.traits.fullName || 'Chưa cập nhật'}</h3>
-                    {getStatusBadge(data?.state || '')}
+                    <h3 className='text-xl font-semibold'>{data?.fullName || 'Chưa cập nhật'}</h3>
+                    {getStatusBadge(data?.status || '')}
                     {getPlanBadge('Premium')}
                   </div>
                   <Row gutter={[16, 16]} className='mt-4'>
                     <Col span={12}>
                       <div className='flex items-center gap-2 text-gray-600'>
                         <PhoneOutlined />
-                        <span>{data?.traits.phoneNumber || 'Chưa cập nhật'}</span>
+                        <span>{data?.phoneNumber || 'Chưa cập nhật'}</span>
                       </div>
                     </Col>
                     <Col span={12}>
@@ -105,7 +99,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                     <Col span={12}>
                       <div className='flex items-center gap-2 text-gray-600'>
                         <CalendarOutlined />
-                        <span>Tham gia: {data?.created_at ? formatDate(data.created_at) : 'Chưa cập nhật'}</span>
+                        <span>Tham gia: {data?.joinAt ? formatDate(data.joinAt) : 'Chưa cập nhật'}</span>
                       </div>
                     </Col>
                   </Row>
@@ -114,40 +108,23 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
 
               <Divider className='my-6' />
 
-              <div>
-                <h4 className='font-medium mb-4'>Điểm tin cậy</h4>
-                <div className='flex items-center gap-4'>
-                  <Progress percent={85} className='flex-1' showInfo={false} />
-                  <span className='font-medium text-lg'>85/100</span>
-                </div>
-                <div className='text-sm text-gray-500 mt-2'>Dựa trên độ chính xác báo cáo và hoạt động tích cực</div>
-              </div>
-
-              <Divider className='my-6' />
-
               <Row gutter={[16, 16]}>
-                <Col span={6}>
+                <Col span={8}>
                   <div className='text-center'>
                     <div className='text-2xl font-bold text-blue-600'>1,247</div>
                     <div className='text-sm text-gray-500'>Tổng cuộc gọi</div>
                   </div>
                 </Col>
-                <Col span={6}>
+                <Col span={8}>
                   <div className='text-center'>
                     <div className='text-2xl font-bold text-orange-600'>23</div>
                     <div className='text-sm text-gray-500'>Báo cáo spam</div>
                   </div>
                 </Col>
-                <Col span={6}>
+                <Col span={8}>
                   <div className='text-center'>
                     <div className='text-2xl font-bold text-green-600'>156</div>
                     <div className='text-sm text-gray-500'>Spam đã chặn</div>
-                  </div>
-                </Col>
-                <Col span={6}>
-                  <div className='text-center'>
-                    <div className='text-2xl font-bold text-purple-600'>92%</div>
-                    <div className='text-sm text-gray-500'>Độ chính xác</div>
                   </div>
                 </Col>
               </Row>
@@ -159,26 +136,26 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
               size='small'
               className='mt-6'
               items={[
-                {
-                  key: 'activity',
-                  label: 'Hoạt động gần đây',
-                  children: (
-                    <Card>
-                      <div className='space-y-4'>
-                        {[1, 2, 3].map((item) => (
-                          <div key={item} className='flex items-center gap-4 p-3 border rounded-lg'>
-                            <div className='p-2 rounded-full bg-gray-100'>{getActivityIcon('call')}</div>
-                            <div className='flex-1'>
-                              <div className='font-medium'>Thực hiện cuộc gọi đến +84987654321</div>
-                              <div className='text-sm text-gray-500'>2024-01-15 14:30:00</div>
-                            </div>
-                            <Tag color='success'>Thành công</Tag>
-                          </div>
-                        ))}
-                      </div>
-                    </Card>
-                  )
-                },
+                // {
+                //   key: 'activity',
+                //   label: 'Hoạt động gần đây',
+                //   children: (
+                //     <Card>
+                //       <div className='space-y-4'>
+                //         {[1, 2, 3].map((item) => (
+                //           <div key={item} className='flex items-center gap-4 p-3 border rounded-lg'>
+                //             <div className='p-2 rounded-full bg-gray-100'>{getActivityIcon('call')}</div>
+                //             <div className='flex-1'>
+                //               <div className='font-medium'>Thực hiện cuộc gọi đến +84987654321</div>
+                //               <div className='text-sm text-gray-500'>2024-01-15 14:30:00</div>
+                //             </div>
+                //             <Tag color='success'>Thành công</Tag>
+                //           </div>
+                //         ))}
+                //       </div>
+                //     </Card>
+                //   )
+                // },
                 {
                   key: 'reports',
                   label: 'Báo cáo spam',
@@ -206,33 +183,33 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                     </Card>
                   )
                 },
-                {
-                  key: 'calls',
-                  label: 'Lịch sử cuộc gọi',
-                  children: (
-                    <Card>
-                      <Table
-                        columns={[
-                          { title: 'Số điện thoại', dataIndex: 'number' },
-                          { title: 'Loại', dataIndex: 'type' },
-                          { title: 'Thời lượng', dataIndex: 'duration' },
-                          { title: 'Thời gian', dataIndex: 'time' },
-                          { title: 'Trạng thái', dataIndex: 'status' }
-                        ]}
-                        dataSource={[
-                          {
-                            key: '1',
-                            number: '+84987654321',
-                            type: 'Gọi đi',
-                            duration: '00:03:45',
-                            time: '2024-01-15 14:30:00',
-                            status: 'Hoàn thành'
-                          }
-                        ]}
-                      />
-                    </Card>
-                  )
-                },
+                // {
+                //   key: 'calls',
+                //   label: 'Lịch sử cuộc gọi',
+                //   children: (
+                //     <Card>
+                //       <Table
+                //         columns={[
+                //           { title: 'Số điện thoại', dataIndex: 'number' },
+                //           { title: 'Loại', dataIndex: 'type' },
+                //           { title: 'Thời lượng', dataIndex: 'duration' },
+                //           { title: 'Thời gian', dataIndex: 'time' },
+                //           { title: 'Trạng thái', dataIndex: 'status' }
+                //         ]}
+                //         dataSource={[
+                //           {
+                //             key: '1',
+                //             number: '+84987654321',
+                //             type: 'Gọi đi',
+                //             duration: '00:03:45',
+                //             time: '2024-01-15 14:30:00',
+                //             status: 'Hoàn thành'
+                //           }
+                //         ]}
+                //       />
+                //     </Card>
+                //   )
+                // },
                 {
                   key: 'subscription',
                   label: 'Gói dịch vụ',
@@ -294,9 +271,6 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
             <Space direction='vertical' size={16} className='w-full'>
               <Card title='Hành động quản lý'>
                 <Space direction='vertical' size={8} className='w-full'>
-                  <Button icon={<EditOutlined />} block>
-                    Chỉnh sửa hồ sơ
-                  </Button>
                   <Button icon={<CrownOutlined />} block>
                     Nâng cấp Premium
                   </Button>

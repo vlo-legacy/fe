@@ -108,8 +108,7 @@ export enum ActionEnums {
 
 export enum UserStateEnums {
   Active = 'active',
-  Inactive = 'inactive',
-  Deleted = 'deleted'
+  Inactive = 'inactive'
 }
 
 export enum PolicyTypeEnums {
