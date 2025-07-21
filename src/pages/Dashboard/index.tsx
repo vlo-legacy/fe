@@ -1,9 +1,15 @@
+import { useEffect, useState } from 'react';
 import { PhoneOutlined, SafetyOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons';
 import StatCard from './components/StatCard';
 import './index.less';
 import { Container } from '@/components/Atoms';
+import { DashboardApi } from '@/service/API';
+import { UserStats } from '@/service/API/dashboard';
 
 const Dashboard = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [userStats, setUserStats] = useState<UserStats>();
+
   const dashboardData = [
     {
       title: 'Cuộc gọi',
@@ -28,25 +34,14 @@ const Dashboard = () => {
       },
       description: 'Số lượng spam và lừa đảo đã chặn'
     },
-
-    {
-      title: 'Tổng số tài khoản',
-      icon: <UserOutlined className='text-purple-500' />,
-      mainValue: 42,
-      breakdown: [
-        { label: 'Đăng ký thành công/Hoạt động', value: 12 },
-        { label: 'Đang đợi xác thực', value: 30 }
-      ]
-    },
     {
       title: 'Báo cáo spam',
       mainValue: 150,
       icon: <WarningOutlined className='text-red-500' />,
       status: {
-        label: '11%',
-        value: '',
+        label: 'Giảm 11%',
         type: 'danger'
-      },
+      } as any,
       breakdown: [
         { label: 'Báo cáo spam', value: 12 },
         { label: 'Báo cáo lừa đảo', value: 30 },
@@ -54,6 +49,25 @@ const Dashboard = () => {
       ]
     }
   ];
+
+  const fetchUserStats = async () => {
+    try {
+      setIsLoading(true);
+      const response = await DashboardApi.getUserStats();
+
+      if (response.data) {
+        setUserStats(response.data);
+      }
+    } catch (error) {
+      //
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserStats();
+  }, []);
 
   return (
     <Container>
@@ -66,11 +80,21 @@ const Dashboard = () => {
               icon={card.icon}
               mainValue={card.mainValue}
               status={card.status}
-              secondaryStatus={card.secondaryStatus}
+              secondaryStatus={card.secondaryStatus as any}
               breakdown={card.breakdown}
               description={card.description}
             />
           ))}
+          <StatCard
+            isLoading={isLoading}
+            title={'Tổng số tài khoản'}
+            icon={<UserOutlined className='text-purple-500' />}
+            mainValue={userStats?.totalUsers ?? 0}
+            breakdown={[
+              { label: 'Đăng ký thành công/Hoạt động', value: userStats?.activeUsers ?? 0 },
+              { label: 'Đang đợi xác thực', value: userStats?.inactiveUsers ?? 0 }
+            ]}
+          />
         </div>
       </div>
     </Container>

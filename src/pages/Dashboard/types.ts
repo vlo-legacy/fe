@@ -19,4 +19,5 @@ export interface StatCardProps {
     value: string | number;
   }>;
   description?: string;
+  isLoading?: boolean;
 }
