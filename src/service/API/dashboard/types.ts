@@ -8,3 +8,9 @@ export interface ListHoSoDetail {
   hanThucHien?: string;
   quaHan?: string;
 }
+
+export interface UserStats {
+  totalUsers: number;
+  activeUsers: number;
+  inactiveUsers: number;
+}

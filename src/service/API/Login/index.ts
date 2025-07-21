@@ -1,5 +1,4 @@
 import { KratosIdentity, KratosSessionFlow, KratosSessionToken, KratosSessionWhoami, LoginRequest } from './type';
-import { INTERNAL_SERVICE_JWT_TEMPLATE } from '@/constants/common';
 import { WebHttpBase, kratosHttp, kratosHttpNonAuth } from '@/service';
 import { getSessionStoreFlow } from '@/utilities/sessionStorage';
 
@@ -58,9 +57,6 @@ export const getSessionToken = (loginRequest: LoginRequest) => {
 
 export const getSessionWhoami = () => {
   return kratosHttp.get<KratosSessionWhoami>({
-    url: `/sessions/whoami`,
-    params: {
-      tokenize_as: INTERNAL_SERVICE_JWT_TEMPLATE
-    }
+    url: `/sessions/whoami`
   });
 };

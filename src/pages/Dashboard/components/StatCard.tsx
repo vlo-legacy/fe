@@ -1,3 +1,5 @@
+import { Skeleton } from 'antd';
+import { getStatusBadgeProps } from '../helper';
 import { StatCardProps } from '../types';
 import { formatNumber } from '@/utilities/number';
 
@@ -8,7 +10,8 @@ const StatCard: React.FC<StatCardProps> = ({
   breakdown,
   description,
   secondaryStatus,
-  status
+  status,
+  isLoading
 }) => {
   return (
     <div className='p-2.5 rounded-lg border border-gray-500 shadow-lg bg-white h-full overflow-hidden'>
@@ -18,22 +21,11 @@ const StatCard: React.FC<StatCardProps> = ({
       </div>
 
       <div className='flex items-center gap-2 mb-2 mx-2'>
-        <div className='text-4xl font-bold'>{formatNumber(mainValue)}</div>
+        <div className='text-4xl font-bold'>{isLoading ? <Skeleton.Input active /> : formatNumber(mainValue)}</div>
 
         {status && (
-          <div
-            className={`text-xs font-medium px-1.5 py-0.5 rounded-md ${
-              status.type === 'success'
-                ? 'bg-green-100 text-green-700'
-                : status.type === 'danger'
-                  ? 'bg-red-100 text-red-700'
-                  : status.type === 'warning'
-                    ? 'bg-yellow-100 text-yellow-700'
-                    : 'bg-gray-100 text-gray-700'
-            }`}
-          >
-            {status.type === 'success' && '↑ '}
-            {status.type === 'danger' && '↓ '}
+          <div className={`text-xs font-medium px-1.5 py-0.5 rounded-md ${getStatusBadgeProps(status.type).className}`}>
+            {getStatusBadgeProps(status.type).icon}
             {status.value && status.value}
             {status.label}
           </div>
@@ -41,16 +33,9 @@ const StatCard: React.FC<StatCardProps> = ({
 
         {secondaryStatus && (
           <div
-            className={`ml-1 text-xs font-medium px-1.5 py-0.5 rounded-md ${
-              secondaryStatus.type === 'success'
-                ? 'bg-green-100 text-green-700'
-                : secondaryStatus.type === 'danger'
-                  ? 'bg-red-100 text-red-700'
-                  : secondaryStatus.type === 'warning'
-                    ? 'bg-yellow-100 text-yellow-700'
-                    : 'bg-gray-100 text-gray-700'
-            }`}
+            className={`ml-1 text-xs font-medium px-1.5 py-0.5 rounded-md ${getStatusBadgeProps(secondaryStatus.type).className}`}
           >
+            {getStatusBadgeProps(secondaryStatus.type).icon}
             {secondaryStatus.label}
           </div>
         )}
@@ -60,7 +45,9 @@ const StatCard: React.FC<StatCardProps> = ({
         <div className={`grid gap-1 my-1.5 grid-flow-col ${'grid-cols-' + breakdown.length}`}>
           {breakdown.map((item, index) => (
             <div key={index} className='text-center'>
-              <div className='text-base font-semibold'>{item.value}</div>
+              <div className='text-base font-semibold'>
+                {isLoading ? <Skeleton.Input active /> : formatNumber(item.value)}
+              </div>
               <div className='text-xs text-gray-500 truncate'>{item.label}</div>
             </div>
           ))}
