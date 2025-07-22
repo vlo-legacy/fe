@@ -2,8 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import JoditEditor from 'jodit-react';
 import ImageUploadModal from '../ImageUploadModal';
 import './style.less';
-import { ContentRef } from '@/pages/ChinhSachVaQuyDinh/type';
 import { MINIO_ROOT_PATH } from '@/constants/common';
+import { ContentRef } from '@/pages/ChinhSachVaQuyDinh/type';
 
 interface CKEditorProps {
   onReady?: () => void;
