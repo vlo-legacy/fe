@@ -318,10 +318,7 @@ export const kratosHttpNonAuth = createHttp({
 });
 
 export const minioHttp = createHttp({
-  baseURL: `${minioUrl}`,
-  requestOptions: {
-    withToken: false
-  }
+  baseURL: `${minioUrl}`
 });
 
 /**
