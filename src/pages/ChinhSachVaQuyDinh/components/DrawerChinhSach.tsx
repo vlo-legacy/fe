@@ -7,6 +7,19 @@ import CKEditor from '@/components/Atoms/CKEditor';
 import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
 import { ChinhSachQuyDinhApi } from '@/service/API';
+import { deleteImage } from '@/service/API/minio';
+
+
+// Utility to extract image URLs from HTML content
+function extractImageUrls(html: string): string[] {
+  if (!html) return [];
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  const imgs = div.querySelectorAll('img');
+  return Array.from(imgs)
+    .map((img) => img.getAttribute('src'))
+    .filter((src): src is string => !!src);
+}
 
 const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, action }) => {
   const [form] = Form.useForm<ChinhSachQuyDinhApi.Policy>();
@@ -68,8 +81,30 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
 
   async function updatePolicy(policy: ChinhSachQuyDinhApi.Policy) {
     try {
-      const { data } = await ChinhSachQuyDinhApi.putPolicies(policy);
-      if (data) {
+      const { data: updateResp } = await ChinhSachQuyDinhApi.putPolicies(policy);
+      if (updateResp) {
+        // --- Begin: Clean up unused images ---
+        // Only run if editing and there is old content
+        if (data && data.content) {
+          const oldImages = extractImageUrls(data.content);
+          const newImages = extractImageUrls(policy.content || '');
+          // Images to delete: in old, not in new
+          const imagesToDelete = oldImages.filter((oldImg) => !newImages.includes(oldImg));
+          // Only delete images that are MinIO URLs (not base64)
+          for (const imgUrl of imagesToDelete) {
+            try {
+              const urlImage = new URL(imgUrl);
+              const params = urlImage.searchParams;
+              const filePath = params.get('filePath');
+              if (filePath) {
+                await deleteImage(filePath);
+              }
+            } catch (e) {
+              // Ignore individual image delete errors
+            }
+          }
+        }
+        // --- End: Clean up unused images ---
         notification.success({
           message: 'Cập nhật thành công !'
         });
