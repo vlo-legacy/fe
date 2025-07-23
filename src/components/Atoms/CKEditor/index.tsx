@@ -184,6 +184,20 @@ const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = fa
       'source',
       '|'
     ],
+    controls: {
+      font: {
+        list: {
+          'Poppins,sans-serif': 'Poppins',
+          'Arial,sans-serif': 'Arial',
+          'Georgia,serif': 'Georgia',
+          'Times New Roman,serif': 'Times New Roman'
+        }
+      }
+    },
+    style: {
+      fontFamily: 'Poppins, Arial, sans-serif', // Default font for content
+      fontSize: '14px'
+    },
     extraButtons: [
       {
         name: 'customImageUpload',
@@ -199,6 +213,11 @@ const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = fa
 
   return (
     <div>
+      <link
+        href='https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap'
+        rel='stylesheet'
+      />
+
       <JoditEditor
         value={content}
         config={config as any}
