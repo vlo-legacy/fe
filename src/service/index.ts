@@ -38,6 +38,8 @@ const defaultConfig: HttpRequestConfig = {
     'Accept-Language': 'vi'
   },
 
+  withCredentials: false,
+
   // Array format parameter serialization（https://github.com/axios/axios/issues/5142）
   paramsSerializer: {
     serialize: stringify as unknown as CustomParamsSerializer
