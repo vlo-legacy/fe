@@ -4,9 +4,14 @@ export interface Policy {
   id: string;
   version: string;
   name: string;
-  content: string;
+  contents: Content[];
   status: PolicyStatusEnums;
   type: PolicyTypeEnums;
+}
+
+export interface Content {
+  languageCode: string;
+  content: string;
 }
 
 export interface SearchPolicyParams extends Param.PageParams {
