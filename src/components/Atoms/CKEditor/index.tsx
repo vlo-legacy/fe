@@ -133,6 +133,7 @@ const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = fa
     const imagesHtml = urls.map((url) => `<img src="${url}" alt="uploaded" style="max-width:100%;" />`).join('');
     editorRef.current.selection.selectRange(cursorPositionRef.current);
     editorRef.current.selection.insertHTML(imagesHtml);
+    setContent(editorRef.current.value);
   };
 
   const config = {

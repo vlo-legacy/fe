@@ -3,7 +3,7 @@ import { LockOutlined, PhoneOutlined, SafetyOutlined, UserOutlined } from '@ant-
 import { Card, Form, message } from 'antd';
 import { AxiosError } from 'axios';
 import { Link } from 'react-router-dom';
-import { Button, Input } from '@/components/Atoms';
+import { Button, Input, InputPassword } from '@/components/Atoms';
 import Checkbox from '@/components/Atoms/Checkbox';
 import useAuth from '@/hooks/useAuth';
 import { Login } from '@/service/API';
@@ -91,8 +91,7 @@ const LoginForm: React.FC = () => {
                 <LockOutlined className='w-4 h-4 text-emerald-600' />
                 Mật khẩu
               </label>
-              <Input
-                type='password'
+              <InputPassword
                 name='password'
                 label=''
                 placeholder='Nhập mật khẩu của bạn'

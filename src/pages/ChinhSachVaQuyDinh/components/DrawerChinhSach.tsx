@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Col, Form, Row, notification } from 'antd';
+import React, { useEffect, useRef } from 'react';
+import { Col, Form, Row, Tabs, notification } from 'antd';
 import { getFooterDrawer, getTitleDrawer } from '../helper';
 import { ContentRef, DrawerChinhSachProps } from '../type';
 import { Button, Drawer, Input, Select } from '@/components/Atoms';
@@ -8,7 +8,6 @@ import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
 import { ChinhSachQuyDinhApi } from '@/service/API';
 import { deleteImage } from '@/service/API/minio';
-
 
 // Utility to extract image URLs from HTML content
 function extractImageUrls(html: string): string[] {
@@ -21,20 +20,31 @@ function extractImageUrls(html: string): string[] {
     .filter((src): src is string => !!src);
 }
 
+const LANGUAGES = [
+  { key: 'vi', label: 'Tiếng Việt' },
+  { key: 'en', label: 'Tiếng Anh' }
+];
+
 const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, action }) => {
   const [form] = Form.useForm<ChinhSachQuyDinhApi.Policy>();
   const contentRef = useRef<ContentRef>(null);
 
+  const [activeLang, setActiveLang] = React.useState('vi');
+  const [contentByLang, setContentByLang] = React.useState<{ [key: string]: string }>({});
+
   const onFinish = async () => {
     try {
+      const currentContent = contentRef.current?.content || '';
+      const allContents = { ...contentByLang, [activeLang]: currentContent };
+
+      const contents = Object.entries(allContents)
+        .filter(([_, content]) => !!content)
+        .map(([languageCode, content]) => ({ languageCode, content }));
+
       const dataFields = await form.validateFields();
-
-      // Extract và upload ảnh từ CKEditor lên MinIO trước khi lưu
-      const finalContent = await contentRef.current?.extractAndUploadImages();
-
       const newData = {
         ...dataFields,
-        content: finalContent || contentRef.current?.content || ''
+        contents
       };
 
       if (action === ActionEnums.Edit) {
@@ -51,14 +61,35 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
   };
 
   const handleCkEditorReady = () => {
-    if (data) {
-      contentRef.current?.setContent(data.content);
+    if (data && Array.isArray(data.contents)) {
+      const obj = data.contents.reduce(
+        (acc, cur) => {
+          acc[cur.languageCode] = cur.content;
+          return acc;
+        },
+        {} as Record<string, string>
+      );
+      contentRef.current?.setContent(obj[activeLang] || '');
     }
   };
 
   const handleClose = () => {
     form.resetFields();
+    setContentByLang({});
+    setActiveLang('vi');
     contentRef.current?.setContent('');
+  };
+
+  const handleTabChange = (key: string) => {
+    // Lưu nội dung hiện tại vào state
+    const currentContent = contentRef.current?.content || '';
+    setContentByLang((prev) => ({ ...prev, [activeLang]: currentContent }));
+    // Chuyển tab
+    setActiveLang(key);
+    // Set nội dung editor theo tab mới
+    setTimeout(() => {
+      contentRef.current?.setContent(contentByLang[key] || '');
+    }, 0);
   };
 
   async function savePolicy(policy: ChinhSachQuyDinhApi.Policy) {
@@ -84,38 +115,34 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
       const { data: updateResp } = await ChinhSachQuyDinhApi.putPolicies(policy);
       if (updateResp) {
         // --- Begin: Clean up unused images ---
-        // Only run if editing and there is old content
-        if (data && data.content) {
-          const oldImages = extractImageUrls(data.content);
-          const newImages = extractImageUrls(policy.content || '');
-          // Images to delete: in old, not in new
+        // Chỉ xử lý khi cả dữ liệu cũ và mới đều có contents dạng mảng
+        if (data && Array.isArray(data.contents) && Array.isArray(policy.contents)) {
+          // Lấy tất cả ảnh cũ từ mọi ngôn ngữ
+          const oldImages = data.contents.flatMap((c) => extractImageUrls(c.content));
+          // Lấy tất cả ảnh mới từ mọi ngôn ngữ
+          const newImages = policy.contents.flatMap((c) => extractImageUrls(c.content));
+          // Tìm ảnh cũ không còn dùng nữa
           const imagesToDelete = oldImages.filter((oldImg) => !newImages.includes(oldImg));
-          // Only delete images that are MinIO URLs (not base64)
           for (const imgUrl of imagesToDelete) {
             try {
               const urlImage = new URL(imgUrl);
-              const params = urlImage.searchParams;
-              const filePath = params.get('filePath');
-              if (filePath) {
-                await deleteImage(filePath);
-              }
-            } catch (e) {
-              // Ignore individual image delete errors
+              const filePath = urlImage.searchParams.get('filePath');
+              if (filePath) await deleteImage(filePath);
+            } catch {
+              // Bỏ qua lỗi xóa từng ảnh
             }
           }
         }
         // --- End: Clean up unused images ---
-        notification.success({
-          message: 'Cập nhật thành công !'
-        });
+        notification.success({ message: 'Cập nhật thành công !' });
         onClose(true);
       }
     } catch (error) {
       // Nếu cập nhật policy thất bại, rollback (xóa ảnh đã upload)
       try {
         await contentRef.current?.rollbackUploadedImages();
-      } catch (rollbackError) {
-        //
+      } catch {
+        // Bỏ qua lỗi rollback
       }
     }
   }
@@ -123,8 +150,29 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
   useEffect(() => {
     if (data) {
       form.setFieldsValue({ ...data });
+      // Nếu có mảng contents từ backend, chuyển thành object
+      if (Array.isArray(data.contents)) {
+        const obj = data.contents.reduce(
+          (acc, cur) => {
+            acc[cur.languageCode] = cur.content;
+            return acc;
+          },
+          {} as Record<string, string>
+        );
+        setContentByLang(obj);
+        // Set nội dung editor cho tab hiện tại
+        setTimeout(() => {
+          contentRef.current?.setContent(obj[activeLang] || '');
+        }, 0);
+      } else {
+        // Nếu không có contents, reset editor
+        setContentByLang({});
+        setTimeout(() => {
+          contentRef.current?.setContent('');
+        }, 0);
+      }
     }
-  }, [data]);
+  }, [data, activeLang]);
 
   return (
     <Drawer
@@ -183,9 +231,33 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
           )}
         </Row>
 
+        {/* Tabs ngôn ngữ */}
+        <Tabs
+          activeKey={activeLang}
+          onChange={handleTabChange}
+          tabBarGutter={24}
+          style={{ marginBottom: 0 }}
+          items={LANGUAGES.map((lang) => ({
+            key: lang.key,
+            label: <span>{lang.label}</span>
+          }))}
+          className='mx-2'
+        />
+        {/* Editor */}
         <div className='flex-1 overflow-auto'>
           <CKEditor ref={contentRef} onReady={handleCkEditorReady} readonly={action === ActionEnums.View} />
         </div>
+        {/* Thông tin ký tự & ngôn ngữ */}
+        <div
+          className='mx-5'
+          style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, color: '#888', fontSize: 13 }}
+        >
+          <span>
+            Ngôn ngữ:{' '}
+            <span className='text-green-500 font-bold'>{LANGUAGES.find((l) => l.key === activeLang)?.label}</span>
+          </span>
+        </div>
+        {/* Các trường khác giữ nguyên */}
       </Form>
     </Drawer>
   );
