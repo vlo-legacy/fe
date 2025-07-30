@@ -7,6 +7,8 @@ declare namespace Model {
     totalPage: number;
     currentPage: number;
     pageSize: number;
+    page: number;
+    size: number;
     numberOfElements: number;
     totalElements: number;
   }

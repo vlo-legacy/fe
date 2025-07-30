@@ -1,0 +1,229 @@
+import React from 'react';
+import { EyeOutlined, FlagOutlined } from '@ant-design/icons';
+import { Button, Space, Tag } from 'antd';
+import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { LookupResult, TaxBusinessResult, TaxPersonalResult } from '@/service/API/TraCuu/types';
+import { getColumnIndex } from '@/utilities/table';
+
+interface SearchResultProps {
+  results: LookupResult[];
+  taxResults?: (TaxPersonalResult | TaxBusinessResult)[];
+  onViewDetails: (result: LookupResult | TaxPersonalResult | TaxBusinessResult) => void;
+  onReport: (result: LookupResult | TaxPersonalResult | TaxBusinessResult) => void;
+  loading?: boolean;
+  total: number;
+  currentPage: number;
+  pageSize: number;
+  searchType: string; // 'phone', 'tax', 'hotline'
+  taxSubType: string; // 'personal', 'business'
+}
+
+const SearchResult: React.FC<SearchResultProps> = ({
+  results,
+  taxResults = [],
+  onViewDetails,
+  onReport,
+  loading = false,
+  total,
+  currentPage,
+  pageSize,
+  searchType,
+  taxSubType
+}) => {
+  const getStatusText = (classification: number) => {
+    return classification === 1 ? 'Đã xác thực' : 'Chưa xác thực';
+  };
+
+  const getStatusColor = (classification: number) => {
+    return classification === 1 ? 'green' : 'orange';
+  };
+
+  const getPhoneTypeText = (phoneType: number) => {
+    return phoneType === 0 ? 'Cá nhân' : 'Doanh nghiệp';
+  };
+
+  const getHotlineCategoryText = (category: string) => {
+    return category || 'Không xác định';
+  };
+
+  // Cột chung cho tất cả loại
+  const commonColumns = [
+    {
+      title: 'Trạng thái',
+      key: 'classification',
+      width: 120,
+      align: 'center' as const,
+      render: (record: LookupResult) => (
+        <Tag color={getStatusColor(record.classification)}>{getStatusText(record.classification)}</Tag>
+      )
+    },
+    {
+      title: 'Thao tác',
+      key: 'actions',
+      width: 150,
+      align: 'center' as const,
+      fixed: 'right' as const,
+      render: (record: LookupResult) => (
+        <Space size='small'>
+          <Button type='default' size='small' icon={<EyeOutlined />} onClick={() => onViewDetails(record)}>
+            Chi tiết
+          </Button>
+          <Button type='default' size='small' icon={<FlagOutlined />} onClick={() => onReport(record)}>
+            Báo cáo
+          </Button>
+        </Space>
+      )
+    }
+  ];
+
+  // Cột cho số điện thoại
+  const phoneColumns = [
+    {
+      title: 'Số điện thoại',
+      dataIndex: 'number',
+      key: 'number',
+      align: 'center' as const,
+      width: 150,
+      render: (number: string) => <div className='text-sm font-mono text-gray-800'>{number}</div>
+    },
+    {
+      title: 'Tên chủ sở hữu',
+      dataIndex: 'name',
+      key: 'name',
+      width: 200,
+      render: (name: string) => <span className='font-medium text-gray-900'>{name}</span>
+    },
+    {
+      title: 'Loại sở hữu',
+      key: 'phoneType',
+      width: 120,
+      render: (record: LookupResult) => (
+        <span className='text-sm text-gray-600'>{getPhoneTypeText(record.phone_type)}</span>
+      )
+    },
+    {
+      title: 'User ID',
+      dataIndex: 'user_id',
+      key: 'userId',
+      width: 200,
+      render: (userId: string | null) =>
+        userId ? (
+          <code className='text-xs font-mono text-gray-500'>{userId}</code>
+        ) : (
+          <span className='text-gray-400 text-sm'>-</span>
+        )
+    }
+  ];
+
+  // Cột cho mã số thuế
+  const taxColumns = [
+    {
+      title: 'Mã số thuế',
+      dataIndex: 'taxNumber',
+      key: 'taxNumber',
+      align: 'center' as const,
+      width: 120,
+      render: (number: string) => <div className='text-sm font-mono text-gray-800'>{number}</div>
+    },
+    {
+      title: 'Tên chủ sở hữu',
+      dataIndex: 'fullName',
+      key: 'fullName',
+      width: 180,
+      render: (name: string) => <span className='font-medium text-gray-900'>{name}</span>
+    },
+    {
+      title: 'Email',
+      dataIndex: 'contactEmail',
+      key: 'contactEmail',
+      width: 180,
+      render: (email: string) => <span className='text-sm text-gray-600'>{email || '-'}</span>
+    },
+    {
+      title: 'Loại thuế',
+      key: 'taxType',
+      width: 100,
+      render: () => (
+        <span className='text-sm text-gray-600'>{taxSubType === 'personal' ? 'Cá nhân' : 'Doanh nghiệp'}</span>
+      )
+    },
+    {
+      title: 'Địa chỉ',
+      dataIndex: 'address',
+      key: 'address',
+      width: 250,
+      render: (address: string) => <span className='text-sm text-gray-600'>{address || '-'}</span>
+    }
+  ];
+
+  // Cột cho hotline
+  const hotlineColumns = [
+    {
+      title: 'Số hotline',
+      dataIndex: 'number',
+      key: 'number',
+      align: 'center' as const,
+      width: 150,
+      render: (number: string) => <div className='text-sm font-mono text-gray-800'>{number}</div>
+    },
+    {
+      title: 'Tên tổ chức',
+      dataIndex: 'name',
+      key: 'name',
+      width: 200,
+      render: (name: string) => <span className='font-medium text-gray-900'>{name}</span>
+    },
+    {
+      title: 'Danh mục',
+      dataIndex: 'category',
+      key: 'category',
+      width: 150,
+      render: (category: string) => <span className='text-sm text-gray-600'>{getHotlineCategoryText(category)}</span>
+    },
+    {
+      title: 'Mô tả',
+      dataIndex: 'description',
+      key: 'description',
+      width: 300,
+      render: (description: string) => <span className='text-sm text-gray-600'>{description || '-'}</span>
+    }
+  ];
+
+  // Chọn cột dựa trên loại search
+  const getColumnsByType = () => {
+    switch (searchType) {
+      case 'phone':
+        return [...phoneColumns, ...commonColumns];
+      case 'tax':
+        return [...taxColumns, ...commonColumns];
+      case 'hotline':
+        return [...hotlineColumns, ...commonColumns];
+      default:
+        return [...phoneColumns, ...commonColumns];
+    }
+  };
+
+  const columns = getColumnsByType();
+
+  // Chọn data source dựa trên loại search
+  const dataSource = searchType === 'tax' ? taxResults : results;
+  const rowKey = searchType === 'tax' ? 'taxNumber' : 'number';
+
+  return (
+    <div className='h-full overflow-auto px-6'>
+      <TableDynamicHeight
+        columns={[getColumnIndex({ page: currentPage, size: pageSize }), ...columns] as any}
+        dataSource={dataSource}
+        rowKey={rowKey}
+        loading={loading}
+        pagination={{
+          total,
+          pageSize,
+          current: currentPage
+        }}
+      />
+    </div>
+  );
+};
+
+export default SearchResult;

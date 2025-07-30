@@ -135,7 +135,7 @@ const LoginForm: React.FC = () => {
                   to='/admin/support'
                   className='text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1'
                 >
-                  <PhoneOutlined className='w-3 h-3' />
+                  <PhoneOutlined className='w-3 h-3' rotate={90} />
                   Liên hệ ngay
                 </Link>
               </p>

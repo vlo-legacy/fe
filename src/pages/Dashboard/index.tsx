@@ -13,7 +13,7 @@ const Dashboard = () => {
   const dashboardData = [
     {
       title: 'Cuộc gọi',
-      icon: <PhoneOutlined className='text-blue-500' />,
+      icon: <PhoneOutlined className='text-blue-500' rotate={90} />,
       mainValue: 2546,
       secondaryStatus: {
         label: 'Tăng 12%',
