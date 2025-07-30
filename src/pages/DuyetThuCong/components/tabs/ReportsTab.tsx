@@ -32,7 +32,7 @@ const ReportsTab: React.FC<ReportsTabProps> = ({ selectedItem }) => {
                     </div>
                   </div>
                   <div className='flex items-center gap-2 text-gray-500 mb-2'>
-                    <PhoneOutlined />
+                    <PhoneOutlined rotate={90} />
                     <Text type='secondary'>{report.phone}</Text>
                   </div>
                   <Tag color='red'>{report.reason}</Tag>

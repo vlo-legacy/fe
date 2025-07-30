@@ -28,7 +28,7 @@ const ReviewDetails: React.FC<ReviewDetailsProps> = ({
       title={
         <div className='flex items-center justify-between'>
           <div className='flex items-center gap-2'>
-            <PhoneOutlined />
+            <PhoneOutlined rotate={90} />
             Chi tiết duyệt: {selectedItem.number}
             {selectedItem.needMoreInfo && <Badge status='warning' text='Đang chờ thêm thông tin' />}
           </div>

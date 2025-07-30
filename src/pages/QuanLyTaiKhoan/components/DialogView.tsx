@@ -80,7 +80,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                   <Row gutter={[16, 16]} className='mt-4'>
                     <Col span={12}>
                       <div className='flex items-center gap-2 text-gray-600'>
-                        <PhoneOutlined />
+                        <PhoneOutlined rotate={90} />
                         <span>{data?.phoneNumber || 'Chưa cập nhật'}</span>
                       </div>
                     </Col>

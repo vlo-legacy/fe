@@ -67,6 +67,14 @@ export const MenuConfig = [
   },
   {
     name: '01.04',
+    description: 'Tra cứu thông tin',
+    id: nanoid(),
+    url: '/tra-cuu',
+    iconCls: 'SearchOutlined',
+    component: 'TraCuu'
+  },
+  {
+    name: '01.05',
     description: 'Duyệt spam thủ công',
     id: nanoid(),
     url: '/duyet-thu-cong',
@@ -74,7 +82,7 @@ export const MenuConfig = [
     component: 'DuyetThuCong'
   },
   {
-    name: '01.05',
+    name: '01.06',
     description: 'Template thông báo',
     id: nanoid(),
     url: '/template-thong-bao',
@@ -82,7 +90,7 @@ export const MenuConfig = [
     component: 'TemplateThongBao'
   },
   {
-    name: '01.06',
+    name: '01.07',
     description: 'Chính sách và quy định',
     id: nanoid(),
     url: '/chinh-sach-va-quy-dinh',

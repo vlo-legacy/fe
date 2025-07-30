@@ -19,6 +19,7 @@ export default {
   },
   plugins: [],
   corePlugins: {
-    preflight: false, // <== disable this!
+    preflight: true, // Enable preflight for better Tailwind support
   },
+  important: true, // Make Tailwind classes important to override Ant Design
 };

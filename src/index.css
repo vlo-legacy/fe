@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ensure Tailwind utilities work with Ant Design */
+.ant-btn {
+  @apply !important;
+}
+
+.ant-input {
+  @apply !important;
+}
+
+.ant-card {
+  @apply !important;
+}
+
 @font-face {
   font-family: "Roboto";
   src: url(./assets/fonts/Roboto-Regular.ttf);
