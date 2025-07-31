@@ -38,6 +38,28 @@ const SearchResult: React.FC<SearchResultProps> = ({
     return classification === 1 ? 'green' : 'orange';
   };
 
+  const getTaxStatusText = (status: string) => {
+    switch (status) {
+      case 'active':
+        return 'Hoạt động';
+      case 'inactive':
+        return 'Không hoạt động';
+      default:
+        return status || 'Chưa xác định';
+    }
+  };
+
+  const getTaxStatusColor = (status: string) => {
+    switch (status) {
+      case 'active':
+        return 'green';
+      case 'inactive':
+        return 'red';
+      default:
+        return 'default';
+    }
+  };
+
   const getPhoneTypeText = (phoneType: number) => {
     return phoneType === 0 ? 'Cá nhân' : 'Doanh nghiệp';
   };
@@ -50,12 +72,20 @@ const SearchResult: React.FC<SearchResultProps> = ({
   const commonColumns = [
     {
       title: 'Trạng thái',
-      key: 'classification',
+      key: 'status',
       width: 120,
       align: 'center' as const,
-      render: (record: LookupResult) => (
-        <Tag color={getStatusColor(record.classification)}>{getStatusText(record.classification)}</Tag>
-      )
+      render: (record: any) => {
+        if (searchType === 'tax') {
+          const taxRecord = record as TaxPersonalResult | TaxBusinessResult;
+          return <Tag color={getTaxStatusColor(taxRecord.status)}>{getTaxStatusText(taxRecord.status)}</Tag>;
+        } else {
+          const phoneRecord = record as LookupResult;
+          return (
+            <Tag color={getStatusColor(phoneRecord.classification)}>{getStatusText(phoneRecord.classification)}</Tag>
+          );
+        }
+      }
     },
     {
       title: 'Thao tác',
@@ -63,7 +93,7 @@ const SearchResult: React.FC<SearchResultProps> = ({
       width: 150,
       align: 'center' as const,
       fixed: 'right' as const,
-      render: (record: LookupResult) => (
+      render: (record: any) => (
         <Space size='small'>
           <Button type='default' size='small' icon={<EyeOutlined />} onClick={() => onViewDetails(record)}>
             Chi tiết
@@ -100,18 +130,6 @@ const SearchResult: React.FC<SearchResultProps> = ({
       render: (record: LookupResult) => (
         <span className='text-sm text-gray-600'>{getPhoneTypeText(record.phone_type)}</span>
       )
-    },
-    {
-      title: 'User ID',
-      dataIndex: 'user_id',
-      key: 'userId',
-      width: 200,
-      render: (userId: string | null) =>
-        userId ? (
-          <code className='text-xs font-mono text-gray-500'>{userId}</code>
-        ) : (
-          <span className='text-gray-400 text-sm'>-</span>
-        )
     }
   ];
 

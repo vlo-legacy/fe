@@ -8,6 +8,7 @@ import {
   UserOutlined
 } from '@ant-design/icons';
 import { Button, Empty, Input, Tabs } from 'antd';
+import DetailDialog from './components/DetailDialog';
 import SearchResult from './components/SearchResult';
 import { useTraCuu } from './hooks/useTraCuu';
 import { Container } from '@/components/Atoms';
@@ -19,6 +20,8 @@ const TraCuuPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState<SearchType>(SearchType.PHONE);
   const [taxSubType, setTaxSubType] = useState<TaxSubType>(TaxSubType.PERSONAL);
+  const [detailVisible, setDetailVisible] = useState(false);
+  const [selectedData, setSelectedData] = useState<LookupResult | TaxPersonalResult | TaxBusinessResult | null>(null);
 
   const { results, taxResults, isLoading, total, currentPage, pageSize, search, clearResults } = useTraCuu();
 
@@ -42,12 +45,18 @@ const TraCuuPage: React.FC = () => {
     clearResults();
   };
 
-  const handleViewDetails = (_result: LookupResult | TaxPersonalResult | TaxBusinessResult) => {
-    // TODO: Implement view details
+  const handleViewDetails = (result: LookupResult | TaxPersonalResult | TaxBusinessResult) => {
+    setSelectedData(result);
+    setDetailVisible(true);
   };
 
   const handleReport = (_result: LookupResult | TaxPersonalResult | TaxBusinessResult) => {
     // TODO: Implement report
+  };
+
+  const handleCloseDetail = () => {
+    setDetailVisible(false);
+    setSelectedData(null);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -206,6 +215,15 @@ const TraCuuPage: React.FC = () => {
             />
           </div>
         )}
+
+        {/* Detail Dialog */}
+        <DetailDialog
+          visible={detailVisible}
+          onClose={handleCloseDetail}
+          data={selectedData}
+          searchType={searchType}
+          taxSubType={taxSubType}
+        />
       </div>
     </Container>
   );
