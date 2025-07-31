@@ -25,7 +25,7 @@ const index = () => {
   const [loading, setLoading] = useState(false);
 
   const columnConfig: TableColumnsType<QuanLyTaiKhoanApi.Customer> = [
-    getColumnIndex(params, 30),
+    getColumnIndex(params, 40),
     {
       title: 'Tên người dùng',
       dataIndex: 'fullName',

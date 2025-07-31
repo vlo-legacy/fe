@@ -14,7 +14,7 @@ const StatCard: React.FC<StatCardProps> = ({
   isLoading
 }) => {
   return (
-    <div className='p-2.5 rounded-lg border border-gray-500 shadow-lg bg-white h-full overflow-hidden'>
+    <div className='p-2.5 rounded-lg border shadow-lg bg-white h-full overflow-hidden'>
       <div className='flex items-center gap-1.5 mb-1.5'>
         <div className='text-gray-500'>{icon}</div>
         <h3 className='text-gray-700 text-sm font-medium'>{title}</h3>
