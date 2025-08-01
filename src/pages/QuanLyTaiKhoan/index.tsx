@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { FilterOutlined } from '@ant-design/icons';
+import { FilterOutlined, UploadOutlined } from '@ant-design/icons';
 import { Col, Row, Select, TableColumnsType, Tag } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogView from './components/DialogView';
-import { Container, TableAction, TextTooltip } from '@/components/Atoms';
+import ImportPhoneDialog from './components/ImportPhoneDialog';
+import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { USER_STATE_OPTIONS } from '@/constants/common';
@@ -15,6 +16,7 @@ import { getColumnIndex } from '@/utilities/table';
 
 const index = () => {
   const [open, setOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [customers, setCustomers] = useState<QuanLyTaiKhoanApi.Customer[]>([]);
   const [data, setData] = useState<QuanLyTaiKhoanApi.Customer>();
   const [params, setParams] = useState<QuanLyTaiKhoanApi.CustomerParams>({
@@ -124,6 +126,11 @@ const index = () => {
           title='Danh sách người dùng'
           description='Quản lý tài khoản người dùng trong hệ thống'
           style={{ marginBottom: 0 }}
+          extra={
+            <Button type='primary' icon={<UploadOutlined />} onClick={() => setImportDialogOpen(true)}>
+              Import số điện thoại
+            </Button>
+          }
         />
 
         <Row gutter={[16, 16]} className='p-3'>
@@ -147,6 +154,7 @@ const index = () => {
         </div>
       </div>
       <DialogView open={open} close={() => setOpen(false)} data={data} />
+      <ImportPhoneDialog open={importDialogOpen} onClose={() => setImportDialogOpen(false)} />
     </Container>
   );
 };

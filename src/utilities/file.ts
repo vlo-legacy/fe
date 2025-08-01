@@ -167,8 +167,39 @@ export function getFileAcceptTypeByType(type: FileTypeEnums): string[] {
 
 export const getMimeType = (value: string) => {
   const regexMimeType = REGEX_MIME_TYPE;
-  return value.match(regexMimeType)?.[1];
+  return regexMimeType.test(value);
 };
+
+export interface FileValidationResult {
+  isValid: boolean;
+  errorMessage?: string;
+}
+
+export function validateExcelFile(file: File, maxSizeMB: number = 10): FileValidationResult {
+  // Kiểm tra định dạng file
+  const isExcel = ACCEPT_FILE_TYPE_EXCEL.includes(file.type) || file.name.toLowerCase().endsWith('.csv');
+
+  if (!isExcel) {
+    return {
+      isValid: false,
+      errorMessage: 'Chỉ hỗ trợ file Excel (.xlsx, .xls, .csv)!'
+    };
+  }
+
+  // Kiểm tra dung lượng file
+  const isLtMaxSize = file.size / 1024 / 1024 < maxSizeMB;
+
+  if (!isLtMaxSize) {
+    return {
+      isValid: false,
+      errorMessage: `File phải nhỏ hơn ${maxSizeMB}MB!`
+    };
+  }
+
+  return {
+    isValid: true
+  };
+}
 
 export const downloadFileFromBase64 = (base64: string, mimeType: string, fileName: string) => {
   const blob = base64ToBlob(base64, mimeType);

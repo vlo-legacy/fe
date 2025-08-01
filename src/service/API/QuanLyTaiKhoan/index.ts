@@ -1,5 +1,5 @@
-import { Customer, CustomerParams } from './type';
-import { userHttp } from '@/service';
+import { Customer, CustomerParams, ImportPhoneResponse } from './type';
+import { contactsHttp, userHttp } from '@/service';
 
 export type { Customer, CustomerParams } from './type';
 
@@ -7,5 +7,18 @@ export const getUsers = (params: CustomerParams) => {
   return userHttp.get<Service.PageResponse<Customer>>({
     url: `/v1/users`,
     params
+  });
+};
+
+export const importPhone = (file: FormData) => {
+  return contactsHttp.formData<Service.Response<ImportPhoneResponse>>({
+    url: `/v1/phone-number-import`,
+    data: file
+  });
+};
+
+export const getTemplateImportPhone = () => {
+  return contactsHttp.downloadFile({
+    url: `/v1/phone-number-import/template`
   });
 };
