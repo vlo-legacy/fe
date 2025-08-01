@@ -145,9 +145,17 @@ const DialogQLQuocGia: React.FC<CountryDialogProps> = ({ open, close, data, onSu
                   rules={[ruleNoSpecialCharacter]}
                 />
               </Col>
-
+              <Col xl={12} lg={12} md={12} sm={12} xs={12}>
+                <Input
+                  label='Thứ tự'
+                  name='ordinal'
+                  placeholder='Nhập thứ tự'
+                  type='number'
+                  rules={[ruleNoSpecialCharacter]}
+                />
+              </Col>
               {action !== ActionEnums.Add && (
-                <Col xl={24} lg={24} md={24} sm={24} xs={24}>
+                <Col xl={12} lg={12} md={12} sm={12} xs={12}>
                   <Select
                     label='Trạng thái'
                     name='status'
