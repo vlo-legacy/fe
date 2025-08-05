@@ -5,34 +5,34 @@ export type { Policy, SearchPolicyParams };
 
 export const getPolicies = (params: SearchPolicyParams) => {
   return cmsHttp.get<Service.PageResponse<Policy>>({
-    url: `/cms/v1/policy/list`,
+    url: `/v1/policy/list`,
     params: params
   });
 };
 
 export const postPolicies = (data: Policy) => {
   return cmsHttp.post<Service.PageResponse<Policy>>({
-    url: `/cms/v1/policy`,
+    url: `/v1/policy`,
     data
   });
 };
 
 export const putPolicies = (data: Policy) => {
   return cmsHttp.put<Service.PageResponse<Policy>>({
-    url: `/cms/v1/policy/${data.id}`,
+    url: `/v1/policy/${data.id}`,
     data
   });
 };
 
 export const changeStatusPolicy = (id: string, status: ChangeStatusPolicyParams) => {
   return cmsHttp.put<Service.PageResponse<string>>({
-    url: `/cms/v1/policy/status/${id}`,
+    url: `/v1/policy/status/${id}`,
     data: status
   });
 };
 
 export const deletePolicy = (id: string) => {
   return cmsHttp.delete<Service.PageResponse<string>>({
-    url: `/cms/v1/policy/${id}`
+    url: `/v1/policy/${id}`
   });
 };
