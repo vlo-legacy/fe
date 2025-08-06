@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Col, Form, Row, Tabs, notification } from 'antd';
+import { omit } from 'lodash';
 import { getFooterDrawer, getTitleDrawer } from '../helper';
 import { ContentRef, DrawerChinhSachProps } from '../type';
 import { Button, Drawer, Input, Select } from '@/components/Atoms';
@@ -8,6 +9,7 @@ import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
 import { ChinhSachQuyDinhApi } from '@/service/API';
 import { deleteImage } from '@/service/API/minio';
+import { omitNil } from '@/utilities/object';
 
 // Utility to extract image URLs from HTML content
 function extractImageUrls(html: string): string[] {
@@ -34,18 +36,19 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
 
   const onFinish = async () => {
     try {
-      const currentContent = contentRef.current?.content || '';
-      const allContents = { ...contentByLang, [activeLang]: currentContent };
+      const currentContent = contentRef.current?.content || null;
+      const allContents = omitNil({ ...contentByLang, [activeLang]: currentContent });
 
       const contents = Object.entries(allContents)
         .filter(([_, content]) => !!content)
         .map(([languageCode, content]) => ({ languageCode, content }));
 
       const dataFields = await form.validateFields();
+
       const newData = {
-        ...dataFields,
+        ...omit(dataFields, ['status']), // status không được cập nhật
         contents
-      };
+      } as ChinhSachQuyDinhApi.Policy;
 
       if (action === ActionEnums.Edit) {
         if (!data) return;
@@ -225,6 +228,7 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
                 name='status'
                 allowClear={true}
                 showSearch={true}
+                disabled
                 options={POLICY_STATUS_OPTIONS}
               />
             </Col>

@@ -26,8 +26,8 @@ export interface StatusProps {
 }
 
 export interface ContentRef {
-  content: string;
+  content: string | null;
   setContent: (content: string) => void;
-  extractAndUploadImages: () => Promise<string>;
+  extractAndUploadImages: () => Promise<string | null>;
   rollbackUploadedImages: () => Promise<void>;
 }

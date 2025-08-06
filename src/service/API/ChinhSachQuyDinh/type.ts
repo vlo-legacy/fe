@@ -5,7 +5,7 @@ export interface Policy {
   version: string;
   name: string;
   contents: Content[];
-  status: PolicyStatusEnums;
+  status?: PolicyStatusEnums;
   type: PolicyTypeEnums;
 }
 
