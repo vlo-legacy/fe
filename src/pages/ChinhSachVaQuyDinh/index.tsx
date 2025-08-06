@@ -12,6 +12,7 @@ import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums, PolicyStatusEnums, PolicyTypeEnums } from '@/constants/enums';
 import { ChinhSachQuyDinhApi } from '@/service/API';
 import { Policy } from '@/service/API/ChinhSachQuyDinh';
+import { Content } from '@/service/API/ChinhSachQuyDinh/type';
 import { omitNil } from '@/utilities/object';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
@@ -89,11 +90,11 @@ const index = () => {
       filterIcon: (filtered) => <FilterOutlined style={{ color: filtered ? 'var(--gt-base-color)' : undefined }} />
     },
     {
-      title: 'Nội dung',
-      dataIndex: 'content',
-      width: 200,
+      title: 'Ngôn ngữ hỗ trợ',
+      dataIndex: 'contents',
+      width: 120,
       render(value) {
-        return <div className='line-clamp-1'>{value}</div>;
+        return <div className='line-clamp-1'>{value.map((item: Content) => item.languageCode).join(', ')}</div>;
       }
     },
     {

@@ -11,7 +11,7 @@ interface CKEditorProps {
 }
 
 const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = false }, ref) => {
-  const [content, setContent] = useState<string>('');
+  const [content, setContent] = useState<string | null>(null);
   const [showImageModal, setShowImageModal] = useState(false);
   const editorRef = useRef<any>(null);
   const cursorPositionRef = useRef<Range | null>(null);
@@ -50,6 +50,9 @@ const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = fa
       // Method để extract và upload ảnh từ content
       extractAndUploadImages: async () => {
         const tempDiv = document.createElement('div');
+
+        if (!content) return null;
+
         tempDiv.innerHTML = content;
         const imgElements = tempDiv.querySelectorAll('img');
         const imagePromises: Promise<{ originalSrc: string; minioUrl: string }>[] = [];
@@ -205,6 +208,12 @@ const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = fa
         iconURL: 'https://cdn-icons-png.flaticon.com/512/1829/1829586.png', // icon upload
         exec: () => setShowImageModal(true),
         tooltip: 'Upload ảnh từ máy tính'
+      },
+      {
+        name: 'clear',
+        iconURL: '/img/clean.png', // icon clear
+        exec: () => setContent(null),
+        tooltip: 'Xóa nội dung'
       }
     ],
     uploader: {
@@ -220,7 +229,7 @@ const CKEditor = forwardRef<ContentRef, CKEditorProps>(({ onReady, readonly = fa
       />
 
       <JoditEditor
-        value={content}
+        value={content ?? ''}
         config={config as any}
         onBlur={(content) => {
           setContent(content);
