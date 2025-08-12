@@ -1,5 +1,7 @@
+import { parseEnvExpression } from '@/utilities/common';
+
 export const CACHE_CONFIG = {
-  TTL: import.meta.env.VITE_DEFAULT_TTL,
-  MAX_CACHE_SIZE: import.meta.env.VITE_MAX_CACHE_SIZE,
-  CLEANUP_INTERVAL: import.meta.env.VITE_CLEANUP_INTERVAL
+  TTL: parseEnvExpression('VITE_DEFAULT_TTL'),
+  MAX_CACHE_SIZE: parseEnvExpression('VITE_MAX_CACHE_SIZE'),
+  CLEANUP_INTERVAL: parseEnvExpression('VITE_CLEANUP_INTERVAL')
 };
