@@ -89,3 +89,20 @@ export const handleAfterDelete = async (
     await fetchData(query);
   }
 };
+
+export function parseEnvExpression(key: string): number {
+  const raw = import.meta.env[key];
+  if (!raw) throw new Error(`Env variable ${key} is missing`);
+
+  try {
+    // Sử dụng Function constructor để tính toán, an toàn hơn eval một chút
+    // vì nó chỉ chạy trong scope riêng, không access biến bên ngoài
+    const result = Function(`"use strict"; return (${raw})`)();
+    if (typeof result !== 'number' || Number.isNaN(result)) {
+      throw new Error(`Env variable ${key} is not a valid numeric expression`);
+    }
+    return result;
+  } catch (err) {
+    throw new Error(`Failed to parse ${key}: ${err}`);
+  }
+}
