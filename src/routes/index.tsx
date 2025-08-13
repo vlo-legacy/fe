@@ -14,12 +14,11 @@ export const componentMap: { [x: string]: any } = {
   DanhMucDiaGioiHanhChinh: lazy(() => import('../pages/DanhMucDiaGioiHanhChinh')),
   DuyetThuCong: lazy(() => import('../pages/DuyetThuCong')),
   TemplateThongBao: lazy(() => import('../pages/CauHinhTemplate')),
-  TraCuu: lazy(() => import('../pages/TraCuu'))
+  TraCuu: lazy(() => import('../pages/TraCuu')),
+  CauHinhGioiHanTimKiem: lazy(() => import('../pages/CauHinhGioiHanTimKiem'))
 };
 
-export const extraMenu: MenuItem[] = [
-  { key: '/cau-hinh', label: 'Cấu hình hệ thống', component: componentMap.CauHinh }
-];
+export const extraMenu: MenuItem[] = [];
 
 export const bottomMenu: MenuItem[] = [
   {

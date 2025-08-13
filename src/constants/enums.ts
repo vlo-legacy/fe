@@ -130,3 +130,10 @@ export enum ActionAdministrativeUnitEnums {
   UpdateProvince = 'updateProvince',
   UpdateWard = 'updateWard'
 }
+
+export enum SearchLimitTypeEnums {
+  PHONE_NUMBERS = 'phone_numbers',
+  BANK_ACCOUNTS = 'bank_accounts',
+  HOTLINES = 'hotlines',
+  TAX = 'tax'
+}
