@@ -13,6 +13,7 @@ export const MenuConfig = [
     name: '01.02',
     description: 'Danh mục',
     id: nanoid(),
+    url: '/danh-muc',
     iconCls: 'BookOutlined',
     children: [
       {
@@ -96,5 +97,21 @@ export const MenuConfig = [
     url: '/chinh-sach-va-quy-dinh',
     iconCls: 'FileOutlined',
     component: 'ChinhSachVaQuyDinh'
+  },
+  {
+    name: '01.08',
+    description: 'Cấu hình',
+    id: nanoid(),
+    url: '/cau-hinh',
+    iconCls: 'SettingOutlined',
+    component: 'CauHinh'
+  },
+  {
+    name: '01.09',
+    description: 'Giới hạn tìm kiếm',
+    id: nanoid(),
+    url: '/gioi-han-tim-kiem',
+    iconCls: 'ControlOutlined',
+    component: 'CauHinhGioiHanTimKiem'
   }
 ];
