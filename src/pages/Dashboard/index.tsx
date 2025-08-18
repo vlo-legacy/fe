@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { PhoneOutlined, SafetyOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons';
 import StatCard from './components/StatCard';
+import { getSpamReportTypeLabel } from './helper';
 import './index.less';
 import { Container } from '@/components/Atoms';
 import { DashboardApi } from '@/service/API';
-import { UserStats } from '@/service/API/dashboard';
+import { SpamStats, UserStats } from '@/service/API/dashboard';
 
 const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [userStats, setUserStats] = useState<UserStats>();
+  const [spamStats, setSpamStats] = useState<SpamStats>();
 
   const dashboardData = [
     {
@@ -33,20 +35,6 @@ const Dashboard = () => {
         type: 'success'
       },
       description: 'Số lượng spam và lừa đảo đã chặn'
-    },
-    {
-      title: 'Báo cáo spam',
-      mainValue: 150,
-      icon: <WarningOutlined className='text-red-500' />,
-      status: {
-        label: 'Giảm 11%',
-        type: 'danger'
-      } as any,
-      breakdown: [
-        { label: 'Báo cáo spam', value: 12 },
-        { label: 'Báo cáo lừa đảo', value: 30 },
-        { label: 'Quảng cáo', value: 108 }
-      ]
     }
   ];
 
@@ -67,7 +55,23 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchUserStats();
+    fetchSpamStats();
   }, []);
+
+  const fetchSpamStats = async () => {
+    try {
+      setIsLoading(true);
+      const response = await DashboardApi.getSpamStats();
+
+      if (response.data) {
+        setSpamStats(response.data.content);
+      }
+    } catch (error) {
+      //
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Container>
@@ -85,6 +89,20 @@ const Dashboard = () => {
               description={card.description}
             />
           ))}
+
+          <StatCard
+            isLoading={isLoading}
+            title={'Báo cáo spam'}
+            icon={<WarningOutlined className='text-red-500' />}
+            mainValue={spamStats?.total ?? 0}
+            breakdown={
+              spamStats?.by_type?.map((item) => ({
+                label: getSpamReportTypeLabel(item.report_type),
+                value: item.count
+              })) ?? []
+            }
+          />
+
           <StatCard
             isLoading={isLoading}
             title={'Tổng số tài khoản'}
