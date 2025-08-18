@@ -137,3 +137,9 @@ export enum SearchLimitTypeEnums {
   HOTLINES = 'hotlines',
   TAX = 'tax'
 }
+
+export enum SpamReportTypeEnums {
+  Scam = 'scam',
+  Advertising = 'advertising',
+  Spam = 'spam'
+}

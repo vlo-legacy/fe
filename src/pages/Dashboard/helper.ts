@@ -1,3 +1,5 @@
+import { SpamReportTypeEnums } from '@/constants/enums';
+
 /**
  * Helper to get className and icon for status badge
  * @param type - status type
@@ -27,3 +29,14 @@ export function getStatusBadgeProps(type?: 'success' | 'danger' | 'warning' | 'n
       };
   }
 }
+
+export const getSpamReportTypeLabel = (type: SpamReportTypeEnums) => {
+  switch (type) {
+    case SpamReportTypeEnums.Scam:
+      return 'Báo cáo lừa đảo';
+    case SpamReportTypeEnums.Advertising:
+      return 'Quảng cáo';
+    case SpamReportTypeEnums.Spam:
+      return 'Báo cáo spam';
+  }
+};
