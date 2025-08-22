@@ -1,115 +1,205 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Col, Row, Typography, message } from 'antd';
-import NeedMoreInfoModal from './components/NeedMoreInfoModal';
-import ReviewDetails from './components/ReviewDetails';
-import ReviewQueue from './components/ReviewQueue';
-import { pendingReviews, spamCategories } from './data';
-import { PendingReview } from './types';
+import React, { useEffect, useState } from 'react';
+import { notification } from 'antd';
+import { AccountDetailsPanel, SearchPanel } from './components';
+import { useAccountSettings } from './hooks';
+import { AccountDetail } from './types';
 import { Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
+import { DEFAULT_PAGE_PARAMS } from '@/constants/common';
+import { QuanLySpamApi } from '@/service/API';
+import { PhoneReportResponse } from '@/service/API/QuanLySpam';
 
-const { Title, Text } = Typography;
+// Mock data for selected account details
+const selectedAccountData = {
+  id: 1,
+  userId: 'USR001',
+  phone: '+84901234567',
+  name: 'Nguyễn Văn A',
+  blockLevel: 'advanced',
+  labels: ['Spam', 'Lừa đảo'],
+  reason: 'Nhiều báo cáo lừa đảo từ người dùng',
+  reports: [
+    {
+      id: 1,
+      date: '2024-01-15 14:30',
+      reporter: 'Lê Văn C',
+      reporterPhone: '+84912345678',
+      comment: 'Gọi giả mạo ngân hàng, yêu cầu thông tin tài khoản',
+      labels: ['Lừa đảo'],
+      avatar: '/placeholder.svg?height=32&width=32'
+    },
+    {
+      id: 2,
+      date: '2024-01-14 16:20',
+      reporter: 'Phạm Thị D',
+      reporterPhone: '+84923456789',
+      comment: 'Spam cuộc gọi liên tục trong ngày',
+      labels: ['Spam'],
+      avatar: '/placeholder.svg?height=32&width=32'
+    }
+  ],
+  appeals: [
+    {
+      id: 1,
+      date: '2024-01-16 10:00',
+      sender: 'Nguyễn Văn A',
+      reason: 'Nhầm lẫn',
+      details: 'Tôi không phải là người lừa đảo, có thể do nhầm lẫn số điện thoại',
+      status: 'Đang xem xét'
+    }
+  ],
+  analytics: {
+    outgoingCalls: 234,
+    incomingCalls: 156,
+    avgCallDuration: '2:45',
+    callsByTimeSlot: {
+      '8:00-17:00': 45,
+      '17:00-21:00': 32,
+      '21:00-00:00': 18,
+      '00:00-03:00': 5,
+      '03:00-08:00': 2
+    },
+    recentCalls: [
+      { date: '2024-01-15', time: '14:30', type: 'outgoing', number: '+84912345678', duration: '3:20' },
+      { date: '2024-01-15', time: '11:15', type: 'incoming', number: '+84987654321', duration: '1:45' }
+    ]
+  },
+  adminHistory: [
+    {
+      id: 1,
+      date: '2024-01-15 15:00',
+      admin: 'Admin 1',
+      action: 'Thay đổi mức chặn thành Nâng cao',
+      details: 'Từ Cơ bản lên Nâng cao do nhiều báo cáo'
+    },
+    {
+      id: 2,
+      date: '2024-01-14 10:30',
+      admin: 'Admin 2',
+      action: 'Thêm nhãn Lừa đảo',
+      details: 'Dựa trên báo cáo từ người dùng'
+    }
+  ]
+};
 
-const SpamReviewPage: React.FC = () => {
-  const [selectedItem, setSelectedItem] = useState<PendingReview>(pendingReviews[0]);
-  const [reviewNote, setReviewNote] = useState('');
-  const [filterPriority, setFilterPriority] = useState('all');
-  const [filterCategory, setFilterCategory] = useState('all');
+const BlockListManagementPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [showNeedMoreInfoModal, setShowNeedMoreInfoModal] = useState(false);
-  const [requestedInfoItems, setRequestedInfoItems] = useState<string[]>([]);
-  const [customInfoRequest, setCustomInfoRequest] = useState('');
-  const [messageApi, contextHolder] = message.useMessage();
+  const [selectedAccount, setSelectedAccount] = useState<AccountDetail>();
+  const [isLoading, setIsLoading] = useState(false);
+  const [phoneReports, setPhoneReports] = useState<PhoneReportResponse[]>([]);
 
-  const handleApprove = (id: number) => {
-    console.log('Approved:', id, 'Note:', reviewNote);
-    messageApi.success('Đã chấp nhận và chặn số điện thoại');
-    setReviewNote('');
+  const { reason, updateReason } = useAccountSettings();
+
+  const handleSelectedReport = async (account: PhoneReportResponse) => {
+    const spamLabel = await fetchCurrentSpamLabel(account.phone);
+    const detailAccount = {
+      ...account,
+      label: spamLabel?.label,
+      note: spamLabel?.note,
+      moderatorId: spamLabel?.moderatorId
+    } as AccountDetail;
+
+    setSelectedAccount(detailAccount);
   };
 
-  const handleReject = (id: number) => {
-    console.log('Rejected:', id, 'Note:', reviewNote);
-    messageApi.warning('Đã từ chối báo cáo');
-    setReviewNote('');
+  const handleSearchPhoneReport = (phone: string) => {
+    fetchPhoneReports(phone);
   };
 
-  const handleNeedMoreInfo = () => {
-    setShowNeedMoreInfoModal(true);
+  const handleSaveModerateSpamLabel = (data: QuanLySpamApi.ModerateSpamLabelParams) => {
+    postModerateSpamLabel(data);
+    fetchCurrentSpamLabel(data.phone);
   };
 
-  const submitNeedMoreInfo = () => {
-    const allRequests = [...requestedInfoItems, customInfoRequest].filter(Boolean);
-    console.log('Need more info:', selectedItem.id, 'Requests:', allRequests);
-    setShowNeedMoreInfoModal(false);
-    setRequestedInfoItems([]);
-    setCustomInfoRequest('');
-    messageApi.info('Đã gửi yêu cầu thêm thông tin');
+  const fetchPhoneReports = async (phone?: string) => {
+    try {
+      setIsLoading(true);
+      const res = await QuanLySpamApi.getPhoneReports({
+        page: 0,
+        size: DEFAULT_PAGE_PARAMS.size,
+        phone: phone
+      });
+      if (res.data) {
+        setPhoneReports(res.data.content);
+      }
+    } catch (error) {
+      //
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const filteredReviews = pendingReviews.filter((item) => {
-    const matchesSearch =
-      item.number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesPriority = filterPriority === 'all' || item.priority === filterPriority;
-    const matchesCategory = filterCategory === 'all' || item.category === filterCategory;
-    return matchesSearch && matchesPriority && matchesCategory;
-  });
+  const fetchCurrentSpamLabel = async (phone: string) => {
+    try {
+      setIsLoading(true);
+      const res = await QuanLySpamApi.getCurrentSpamLabel(phone);
+      if (res.data) {
+        return res.data.content;
+      }
+    } catch (error) {
+      //
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const postModerateSpamLabel = async (data: QuanLySpamApi.ModerateSpamLabelParams) => {
+    try {
+      setIsLoading(true);
+      await QuanLySpamApi.updateSpamLabel(data);
+      notification.success({
+        message: 'Đã lưu thay đổi thành công'
+      });
+    } catch (error) {
+      //
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPhoneReports();
+  }, []);
 
   return (
     <Container>
       <div className='h-full flex flex-col p-3 pt-0 space-y-6'>
-        {contextHolder}
-
         {/* Header */}
         <DescriptionHeader
-          title='Duyệt Spam Thủ Công'
-          description='Xem xét và duyệt các báo cáo spam cần xác nhận thủ công'
+          title='Quản lý danh sách chặn'
+          description='Quản lý và điều chỉnh thông tin người dùng bị chặn'
         />
 
-        <Row gutter={24} className='flex flex-1 overflow-auto'>
-          {/* Review Queue */}
-          <ReviewQueue
-            filteredReviews={filteredReviews}
-            selectedItem={selectedItem}
-            searchTerm={searchTerm}
-            filterPriority={filterPriority}
-            filterCategory={filterCategory}
-            spamCategories={spamCategories}
-            onSearchChange={setSearchTerm}
-            onPriorityChange={setFilterPriority}
-            onCategoryChange={setFilterCategory}
-            onItemSelect={setSelectedItem}
-          />
-
-          {/* Review Details */}
-          <Col xs={24} lg={16} className='h-full overflow-auto'>
-            <ReviewDetails
-              selectedItem={selectedItem}
-              reviewNote={reviewNote}
-              onReviewNoteChange={setReviewNote}
-              onApprove={handleApprove}
-              onReject={handleReject}
-              onNeedMoreInfo={handleNeedMoreInfo}
+        <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 overflow-auto'>
+          {/* Search and List */}
+          <div className='lg:col-span-1 h-full overflow-auto'>
+            <SearchPanel
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              onSearchSubmit={() => handleSearchPhoneReport(searchTerm)}
+              phoneReports={phoneReports}
+              selectedAccount={selectedAccount}
+              onAccountSelect={handleSelectedReport}
             />
-          </Col>
-        </Row>
+          </div>
 
-        {/* Need More Info Modal */}
-        <NeedMoreInfoModal
-          open={showNeedMoreInfoModal}
-          selectedItem={selectedItem}
-          requestedInfoItems={requestedInfoItems}
-          customInfoRequest={customInfoRequest}
-          onCancel={() => setShowNeedMoreInfoModal(false)}
-          onOk={submitNeedMoreInfo}
-          onRequestedInfoChange={setRequestedInfoItems}
-          onCustomInfoChange={setCustomInfoRequest}
-        />
+          {/* Account Details */}
+          <div className='lg:col-span-2 h-full overflow-auto'>
+            <AccountDetailsPanel
+              selectedAccount={selectedAccount}
+              selectedAccountData={selectedAccountData}
+              reason={reason}
+              onReasonChange={updateReason}
+              onSaveModerateSpamLabel={handleSaveModerateSpamLabel}
+              isLoading={isLoading}
+            />
+          </div>
+        </div>
       </div>
     </Container>
   );
 };
 
-export default SpamReviewPage;
+export default BlockListManagementPage;
