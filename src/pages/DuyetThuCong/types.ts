@@ -1,49 +1,9 @@
-export interface SpamCategory {
-  value: string;
-  label: string;
-  color: string;
-  examples: string[];
-}
-
-export interface Evidence {
-  type: string;
-  url?: string;
-  duration?: string;
-  content?: string;
-}
-
-export interface Report {
-  name: string;
+export interface AccountDetail {
   phone: string;
-  time: string;
-  reason: string;
-}
-
-export interface SimilarNumber {
-  number: string;
-  similarity: number;
-}
-
-export interface CallPattern {
-  frequency: string;
-  duration: string;
-  timeRange: string;
-}
-
-export interface PendingReview {
-  id: number;
-  number: string;
-  category: string;
-  reports: number;
-  confidence: number;
-  priority: string;
-  submittedAt: string;
-  submittedBy: string;
-  description: string;
-  evidence: Evidence[];
-  reportedBy: Report[];
-  similarNumbers: SimilarNumber[];
-  callPattern: CallPattern;
-  needMoreInfo: boolean;
-  requestedInfo?: string[];
+  score: number;
+  full_name: string;
+  user_id: string;
+  label?: string;
+  note?: string;
+  moderatorId?: string;
 }

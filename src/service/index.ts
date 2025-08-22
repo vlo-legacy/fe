@@ -318,7 +318,10 @@ export const searchHttp = createHttp({
 });
 
 export const spamEvaluatorHttp = createHttp({
-  baseURL: `${spamEvaluatorApiUrl}`
+  baseURL: `${spamEvaluatorApiUrl}`,
+  headers: {
+    'X-Identity-Id': '823cb496-da26-4bea-8703-a7c3cdde2766'
+  }
 });
 
 export const kratosIP = createHttp({

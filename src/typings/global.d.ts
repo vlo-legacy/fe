@@ -13,6 +13,10 @@ declare namespace Model {
     totalElements: number;
   }
 
+  interface Content<T> {
+    content: T;
+  }
+
   interface BasicInfo {
     createdDate?: number;
     createdBy?: string;
@@ -331,6 +335,10 @@ declare namespace Service {
 
   interface PageResponse<T> extends Omit<Response<T>, 'data'> {
     data: Model.Page<T>;
+  }
+
+  interface ContentResponse<T> extends Omit<Response<T>, 'data'> {
+    data: Model.Content<T>;
   }
 
   interface KratosPaginationResponse<T> extends Response<T[]> {
