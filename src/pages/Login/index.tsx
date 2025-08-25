@@ -60,13 +60,18 @@ const LoginForm: React.FC = () => {
         {/* Login Card - Enhanced */}
         <Card className='border-0 shadow-xl bg-white/80 backdrop-blur-sm'>
           <div className='text-center pb-6'>
-            <div className='text-xl font-bold text-slate-800 flex items-center justify-center gap-2'>
-              <div className='w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center'>
-                <LockOutlined className='w-4 h-4 text-emerald-600' />
+            <div className='text-xl font-bold text-slate-800 flex items-center justify-center'>
+              <div className='w-20 h-10 flex items-center justify-center'>
+                <div
+                  className='w-full bg-cover bg-center'
+                  style={{ 
+                    backgroundImage: 'url(/img/logo_wtext.png)',
+                    aspectRatio: '8/3'
+                  }}
+                />
               </div>
-              Đăng Nhập Hệ Thống
             </div>
-            <div className='text-slate-600'>Vui lòng nhập thông tin để truy cập bảng điều khiển</div>
+            <div className='text-slate-800 text-2xl font-medium'>Đăng nhập</div>
           </div>
 
           <Form form={form} className='space-y-6' onFinish={handleSubmit}>
