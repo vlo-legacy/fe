@@ -30,12 +30,38 @@ const SearchResult: React.FC<SearchResultProps> = ({
   searchType,
   taxSubType
 }) => {
-  const getStatusText = (classification: number) => {
-    return classification === 1 ? 'Đã xác thực' : 'Chưa xác thực';
+  const getStatusText = (classification: string) => {
+    switch (classification) {
+      case '1':
+        return 'Bình thường';
+      case '2':
+        return 'Cảnh báo';
+      case '3':
+        return 'Quảng cáo';
+      case '4':
+        return 'Spam';
+      case '5':
+        return 'Lừa đảo';
+      default:
+        return 'Không xác định';
+    }
   };
 
-  const getStatusColor = (classification: number) => {
-    return classification === 1 ? 'green' : 'orange';
+  const getStatusColor = (classification: string) => {
+    switch (classification) {
+      case '1':
+        return 'green';
+      case '2':
+        return 'orange';
+      case '3':
+        return 'blue';
+      case '4':
+        return 'red';
+      case '5':
+        return 'purple';
+      default:
+        return 'default';
+    }
   };
 
   const getTaxStatusText = (status: string) => {
@@ -60,8 +86,19 @@ const SearchResult: React.FC<SearchResultProps> = ({
     }
   };
 
-  const getPhoneTypeText = (phoneType: number) => {
-    return phoneType === 0 ? 'Cá nhân' : 'Doanh nghiệp';
+  const getPhoneTypeText = (phoneType: string) => {
+    switch (phoneType) {
+      case '0':
+        return 'Cá nhân';
+      case '1':
+        return 'Doanh nghiệp';
+      case '2':
+        return 'Không xác định';
+      case '3':
+        return 'Hotline';
+      default:
+        return 'Không xác định';
+    }
   };
 
   const getHotlineCategoryText = (category: string) => {
@@ -71,7 +108,7 @@ const SearchResult: React.FC<SearchResultProps> = ({
   // Cột chung cho tất cả loại
   const commonColumns = [
     {
-      title: 'Trạng thái',
+      title: searchType === 'tax' ? 'Trạng thái' : 'Phân loại',
       key: 'status',
       width: 120,
       align: 'center' as const,
@@ -121,7 +158,12 @@ const SearchResult: React.FC<SearchResultProps> = ({
       dataIndex: 'name',
       key: 'name',
       width: 200,
-      render: (name: string) => <span className='font-medium text-gray-900'>{name}</span>
+      render: (name: string, record: LookupResult) => (
+        <div className="flex items-center gap-2">
+          <span className='font-medium text-gray-900'>{name}</span>
+          {record.user_id && <Tag color="blue" className="font-medium text-xs">VLO</Tag>}
+        </div>
+      )
     },
     {
       title: 'Loại sở hữu',
@@ -148,7 +190,12 @@ const SearchResult: React.FC<SearchResultProps> = ({
       dataIndex: 'fullName',
       key: 'fullName',
       width: 180,
-      render: (name: string) => <span className='font-medium text-gray-900'>{name}</span>
+      render: (name: string, record: any) => (
+        <div className="flex items-center gap-2">
+          <span className='font-medium text-gray-900'>{name}</span>
+          {/* Tax records don't have user_id, so no VLO chip needed */}
+        </div>
+      )
     },
     {
       title: 'Email',
@@ -189,7 +236,12 @@ const SearchResult: React.FC<SearchResultProps> = ({
       dataIndex: 'name',
       key: 'name',
       width: 200,
-      render: (name: string) => <span className='font-medium text-gray-900'>{name}</span>
+      render: (name: string, record: LookupResult) => (
+        <div className="flex items-center gap-2">
+          <span className='font-medium text-gray-900'>{name}</span>
+          {record.user_id && <Tag color="blue" className="font-medium text-xs">VLO</Tag>}
+        </div>
+      )
     },
     {
       title: 'Danh mục',

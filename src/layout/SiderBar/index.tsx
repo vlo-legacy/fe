@@ -105,7 +105,7 @@ const SiderBar = forwardRef(function SiderBar({ mainMenu, bottomMenu }: SideBarP
         style={{ borderBottom: '1px solid #e0e0e0' }}
       >
         <div className='logo' />
-        <div className='text-xl font-bold'>VLO CMS</div>
+        <div className='text-xl font-bold'>CMS</div>
       </div>
 
       <Spin
