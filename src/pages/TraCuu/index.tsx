@@ -70,7 +70,8 @@ const TraCuuPage: React.FC = () => {
       <div className='h-full flex flex-col gap-2'>
         {/* Header */}
         <DescriptionHeader
-          title='Tra cứu thông tin'
+          // title='Tra cứu thông tin'
+          title=''
           description='Tra cứu số điện thoại, mã số thuế và hotline'
           style={{ marginBottom: 0 }}
         />

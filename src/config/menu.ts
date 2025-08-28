@@ -68,7 +68,7 @@ export const MenuConfig = [
   },
   {
     name: '01.04',
-    description: 'Tra cứu thông tin',
+    description: 'Tra cứu',
     id: nanoid(),
     url: '/tra-cuu',
     iconCls: 'SearchOutlined',
