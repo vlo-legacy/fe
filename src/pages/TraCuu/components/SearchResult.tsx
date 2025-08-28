@@ -31,47 +31,12 @@ const SearchResult: React.FC<SearchResultProps> = ({
   searchType,
   taxSubType
 }) => {
-<<<<<<< HEAD
   const getStatusText = (user_id?: string) => {
     return user_id ? 'Đã xác thực' : 'Chưa xác thực';
   };
 
   const getStatusColor = (user_id?: string) => {
     return user_id ? 'green' : 'orange';
-=======
-  const getStatusText = (classification: string) => {
-    switch (classification) {
-      case '1':
-        return 'Bình thường';
-      case '2':
-        return 'Cảnh báo';
-      case '3':
-        return 'Quảng cáo';
-      case '4':
-        return 'Spam';
-      case '5':
-        return 'Lừa đảo';
-      default:
-        return 'Không xác định';
-    }
-  };
-
-  const getStatusColor = (classification: string) => {
-    switch (classification) {
-      case '1':
-        return 'green';
-      case '2':
-        return 'orange';
-      case '3':
-        return 'blue';
-      case '4':
-        return 'red';
-      case '5':
-        return 'purple';
-      default:
-        return 'default';
-    }
->>>>>>> 408ef3d98eb88adad032aabfc50d517bba9c528d
   };
 
   const getTaxStatusText = (status: string) => {
@@ -96,24 +61,6 @@ const SearchResult: React.FC<SearchResultProps> = ({
     }
   };
 
-<<<<<<< HEAD
-=======
-  const getPhoneTypeText = (phoneType: string) => {
-    switch (phoneType) {
-      case '0':
-        return 'Cá nhân';
-      case '1':
-        return 'Doanh nghiệp';
-      case '2':
-        return 'Không xác định';
-      case '3':
-        return 'Hotline';
-      default:
-        return 'Không xác định';
-    }
-  };
-
->>>>>>> 408ef3d98eb88adad032aabfc50d517bba9c528d
   const getHotlineCategoryText = (category: string) => {
     return category || 'Không xác định';
   };
