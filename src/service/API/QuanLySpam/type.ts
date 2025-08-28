@@ -4,6 +4,7 @@ export interface PhoneReportResponse {
   report_count: number;
   score: number;
   full_name?: string;
+  spam_label?: string;
   user_id?: string;
 }
 

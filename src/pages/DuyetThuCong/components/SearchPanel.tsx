@@ -1,7 +1,7 @@
 import React from 'react';
 import { EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { Avatar, Badge, Card, Space, Tag } from 'antd';
-import { getScoreBgColor, getScoreColor, isHighRisk } from '../helper';
+import { getScoreBgColor, getScoreColor, getSpamLabelColor, isHighRisk } from '../helper';
 import { AccountDetail } from '../types';
 import { Input } from '@/components/Atoms';
 import { PhoneReportResponse } from '@/service/API/QuanLySpam';
@@ -23,7 +23,11 @@ const SearchPanel: React.FC<SearchPanelProps> = ({
   selectedAccount,
   onAccountSelect
 }) => {
-  const classifyScore = (score: number) => {
+  const classifyScore = (score: number, spamLabel?: string) => {
+    if (spamLabel) {
+      return <Badge color={getSpamLabelColor(spamLabel)} text={spamLabel} />;
+    }
+
     if (score < 0.4) {
       return <Badge color='green' text='NORMAL' />;
     } else if (score < 0.6) {
@@ -75,7 +79,9 @@ const SearchPanel: React.FC<SearchPanelProps> = ({
               onClick={() => onAccountSelect(account)}
             >
               {/* Status indicator */}
-              <div className={`absolute top-3 right-3 w-3 h-3 rounded-full ${getScoreBgColor(account.score)}`} />
+              <div
+                className={`absolute top-3 right-3 w-3 h-3 rounded-full ${getScoreBgColor(account.score, account.spam_label)}`}
+              />
 
               <div className='flex items-start gap-3'>
                 <div className='relative'>
@@ -112,7 +118,7 @@ const SearchPanel: React.FC<SearchPanelProps> = ({
 
                   <div className='flex items-center gap-2 mb-2'>
                     <span className='text-sm font-medium text-gray-600'>{account.phone}</span>
-                    <div className='flex items-center gap-1'>{classifyScore(account.score)}</div>
+                    <div className='flex items-center gap-1'>{classifyScore(account.score, account.spam_label)}</div>
                   </div>
 
                   <div className='flex items-center justify-between'>

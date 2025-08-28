@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PhoneOutlined, SafetyOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons';
 import StatCard from './components/StatCard';
+import { DEFAULT_SPAM_REPORT_TYPE } from './config';
 import { getSpamReportTypeLabel } from './helper';
 import './index.less';
 import { Container } from '@/components/Atoms';
@@ -99,7 +100,7 @@ const Dashboard = () => {
               spamStats?.by_type?.map((item) => ({
                 label: getSpamReportTypeLabel(item.report_type),
                 value: item.count
-              })) ?? []
+              })) ?? DEFAULT_SPAM_REPORT_TYPE
             }
           />
 

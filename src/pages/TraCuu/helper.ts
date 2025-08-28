@@ -161,3 +161,54 @@ export const getSearchPlaceholder = (type: SearchType, taxSubType?: TaxSubType):
       return 'Nhập từ khóa tìm kiếm';
   }
 };
+
+export const getPhoneTypeText = (phoneType: string): string => {
+  switch (phoneType) {
+    case '0':
+      return 'Cá nhân';
+    case '1':
+      return 'Doanh nghiệp';
+    case '3':
+      return 'Hotline';
+    default:
+      return 'Không xác định';
+  }
+};
+
+export const getClassificationText = (classification: string): string => {
+  switch (classification) {
+    case '0':
+      return 'UNKNOWN';
+    case '1':
+      return 'NORMAL';
+    case '2':
+      return 'WARNING';
+    case '3':
+      return 'ADVERTISING';
+    case '4':
+      return 'SPAM';
+    case '5':
+      return 'SCAM';
+    default:
+      return 'UNKNOWN';
+  }
+};
+
+export const getClassificationColor = (classification: string): string => {
+  switch (classification) {
+    case '0':
+      return 'gray';
+    case '1':
+      return 'blue';
+    case '2':
+      return 'warning';
+    case '3':
+      return 'warning';
+    case '4':
+      return 'error';
+    case '5':
+      return 'error';
+    default:
+      return 'default';
+  }
+};

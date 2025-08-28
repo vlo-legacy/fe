@@ -27,10 +27,17 @@ export interface LookupResult {
   phone_id: string;
   number: string;
   name: string;
+<<<<<<< HEAD
+  type: number; // 1: phone, 2: hotline, etc.
+  phone_type: string; // 0: personal, 1: business, etc.
+  classification: string; // 1: verified, 0: unverified, etc.
+  user_id?: string;
+=======
   type: string; // 1: phone, 2: hotline, etc.
   phone_type: string;
   classification: string;
   user_id: string | null;
+>>>>>>> 408ef3d98eb88adad032aabfc50d517bba9c528d
   // Fields for tax
   address?: string;
   registeredDate?: string;

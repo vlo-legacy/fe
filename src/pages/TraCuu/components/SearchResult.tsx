@@ -1,6 +1,7 @@
 import React from 'react';
 import { EyeOutlined, FlagOutlined } from '@ant-design/icons';
 import { Button, Space, Tag } from 'antd';
+import { getClassificationColor, getClassificationText, getPhoneTypeText } from '../helper';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { LookupResult, TaxBusinessResult, TaxPersonalResult } from '@/service/API/TraCuu/types';
 import { getColumnIndex } from '@/utilities/table';
@@ -30,38 +31,12 @@ const SearchResult: React.FC<SearchResultProps> = ({
   searchType,
   taxSubType
 }) => {
-  const getStatusText = (classification: string) => {
-    switch (classification) {
-      case '1':
-        return 'Bình thường';
-      case '2':
-        return 'Cảnh báo';
-      case '3':
-        return 'Quảng cáo';
-      case '4':
-        return 'Spam';
-      case '5':
-        return 'Lừa đảo';
-      default:
-        return 'Không xác định';
-    }
+  const getStatusText = (user_id?: string) => {
+    return user_id ? 'Đã xác thực' : 'Chưa xác thực';
   };
 
-  const getStatusColor = (classification: string) => {
-    switch (classification) {
-      case '1':
-        return 'green';
-      case '2':
-        return 'orange';
-      case '3':
-        return 'blue';
-      case '4':
-        return 'red';
-      case '5':
-        return 'purple';
-      default:
-        return 'default';
-    }
+  const getStatusColor = (user_id?: string) => {
+    return user_id ? 'green' : 'orange';
   };
 
   const getTaxStatusText = (status: string) => {
@@ -86,21 +61,6 @@ const SearchResult: React.FC<SearchResultProps> = ({
     }
   };
 
-  const getPhoneTypeText = (phoneType: string) => {
-    switch (phoneType) {
-      case '0':
-        return 'Cá nhân';
-      case '1':
-        return 'Doanh nghiệp';
-      case '2':
-        return 'Không xác định';
-      case '3':
-        return 'Hotline';
-      default:
-        return 'Không xác định';
-    }
-  };
-
   const getHotlineCategoryText = (category: string) => {
     return category || 'Không xác định';
   };
@@ -118,9 +78,7 @@ const SearchResult: React.FC<SearchResultProps> = ({
           return <Tag color={getTaxStatusColor(taxRecord.status)}>{getTaxStatusText(taxRecord.status)}</Tag>;
         } else {
           const phoneRecord = record as LookupResult;
-          return (
-            <Tag color={getStatusColor(phoneRecord.classification)}>{getStatusText(phoneRecord.classification)}</Tag>
-          );
+          return <Tag color={getStatusColor(phoneRecord.user_id)}>{getStatusText(phoneRecord.user_id)}</Tag>;
         }
       }
     },
@@ -166,11 +124,20 @@ const SearchResult: React.FC<SearchResultProps> = ({
       )
     },
     {
-      title: 'Loại sở hữu',
+      title: 'Phân loại số',
       key: 'phoneType',
-      width: 120,
+      width: 100,
       render: (record: LookupResult) => (
         <span className='text-sm text-gray-600'>{getPhoneTypeText(record.phone_type)}</span>
+      )
+    },
+    {
+      title: 'Cảnh báo',
+      key: 'classification',
+      align: 'center',
+      width: 120,
+      render: (record: LookupResult) => (
+        <Tag color={getClassificationColor(record.classification)}>{getClassificationText(record.classification)}</Tag>
       )
     }
   ];

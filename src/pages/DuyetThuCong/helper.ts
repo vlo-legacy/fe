@@ -19,7 +19,24 @@ export const getScoreColor = (score: number) => {
   }
 };
 
-export const getScoreBgColor = (score: number) => {
+export const getScoreBgColor = (score: number, spamLabel?: string) => {
+  if (spamLabel) {
+    switch (spamLabel) {
+      case 'ADVERTISING':
+        return 'bg-orange-400';
+      case 'SPAM':
+        return 'bg-red-400';
+      case 'SCAM':
+        return 'bg-red-400';
+      case 'WARNING':
+        return 'bg-yellow-400';
+      case 'NORMAL':
+        return 'bg-blue-400';
+      default:
+        return 'bg-gray-400';
+    }
+  }
+
   const level = getScoreLevel(score);
   switch (level) {
     case 'low':
@@ -31,6 +48,25 @@ export const getScoreBgColor = (score: number) => {
     default:
       return 'bg-gray-400';
   }
+};
+
+export const getSpamLabelColor = (spamLabel: string) => {
+  switch (spamLabel) {
+    case 'UNKNOWN':
+      return 'gray';
+    case 'ADVERTISING':
+      return 'orange';
+    case 'SPAM':
+      return 'red';
+    case 'SCAM':
+      return 'red';
+    case 'WARNING':
+      return 'warning';
+    case 'NORMAL':
+      return 'blue';
+  }
+
+  return 'default';
 };
 
 export const isHighRisk = (score: number) => score > 0.6;
