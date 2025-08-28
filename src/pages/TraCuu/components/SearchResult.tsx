@@ -1,6 +1,7 @@
 import React from 'react';
 import { EyeOutlined, FlagOutlined } from '@ant-design/icons';
 import { Button, Space, Tag } from 'antd';
+import { getClassificationColor, getClassificationText, getPhoneTypeText } from '../helper';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { LookupResult, TaxBusinessResult, TaxPersonalResult } from '@/service/API/TraCuu/types';
 import { getColumnIndex } from '@/utilities/table';
@@ -30,12 +31,12 @@ const SearchResult: React.FC<SearchResultProps> = ({
   searchType,
   taxSubType
 }) => {
-  const getStatusText = (classification: number) => {
-    return classification === 1 ? 'Đã xác thực' : 'Chưa xác thực';
+  const getStatusText = (user_id?: string) => {
+    return user_id ? 'Đã xác thực' : 'Chưa xác thực';
   };
 
-  const getStatusColor = (classification: number) => {
-    return classification === 1 ? 'green' : 'orange';
+  const getStatusColor = (user_id?: string) => {
+    return user_id ? 'green' : 'orange';
   };
 
   const getTaxStatusText = (status: string) => {
@@ -60,10 +61,6 @@ const SearchResult: React.FC<SearchResultProps> = ({
     }
   };
 
-  const getPhoneTypeText = (phoneType: number) => {
-    return phoneType === 0 ? 'Cá nhân' : 'Doanh nghiệp';
-  };
-
   const getHotlineCategoryText = (category: string) => {
     return category || 'Không xác định';
   };
@@ -81,9 +78,7 @@ const SearchResult: React.FC<SearchResultProps> = ({
           return <Tag color={getTaxStatusColor(taxRecord.status)}>{getTaxStatusText(taxRecord.status)}</Tag>;
         } else {
           const phoneRecord = record as LookupResult;
-          return (
-            <Tag color={getStatusColor(phoneRecord.classification)}>{getStatusText(phoneRecord.classification)}</Tag>
-          );
+          return <Tag color={getStatusColor(phoneRecord.user_id)}>{getStatusText(phoneRecord.user_id)}</Tag>;
         }
       }
     },
@@ -124,11 +119,20 @@ const SearchResult: React.FC<SearchResultProps> = ({
       render: (name: string) => <span className='font-medium text-gray-900'>{name}</span>
     },
     {
-      title: 'Loại sở hữu',
+      title: 'Phân loại số',
       key: 'phoneType',
-      width: 120,
+      width: 100,
       render: (record: LookupResult) => (
         <span className='text-sm text-gray-600'>{getPhoneTypeText(record.phone_type)}</span>
+      )
+    },
+    {
+      title: 'Cảnh báo',
+      key: 'classification',
+      align: 'center',
+      width: 120,
+      render: (record: LookupResult) => (
+        <Tag color={getClassificationColor(record.classification)}>{getClassificationText(record.classification)}</Tag>
       )
     }
   ];

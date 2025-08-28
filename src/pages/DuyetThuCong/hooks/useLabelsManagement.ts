@@ -14,20 +14,16 @@ const availableLabels = [
     value: 'SCAM'
   },
   {
-    label: 'Gọi tự động',
-    value: 'ROBOCALL'
+    label: 'Cảnh báo',
+    value: 'WARNING'
   },
   {
-    label: 'Bán hàng',
-    value: 'TELEMARKETING'
+    label: 'Bình thường',
+    value: 'NORMAL'
   },
   {
-    label: 'Cá nhân',
-    value: 'PERSONAL'
-  },
-  {
-    label: 'Doanh nghiệp',
-    value: 'BUSINESS'
+    label: 'Không xác định',
+    value: 'UNKNOWN'
   }
 ];
 

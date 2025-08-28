@@ -28,9 +28,9 @@ export interface LookupResult {
   number: string;
   name: string;
   type: number; // 1: phone, 2: hotline, etc.
-  phone_type: number; // 0: personal, 1: business, etc.
-  classification: number; // 1: verified, 0: unverified, etc.
-  user_id: string | null;
+  phone_type: string; // 0: personal, 1: business, etc.
+  classification: string; // 1: verified, 0: unverified, etc.
+  user_id?: string;
   // Fields for tax
   address?: string;
   registeredDate?: string;

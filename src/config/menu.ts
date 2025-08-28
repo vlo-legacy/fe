@@ -83,14 +83,6 @@ export const MenuConfig = [
     component: 'DuyetThuCong'
   },
   {
-    name: '01.06',
-    description: 'Template thông báo',
-    id: nanoid(),
-    url: '/template-thong-bao',
-    iconCls: 'FileOutlined',
-    component: 'TemplateThongBao'
-  },
-  {
     name: '01.07',
     description: 'Chính sách và quy định',
     id: nanoid(),
