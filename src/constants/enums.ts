@@ -143,3 +143,10 @@ export enum SpamReportTypeEnums {
   Advertising = 'advertising',
   Spam = 'spam'
 }
+
+export enum PhoneTypeEnums {
+  Personal = 'PERSONAL',
+  Business = 'BUSINESS',
+  Unknown = 'UNKNOWN',
+  Hotline = 'HOTLINES'
+}

@@ -76,7 +76,7 @@ export const validateTaxNumber = (taxNumber: string): boolean => {
 
 export const validateHotline = (hotline: string): boolean => {
   // Hotline validation (usually starts with 1900, 1800, etc.)
-  const hotlineRegex = /^1[89]00[0-9]{6}$/;
+  const hotlineRegex = /^1[89]00[0-9]{4,6}$/;
   return hotlineRegex.test(hotline.replace(/\s/g, ''));
 };
 

@@ -1,118 +1,31 @@
-import React, { useState } from 'react';
-import {
-  CalendarOutlined,
-  EnvironmentOutlined,
-  FlagOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  UserOutlined
-} from '@ant-design/icons';
-import { Card, Col, Descriptions, Divider, Row, Space, Tabs, Tag, Typography } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { CloseOutlined, EditOutlined, FlagOutlined, SaveOutlined, UserOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Descriptions, Empty, Form, Row, Space, Tag, Typography, message } from 'antd';
+import PhoneAdditionalFields from './PhoneAdditionalFields';
+import PhoneDetailFields from './PhoneDetailFields';
+import TaxAdditionalFields from './TaxAdditionalFields';
+import TaxDetailFields from './TaxDetailFields';
 import { Drawer } from '@/components/Atoms';
+import { PHONE_TYPE_OPTIONS } from '@/constants/common';
+import { QuanLySpamApi } from '@/service/API';
+import { PhoneReportByPhoneResponse } from '@/service/API/QuanLySpam';
+import { updatePhoneNumber } from '@/service/API/QuanLyTaiKhoan';
 import { LookupResult, TaxBusinessResult, TaxPersonalResult } from '@/service/API/TraCuu/types';
 
 const { Text, Title } = Typography;
 
 interface DetailDialogProps {
   visible: boolean;
-  onClose: () => void;
+  onClose: (preload?: boolean) => void;
   data: LookupResult | TaxPersonalResult | TaxBusinessResult | null;
   searchType: string;
   taxSubType?: string;
 }
 
-interface ReportItem {
-  id: string;
-  type: 'spam' | 'fraud' | 'harassment' | 'other';
-  status: 'processing' | 'resolved' | 'rejected';
-  description: string;
-  reporter: string;
-  date: string;
-}
-
-const DetailDialog: React.FC<DetailDialogProps> = ({ visible, onClose, data, searchType }) => {
-  const [activeTab, setActiveTab] = useState('reports');
-
-  // Mock data cho báo cáo và lịch sử
-  const reports: ReportItem[] = [
-    {
-      id: '1',
-      type: 'spam',
-      status: 'processing',
-      description: 'Gọi liên tục để quảng cáo sản phẩm',
-      reporter: '+84909090909',
-      date: '2024-01-20'
-    },
-    {
-      id: '2',
-      type: 'fraud',
-      status: 'resolved',
-      description: 'Giả mạo ngân hàng để lừa đảo',
-      reporter: 'user123',
-      date: '2024-01-18'
-    },
-    {
-      id: '3',
-      type: 'spam',
-      status: 'processing',
-      description: 'Gọi liên tục để quảng cáo sản phẩm',
-      reporter: '+84909090909',
-      date: '2024-01-20'
-    },
-    {
-      id: '4',
-      type: 'spam',
-      status: 'processing',
-      description: 'Gọi liên tục để quảng cáo sản phẩm',
-      reporter: '+84909090909',
-      date: '2024-01-20'
-    },
-    {
-      id: '5',
-      type: 'spam',
-      status: 'processing',
-      description: 'Gọi liên tục để quảng cáo sản phẩm',
-      reporter: '+84909090909',
-      date: '2024-01-20'
-    },
-    {
-      id: '6',
-      type: 'spam',
-      status: 'processing',
-      description: 'Gọi liên tục để quảng cáo sản phẩm',
-      reporter: '+84909090909',
-      date: '2024-01-20'
-    }
-  ];
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active':
-      case 'resolved':
-        return 'green';
-      case 'processing':
-        return 'orange';
-      case 'rejected':
-        return 'red';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'Hoạt động';
-      case 'processing':
-        return 'Đang xử lý';
-      case 'resolved':
-        return 'Đã giải quyết';
-      case 'rejected':
-        return 'Từ chối';
-      default:
-        return status;
-    }
-  };
+const DetailDialog: React.FC<DetailDialogProps> = ({ visible, onClose, data, searchType, taxSubType }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [reports, setReports] = useState<PhoneReportByPhoneResponse[]>([]);
+  const [form] = Form.useForm();
 
   const getReportTypeColor = (type: string) => {
     switch (type) {
@@ -158,56 +71,149 @@ const DetailDialog: React.FC<DetailDialogProps> = ({ visible, onClose, data, sea
     return (data as LookupResult).name;
   };
 
-  const getAddress = () => {
-    if (!data) return '';
+  // Chỉ cho phép edit với phone và hotline
+  const canEdit = searchType === 'phone' || searchType === 'hotline';
 
-    if (searchType === 'tax') {
-      return (data as TaxPersonalResult | TaxBusinessResult).address || 'Chưa cập nhật';
+  const handleEdit = () => {
+    if (!canEdit || !data) return;
+
+    setIsEditing(true);
+    // Set form values - chỉ set các trường có thể edit
+    const formValues: any = {};
+
+    if (searchType === 'phone' || searchType === 'hotline') {
+      const phoneData = data as LookupResult;
+      if (phoneData.user_id) {
+        formValues.name = getName();
+      }
+      formValues.phoneType = phoneData.phone_type;
     }
-    return (data as LookupResult).address || 'Chưa cập nhật';
+
+    form.setFieldsValue(formValues);
   };
 
-  const getRegistrationDate = () => {
-    if (!data) return '';
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields();
 
-    if (searchType === 'tax') {
-      return (data as TaxPersonalResult | TaxBusinessResult).establishmentDate || 'Chưa cập nhật';
+      // Kiểm tra quyền edit
+      if (searchType === 'phone' || (searchType === 'hotline' && data)) {
+        const phoneData = data as LookupResult;
+        if (!phoneData.user_id && values.name) {
+          message.error('Không có quyền cập nhật tên vì không có user_id!');
+          return;
+        }
+
+        if (!phoneData.number) {
+          message.error('Không có quyền cập nhật số điện thoại vì không có number!');
+          return;
+        }
+
+        const response = await updatePhoneNumber({
+          phoneNumber: phoneData.number,
+          name: values.name,
+          phoneType: values.phoneType
+        });
+
+        if (response.code === 200) {
+          message.success('Cập nhật thành công!');
+        } else {
+          message.error(response.message);
+        }
+      }
+
+      setIsEditing(false);
+
+      setTimeout(() => {
+        onClose(true);
+      }, 1000);
+    } catch (error) {
+      //
     }
-    return (data as LookupResult).registeredDate || 'Chưa cập nhật';
   };
 
-  const getEmail = () => {
-    if (!data) return '';
-
-    if (searchType === 'tax') {
-      return (data as TaxPersonalResult | TaxBusinessResult).contactEmail || 'Chưa cập nhật';
-    }
-    return 'Chưa cập nhật';
+  const handleCancel = () => {
+    setIsEditing(false);
+    form.resetFields();
   };
 
-  const getPhone = () => {
-    if (!data) return '';
-
-    if (searchType === 'tax') {
-      return (data as TaxPersonalResult | TaxBusinessResult).contactPhone || 'Chưa cập nhật';
+  useEffect(() => {
+    if (isEditing && data && searchType === 'phone') {
+      form.setFieldsValue({
+        phoneType: PHONE_TYPE_OPTIONS.at(parseInt((data as LookupResult)?.phone_type))?.value
+      });
     }
-    return 'Chưa cập nhật';
+  }, [isEditing, data]);
+
+  // Render fields based on data type
+  const renderBasicInfoFields = () => {
+    if (searchType === 'phone' || searchType === 'hotline') {
+      return PhoneDetailFields({ data: data as LookupResult, isEditing }) as any;
+    } else if (searchType === 'tax') {
+      return TaxDetailFields({
+        data: data as TaxPersonalResult | TaxBusinessResult,
+        taxSubType: taxSubType || ''
+      }) as any;
+    }
+    return [];
   };
 
-  const getStatus = () => {
-    if (!data) return 'unknown';
-
-    if (searchType === 'tax') {
-      return (data as TaxPersonalResult | TaxBusinessResult).status || 'unknown';
+  const renderAdditionalInfoFields = () => {
+    if (searchType === 'phone' || searchType === 'hotline') {
+      return PhoneAdditionalFields({ data: data as LookupResult, isEditing }) as any;
+    } else if (searchType === 'tax') {
+      return TaxAdditionalFields({ data: data as TaxPersonalResult | TaxBusinessResult }) as any;
     }
-    return (data as LookupResult).classification === 1 ? 'active' : 'inactive';
+    return [];
   };
+
+  useEffect(() => {
+    if (!visible) {
+      handleCancel();
+      setReports([]);
+    }
+  }, [visible]);
+
+  useEffect(() => {
+    if (data) {
+      fetchReportsByPhone(getIdentifier());
+    }
+  }, [data]);
+
+  async function fetchReportsByPhone(phone: string) {
+    const response = await QuanLySpamApi.getReportsByPhone({
+      phone,
+      page: 0,
+      size: 999
+    });
+    if (response.data) {
+      setReports(response.data.content);
+    }
+  }
 
   return (
     <Drawer
-      title={<div className='text-xl tracking-tight font-medium'>Chi tiết tra cứu</div>}
+      title={
+        <div className='flex items-center justify-between'>
+          <div className='text-xl tracking-tight font-medium'>Chi tiết tra cứu</div>
+          {canEdit && !isEditing ? (
+            <Button type='primary' icon={<EditOutlined />} onClick={handleEdit} size='small'>
+              Chỉnh sửa
+            </Button>
+          ) : canEdit && isEditing ? (
+            <Space>
+              <Button type='primary' icon={<SaveOutlined />} onClick={handleSave} size='small'>
+                Lưu
+              </Button>
+              <Button icon={<CloseOutlined />} onClick={handleCancel} size='small'>
+                Hủy
+              </Button>
+            </Space>
+          ) : null}
+        </div>
+      }
       open={visible}
-      onClose={onClose}
+      onClose={() => onClose()}
       maskClosable={true}
     >
       {data && (
@@ -218,86 +224,43 @@ const DetailDialog: React.FC<DetailDialogProps> = ({ visible, onClose, data, sea
             <Title level={3} className='mb-0 font-mono'>
               {getIdentifier()}
             </Title>
-            <Tag color={getStatusColor(getStatus())} className='text-sm'>
-              {getStatusText(getStatus())}
+            <Tag color='blue' className='text-sm'>
+              {searchType === 'tax' ? 'MST' : 'VLO'}
             </Tag>
           </div>
 
-          <Card>
-            <Row gutter={16}>
-              <Col span={12}>
-                <Descriptions
-                  column={1}
-                  title={'Thông tin cơ bản'}
-                  size='small'
-                  styles={{
-                    header: {
-                      marginBottom: 16
-                    }
-                  }}
-                  items={[
-                    {
-                      label: (
-                        <Space>
-                          <UserOutlined />
-                          Tên
-                        </Space>
-                      ),
-                      children: getName()
-                    },
-                    {
-                      label: (
-                        <Space>
-                          <PhoneOutlined rotate={90} />
-                          Số điện thoại
-                        </Space>
-                      ),
-                      children: getPhone()
-                    },
-                    {
-                      label: (
-                        <Space>
-                          <EnvironmentOutlined />
-                          Địa chỉ
-                        </Space>
-                      ),
-                      children: getAddress()
-                    },
-                    {
-                      label: (
-                        <Space>
-                          <CalendarOutlined />
-                          Ngày đăng ký
-                        </Space>
-                      ),
-                      children: getRegistrationDate()
-                    }
-                  ]}
-                />
-              </Col>
-              <Col span={12}>
-                <Descriptions
-                  title={'Thông tin bổ sung'}
-                  styles={{
-                    header: {
-                      marginBottom: 16
-                    }
-                  }}
-                  items={[
-                    {
-                      label: (
-                        <Space>
-                          <MailOutlined />
-                          Email
-                        </Space>
-                      ),
-                      children: getEmail()
-                    }
-                  ]}
-                />
-              </Col>
-            </Row>
-          </Card>
+          <Form form={form} layout='vertical'>
+            <Card>
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Descriptions
+                    column={1}
+                    title={'Thông tin cơ bản'}
+                    size='small'
+                    styles={{
+                      header: {
+                        marginBottom: 16
+                      }
+                    }}
+                    items={renderBasicInfoFields()}
+                  />
+                </Col>
+                <Col span={12}>
+                  <Descriptions
+                    column={1}
+                    title={'Thông tin bổ sung'}
+                    size='small'
+                    styles={{
+                      header: {
+                        marginBottom: 16
+                      }
+                    }}
+                    items={renderAdditionalInfoFields()}
+                  />
+                </Col>
+              </Row>
+            </Card>
+          </Form>
 
           <div className='space-y-2 mt-4 flex-1 flex flex-col overflow-hidden'>
             <div className='flex items-center gap-2 mb-1'>
@@ -311,6 +274,18 @@ const DetailDialog: React.FC<DetailDialogProps> = ({ visible, onClose, data, sea
             </Text>
 
             <div className='space-y-3 overflow-auto flex-1 p-2'>
+              {reports.length === 0 && (
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description={
+                    <div>
+                      <h4 className='text-lg font-medium text-gray-900 mb-2'>Không có báo cáo vi phạm</h4>
+                      <p className='text-gray-500'>Không có báo cáo vi phạm</p>
+                    </div>
+                  }
+                />
+              )}
+
               {reports.map((report) => (
                 <div
                   key={report.id}
@@ -318,12 +293,12 @@ const DetailDialog: React.FC<DetailDialogProps> = ({ visible, onClose, data, sea
                 >
                   <div className='flex justify-between items-start mb-2'>
                     <Space>
-                      <Tag color={getReportTypeColor(report.type)}>{getReportTypeText(report.type)}</Tag>
+                      <Tag color={getReportTypeColor(report.report_type)}>{getReportTypeText(report.report_type)}</Tag>
                     </Space>
-                    <Text className='text-gray-500 text-sm'>{report.date}</Text>
+                    <Text className='text-gray-500 text-sm'>{report.created_at}</Text>
                   </div>
                   <Text className='block mb-2'>{report.description}</Text>
-                  <Text className='text-gray-600 text-sm'>Báo cáo bởi: {report.reporter}</Text>
+                  <Text className='text-gray-600 text-sm'>Báo cáo bởi: {report.reporter_name}</Text>
                 </div>
               ))}
             </div>
