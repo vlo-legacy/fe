@@ -54,9 +54,12 @@ const TraCuuPage: React.FC = () => {
     // TODO: Implement report
   };
 
-  const handleCloseDetail = () => {
+  const handleCloseDetail = (preload?: boolean) => {
     setDetailVisible(false);
     setSelectedData(null);
+    if (preload) {
+      handleSearch();
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {

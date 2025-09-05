@@ -1,4 +1,4 @@
-import { UserStateEnums } from '@/constants/enums';
+import { PhoneTypeEnums, UserStateEnums } from '@/constants/enums';
 
 export interface Customer {
   id: string;
@@ -21,4 +21,10 @@ export interface ImportPhoneResponse {
   errors: string[];
   skippedPhones: string[];
   message: string;
+}
+
+export interface UpdatePhoneNumberPayload {
+  phoneNumber: string;
+  name: string;
+  phoneType: PhoneTypeEnums;
 }

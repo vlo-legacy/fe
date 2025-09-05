@@ -1,7 +1,7 @@
-import { Customer, CustomerParams, ImportPhoneResponse } from './type';
+import { Customer, CustomerParams, ImportPhoneResponse, UpdatePhoneNumberPayload } from './type';
 import { contactsHttp, userHttp } from '@/service';
 
-export type { Customer, CustomerParams } from './type';
+export type { Customer, CustomerParams, UpdatePhoneNumberPayload } from './type';
 
 export const getUsers = (params: CustomerParams) => {
   return userHttp.get<Service.PageResponse<Customer>>({
@@ -20,5 +20,12 @@ export const importPhone = (file: FormData) => {
 export const getTemplateImportPhone = () => {
   return contactsHttp.downloadFile({
     url: `/v1/phone-number-import/template`
+  });
+};
+
+export const updatePhoneNumber = (data: UpdatePhoneNumberPayload) => {
+  return contactsHttp.post<Service.Response<any>>({
+    url: `/v1/cms/phone-number/update`,
+    data
   });
 };

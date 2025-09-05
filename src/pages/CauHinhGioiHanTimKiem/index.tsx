@@ -1,25 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { CustomerServiceOutlined, PhoneOutlined, SafetyOutlined, SaveOutlined, UserOutlined } from '@ant-design/icons';
-import { Alert, Button, Card, Input, Typography, notification } from 'antd';
+import { useEffect, useState } from 'react';
+import { CustomerServiceOutlined, PhoneOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
+import { Alert, notification } from 'antd';
+import LimitCard from './components/LimitCard';
+import { SearchType } from './type';
 import { Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import { SearchLimitTypeEnums } from '@/constants/enums';
 import { GioiHanTimKiemApi } from '@/service/API';
 
-const { Text, Title } = Typography;
-
 interface SearchLimit {
   data_type: string;
   max_per_day: number;
-}
-
-interface SearchType {
-  key: SearchLimitTypeEnums;
-  name: string;
-  description: string;
-  icon: React.ComponentType<any>;
-  bgColor: string;
-  color: string;
 }
 
 const index = () => {
@@ -39,7 +30,7 @@ const index = () => {
     {
       key: SearchLimitTypeEnums.TAX,
       name: 'Tìm kiếm mã số thuế',
-      description: 'Giới hạn tra cứu thông tin mã số thuế doanh nghiệp',
+      description: 'Giới hạn tra cứu thông tin mã số thuế',
       icon: UserOutlined,
       bgColor: 'bg-green-50',
       color: 'text-green-600'
@@ -47,7 +38,7 @@ const index = () => {
     {
       key: SearchLimitTypeEnums.BANK_ACCOUNTS,
       name: 'Ngân hàng',
-      description: 'Giới hạn tìm kiếm thông tin ngân hàng và chi nhánh',
+      description: 'Giới hạn tìm kiếm thông tin ngân hàng',
       icon: SafetyOutlined,
       bgColor: 'bg-purple-50',
       color: 'text-purple-600'
@@ -148,90 +139,18 @@ const index = () => {
         />
 
         <div className='flex-1 overflow-auto p-4'>
-          <div className='grid gap-6 grid-cols-2'>
+          <div className='grid gap-6 grid-cols-3'>
             {searchTypes?.map((type) => {
-              const limit = limits.find((l) => l.data_type === type.key);
-              const isCardLoading = loading[type.key] || false;
-
               return (
-                <Card key={type.key} className='relative shadow-sm' styles={{ body: { padding: 0 } }}>
-                  <div className={`${type.bgColor} p-4`}>
-                    <div className='flex items-center justify-between'>
-                      <div className='flex items-center gap-3'>
-                        <div className='p-1 bg-white rounded-lg'>
-                          <type.icon className={`h-6 w-6 ${type.color} flex justify-center text-xl`} />
-                        </div>
-                        <div>
-                          <Title level={4} className='mb-1'>
-                            {type.name}
-                          </Title>
-                          <Text type='secondary' className='text-sm'>
-                            {type.description}
-                          </Text>
-                        </div>
-                      </div>
-                      <div className='items-end'>
-                        <Button
-                          type='primary'
-                          icon={<SaveOutlined />}
-                          onClick={() => handleSaveSingle(type.key, limit?.max_per_day || 0)}
-                          loading={isCardLoading}
-                          disabled={!hasLimitChanged(type.key, limit?.max_per_day || 0)}
-                        >
-                          Lưu thay đổi
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className='p-4 space-y-6'>
-                    {/* Request Limit Input */}
-                    <div className='space-y-3'>
-                      <Text strong className='text-sm'>
-                        Số request tối đa mỗi ngày
-                      </Text>
-                      <div className='relative'>
-                        <Input
-                          type='number'
-                          value={limit?.max_per_day || 0}
-                          onChange={(e) => updateLimit(type.key, Math.max(0, Number.parseInt(e.target.value) || 0))}
-                          min='0'
-                          max='10000'
-                          className='pr-20'
-                          placeholder='0'
-                          disabled={isCardLoading}
-                        />
-                        <div className='absolute inset-y-0 right-0 flex items-center pr-3'>
-                          <span className='text-sm text-gray-500'>requests</span>
-                        </div>
-                      </div>
-                      <p className='text-xs text-gray-500'>
-                        Mỗi user chỉ được thực hiện tối đa {limit?.max_per_day || 0} request {type.name.toLowerCase()}{' '}
-                        mỗi ngày
-                      </p>
-                    </div>
-
-                    {/* Quick Preset Buttons */}
-                    <div className='space-y-2'>
-                      <Text strong className='text-sm'>
-                        Thiết lập nhanh
-                      </Text>
-                      <div className='flex gap-2 flex-wrap'>
-                        {[10, 20, 50, 100, 500, 1000].map((preset) => (
-                          <Button
-                            key={preset}
-                            size='small'
-                            onClick={() => updateLimit(type.key, preset)}
-                            type={limit?.max_per_day === preset ? 'primary' : 'default'}
-                            disabled={isCardLoading}
-                          >
-                            {preset}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </Card>
+                <LimitCard
+                  key={type.key}
+                  hasLimitChanged={hasLimitChanged}
+                  onUpdateLimit={updateLimit}
+                  onSave={handleSaveSingle}
+                  limits={limits}
+                  loading={loading}
+                  type={type}
+                />
               );
             })}
           </div>

@@ -117,14 +117,18 @@ const SearchResult: React.FC<SearchResultProps> = ({
       key: 'name',
       width: 200,
       render: (name: string, record: LookupResult) => (
-        <div className="flex items-center gap-2">
+        <div className='flex items-center gap-2'>
           <span className='font-medium text-gray-900'>{name}</span>
-          {record.user_id && <Tag color="blue" className="font-medium text-xs">VLO</Tag>}
+          {record.user_id && (
+            <Tag color='blue' className='font-medium text-xs'>
+              VLO
+            </Tag>
+          )}
         </div>
       )
     },
     {
-      title: 'Phân loại số',
+      title: 'Phân loại số 1',
       key: 'phoneType',
       width: 100,
       render: (record: LookupResult) => (
@@ -157,10 +161,9 @@ const SearchResult: React.FC<SearchResultProps> = ({
       dataIndex: 'fullName',
       key: 'fullName',
       width: 180,
-      render: (name: string, record: any) => (
-        <div className="flex items-center gap-2">
+      render: (name: string, _: any) => (
+        <div className='flex items-center gap-2'>
           <span className='font-medium text-gray-900'>{name}</span>
-          {/* Tax records don't have user_id, so no VLO chip needed */}
         </div>
       )
     },
@@ -204,9 +207,13 @@ const SearchResult: React.FC<SearchResultProps> = ({
       key: 'name',
       width: 200,
       render: (name: string, record: LookupResult) => (
-        <div className="flex items-center gap-2">
+        <div className='flex items-center gap-2'>
           <span className='font-medium text-gray-900'>{name}</span>
-          {record.user_id && <Tag color="blue" className="font-medium text-xs">VLO</Tag>}
+          {record.user_id && (
+            <Tag color='blue' className='font-medium text-xs'>
+              VLO
+            </Tag>
+          )}
         </div>
       )
     },
