@@ -113,6 +113,12 @@ const BlockListManagementPage: React.FC = () => {
     fetchCurrentSpamLabel(data.phone);
   };
 
+  const handleManualCalculateScore = (phone: string) => {
+    putManualCalculateScore(phone);
+    fetchPhoneReports();
+    fetchCurrentSpamLabel(phone);
+  };
+
   const fetchPhoneReports = async (phone?: string) => {
     try {
       setIsLoading(true);
@@ -159,6 +165,20 @@ const BlockListManagementPage: React.FC = () => {
     }
   };
 
+  const putManualCalculateScore = async (phone: string) => {
+    try {
+      setIsLoading(true);
+      await QuanLySpamApi.manualCalculateScore(phone);
+    } catch (error) {
+      //
+    } finally {
+      setIsLoading(false);
+      notification.success({
+        message: 'Đã tính toán thủ công thành công'
+      });
+    }
+  };
+
   useEffect(() => {
     fetchPhoneReports();
   }, []);
@@ -194,6 +214,7 @@ const BlockListManagementPage: React.FC = () => {
               onReasonChange={updateReason}
               onSaveModerateSpamLabel={handleSaveModerateSpamLabel}
               isLoading={isLoading}
+              onManualCalculateScore={handleManualCalculateScore}
             />
           </div>
         </div>

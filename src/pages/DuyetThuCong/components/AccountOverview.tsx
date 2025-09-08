@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SaveOutlined, SyncOutlined, UserOutlined } from '@ant-design/icons';
 import { Card, Col, Form, Row, Space, Typography } from 'antd';
-import { isHighRisk } from '../helper';
+import { getBlockLevel, isHighRisk } from '../helper';
 import { useLabelsManagement } from '../hooks';
 import { AccountDetail } from '../types';
 import { Button, Input, Textarea } from '@/components/Atoms';
@@ -15,6 +15,7 @@ interface AccountOverviewProps {
   onReasonChange: (value: string) => void;
   onSaveModerateSpamLabel: (data: QuanLySpamApi.ModerateSpamLabelParams) => void;
   isLoading: boolean;
+  onManualCalculateScore: (phone: string) => void;
 }
 
 const AccountOverview: React.FC<AccountOverviewProps> = ({
@@ -22,7 +23,8 @@ const AccountOverview: React.FC<AccountOverviewProps> = ({
   reason,
   onReasonChange,
   onSaveModerateSpamLabel,
-  isLoading
+  isLoading,
+  onManualCalculateScore
 }) => {
   // Initialize with one default selected label
   const { selectedLabels, availableLabels, setLabels } = useLabelsManagement(selectedAccount?.label);
@@ -36,7 +38,7 @@ const AccountOverview: React.FC<AccountOverviewProps> = ({
 
   useEffect(() => {
     form.setFieldsValue({
-      blockLevel: isHighRisk(selectedAccount.score) ? 'advanced' : '',
+      blockLevel: getBlockLevel(selectedAccount.label),
       name: selectedAccount.full_name,
       phone: selectedAccount.phone,
       userId: selectedAccount.user_id,
@@ -61,12 +63,26 @@ const AccountOverview: React.FC<AccountOverviewProps> = ({
     } as QuanLySpamApi.ModerateSpamLabelParams);
   };
 
+  useEffect(() => {
+    form.setFieldsValue({
+      blockLevel: getBlockLevel(selectedLabels?.value)
+    });
+  }, [selectedLabels?.value]);
+
   return (
     <Card
       title={
         <Space>
           <UserOutlined />
           Thông tin tài khoản
+          <Button
+            type='default'
+            size='small'
+            icon={<SyncOutlined />}
+            onClick={() => onManualCalculateScore(selectedAccount.phone)}
+          >
+            Tính toán thủ công
+          </Button>
         </Space>
       }
       extra={isChanged && <Button icon={<SyncOutlined />} onClick={onRefresh} type='primary' />}
