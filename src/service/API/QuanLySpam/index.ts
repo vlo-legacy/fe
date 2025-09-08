@@ -56,3 +56,9 @@ export const getReportsByPhone = (params: PhoneReportParams) => {
     }
   });
 };
+
+export const manualCalculateScore = (phone: string) => {
+  return spamEvaluatorHttp.put<Service.Response<any>>({
+    url: `/v1/cms/phone-numbers/${phone}/spam-score`
+  });
+};
