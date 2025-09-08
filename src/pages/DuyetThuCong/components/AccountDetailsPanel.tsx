@@ -19,6 +19,7 @@ interface AccountDetailsPanelProps {
   onReasonChange: (value: string) => void;
   isLoading: boolean;
   onSaveModerateSpamLabel: (data: QuanLySpamApi.ModerateSpamLabelParams) => void;
+  onManualCalculateScore: (phone: string) => void;
 }
 
 const AccountDetailsPanel: React.FC<AccountDetailsPanelProps> = ({
@@ -27,7 +28,8 @@ const AccountDetailsPanel: React.FC<AccountDetailsPanelProps> = ({
   reason,
   onReasonChange,
   isLoading,
-  onSaveModerateSpamLabel
+  onSaveModerateSpamLabel,
+  onManualCalculateScore
 }) => {
   if (!selectedAccount) {
     return (
@@ -59,6 +61,7 @@ const AccountDetailsPanel: React.FC<AccountDetailsPanelProps> = ({
               reason={reason}
               onReasonChange={onReasonChange}
               isLoading={isLoading}
+              onManualCalculateScore={onManualCalculateScore}
             />
           )
         },

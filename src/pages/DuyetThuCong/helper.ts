@@ -70,3 +70,18 @@ export const getSpamLabelColor = (spamLabel: string) => {
 };
 
 export const isHighRisk = (score: number) => score > 0.6;
+
+export const getBlockLevel = (label?: string) => {
+  switch (label) {
+    case 'ADVERTISING':
+      return 'Cơ bản & Nâng cao';
+    case 'SCAM':
+      return 'Cơ bản & Nâng cao';
+    case 'WARNING':
+      return 'Nâng cao';
+    case 'SPAM':
+      return 'Nâng cao';
+    default:
+      return '';
+  }
+};
