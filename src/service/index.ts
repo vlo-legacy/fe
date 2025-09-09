@@ -303,7 +303,10 @@ export const cmsHttp = createHttp({
 });
 
 export const contactsHttp = createHttp({
-  baseURL: `${contactsApiUrl}`
+  baseURL: `${contactsApiUrl}`,
+  headers: {
+    'X-Identity-Id': '823cb496-da26-4bea-8703-a7c3cdde2766'
+  }
 });
 
 export const kratosHttp = createHttp({
