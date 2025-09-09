@@ -5,7 +5,7 @@ export type { Country, CountryParams };
 
 export const getCountries = (params: CountryParams) => {
   return contactsHttp.get<Service.PageResponse<Country>>({
-    url: `/v1/countries`,
+    url: `/v1/countries/list`,
     params
   });
 };

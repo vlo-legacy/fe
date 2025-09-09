@@ -145,7 +145,7 @@ const index = () => {
       setLoading(true);
       const res = await QuanLyQuocGiaApi.getCountries(params);
       if (res.data) {
-        setCountries(res.data.content);
+        setCountries(res.data.content.sort((a, b) => a?.ordinal - b?.ordinal));
         setTotal(res.data.total);
       }
     } catch (error) {
