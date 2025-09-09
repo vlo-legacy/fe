@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { SaveOutlined } from '@ant-design/icons';
-import { Card, Input, Typography, Switch } from 'antd';
+import { Card, Input, Switch, Typography } from 'antd';
 import { LimitCardProps } from '../type';
 import { Button } from '@/components/Atoms';
 
@@ -67,69 +67,71 @@ const LimitCard = ({ type, onSave, limits, loading, hasLimitChanged, onUpdateLim
             <Text strong className='text-sm'>
               Bật giới hạn
             </Text>
-            <p className='text-xs text-gray-500 mt-1'>
-              Áp dụng giới hạn cho loại tìm kiếm này
-            </p>
+            <p className='text-xs text-gray-500 mt-1'>Áp dụng giới hạn cho loại tìm kiếm này</p>
           </div>
-                                          <Switch
-              checked={(limit?.max_per_day || 0) > 0}
-              onChange={(checked) => {
-                if (checked) {
-                  // Bật lại: sử dụng giá trị trước đó hoặc mặc định 10
-                  onUpdateLimit(type.key, previousValue);
-                } else {
-                  // Tắt: set về -1
-                  onUpdateLimit(type.key, -1);
-                }
-              }}
-              disabled={isCardLoading}
-            />
+          <Switch
+            checked={(limit?.max_per_day || 0) > 0}
+            onChange={(checked) => {
+              if (checked) {
+                // Bật lại: sử dụng giá trị trước đó hoặc mặc định 10
+                onUpdateLimit(type.key, previousValue);
+              } else {
+                // Tắt: set về -1
+                onUpdateLimit(type.key, -1);
+              }
+            }}
+            disabled={isCardLoading}
+          />
         </div>
 
-        {/* Request Limit Input */}
-        <div className='space-y-3'>
-          <Text strong className='text-sm'>
-            Số request tối đa mỗi ngày
-          </Text>
-          <div className='relative'>
-            <Input
-              type='number'
-              value={limit?.max_per_day || 0}
-              onChange={(e) => onUpdateLimit(type.key, Math.max(0, Number.parseInt(e.target.value) || 0))}
-              min='0'
-              max='10000'
-              className='pr-20'
-              placeholder='0'
-              disabled={isCardLoading || (limit?.max_per_day === -1)}
-            />
-            <div className='absolute inset-y-0 right-0 flex items-center pr-3'>
-              <span className='text-sm text-gray-500'>requests</span>
+        {(limit?.max_per_day || 0) > 0 && (
+          <>
+            {/* Request Limit Input */}
+            <div className='space-y-3'>
+              <Text strong className='text-sm'>
+                Số request tối đa mỗi ngày
+              </Text>
+              <div className='relative'>
+                <Input
+                  type='number'
+                  value={limit?.max_per_day || 0}
+                  onChange={(e) => onUpdateLimit(type.key, Math.max(0, Number.parseInt(e.target.value) || 0))}
+                  min='0'
+                  max='10000'
+                  className='pr-20'
+                  placeholder='0'
+                  disabled={isCardLoading || limit?.max_per_day === -1}
+                />
+                <div className='absolute inset-y-0 right-0 flex items-center pr-3'>
+                  <span className='text-sm text-gray-500'>requests</span>
+                </div>
+              </div>
+              <p className='text-xs text-gray-500'>
+                Mỗi user chỉ được thực hiện tối đa {limit?.max_per_day || 0} request {type.name.toLowerCase()} mỗi ngày
+              </p>
             </div>
-          </div>
-          <p className='text-xs text-gray-500'>
-            Mỗi user chỉ được thực hiện tối đa {limit?.max_per_day || 0} request {type.name.toLowerCase()} mỗi ngày
-          </p>
-        </div>
 
-        {/* Quick Preset Buttons */}
-        <div className='space-y-2'>
-          <Text strong className='text-sm'>
-            Thiết lập nhanh
-          </Text>
-          <div className='flex gap-2 flex-wrap'>
-            {[10, 20, 50, 100, 500, 1000].map((preset) => (
-              <Button
-                key={preset}
-                size='small'
-                onClick={() => onUpdateLimit(type.key, preset)}
-                type={limit?.max_per_day === preset ? 'primary' : 'default'}
-                disabled={isCardLoading || (limit?.max_per_day === -1)}
-              >
-                {preset}
-              </Button>
-            ))}
-          </div>
-        </div>
+            {/* Quick Preset Buttons */}
+            <div className='space-y-2'>
+              <Text strong className='text-sm'>
+                Thiết lập nhanh
+              </Text>
+              <div className='flex gap-2 flex-wrap'>
+                {[10, 20, 50, 100, 500, 1000].map((preset) => (
+                  <Button
+                    key={preset}
+                    size='small'
+                    onClick={() => onUpdateLimit(type.key, preset)}
+                    type={limit?.max_per_day === preset ? 'primary' : 'default'}
+                    disabled={isCardLoading || limit?.max_per_day === -1}
+                  >
+                    {preset}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </Card>
   );

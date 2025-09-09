@@ -135,7 +135,8 @@ export enum SearchLimitTypeEnums {
   PHONE_NUMBERS = 'phone_numbers',
   BANK_ACCOUNTS = 'bank_accounts',
   HOTLINES = 'hotlines',
-  TAX = 'tax'
+  TAX = 'tax',
+  PHONE_NUMBERS_AUTO = 'phone_numbers_auto'
 }
 
 export enum SpamReportTypeEnums {

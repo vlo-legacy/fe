@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CustomerServiceOutlined, PhoneOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
-import { Alert, notification } from 'antd';
+import { notification } from 'antd';
 import LimitCard from './components/LimitCard';
 import { SearchType } from './type';
 import { Container } from '@/components/Atoms';
@@ -50,6 +50,14 @@ const index = () => {
       icon: CustomerServiceOutlined,
       bgColor: 'bg-orange-50',
       color: 'text-orange-600'
+    },
+    {
+      key: SearchLimitTypeEnums.PHONE_NUMBERS_AUTO,
+      name: 'Tìm kiếm thông tin cuộc gọi',
+      description: 'Giới hạn tìm kiếm thông tin cuộc gọi',
+      icon: PhoneOutlined,
+      bgColor: 'bg-blue-50',
+      color: 'text-blue-600'
     }
   ];
 
@@ -125,17 +133,10 @@ const index = () => {
 
   return (
     <Container>
-      <div className='h-full flex flex-col gap-2'>
+      <div className='h-full flex flex-col'>
         <DescriptionHeader
           title='Cấu hình giới hạn tìm kiếm'
           description='Thiết lập số lượng request tối đa mỗi user được phép thực hiện trong 1 ngày'
-        />
-
-        <Alert
-          message='Các giới hạn này áp dụng cho mỗi user riêng lẻ. Khi user đạt giới hạn, họ sẽ không thể thực hiện thêm request cho đến ngày hôm sau.'
-          type='info'
-          showIcon
-          className='mx-4 shadow-sm rounded-lg'
         />
 
         <div className='flex-1 overflow-auto p-4'>
