@@ -303,10 +303,7 @@ export const cmsHttp = createHttp({
 });
 
 export const contactsHttp = createHttp({
-  baseURL: `${contactsApiUrl}`,
-  headers: {
-    'X-Identity-Id': '823cb496-da26-4bea-8703-a7c3cdde2766'
-  }
+  baseURL: `${contactsApiUrl}`
 });
 
 export const kratosHttp = createHttp({
@@ -314,17 +311,11 @@ export const kratosHttp = createHttp({
 });
 
 export const searchHttp = createHttp({
-  baseURL: `${searchApiUrl}`,
-  headers: {
-    'X-Identity-Id': '823cb496-da26-4bea-8703-a7c3cdde2766'
-  }
+  baseURL: `${searchApiUrl}`
 });
 
 export const spamEvaluatorHttp = createHttp({
-  baseURL: `${spamEvaluatorApiUrl}`,
-  headers: {
-    'X-Identity-Id': '823cb496-da26-4bea-8703-a7c3cdde2766'
-  }
+  baseURL: `${spamEvaluatorApiUrl}`
 });
 
 export const kratosIP = createHttp({
