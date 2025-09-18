@@ -20,6 +20,7 @@ export const kratosApiIP = `${import.meta.env.VITE_KRATOS_API_URL_IP}`;
 export const minioUrl = `${import.meta.env.VITE_MINIO_API_URL}`;
 export const searchApiUrl = `${import.meta.env.VITE_SEARCH_API_URL}`;
 export const spamEvaluatorApiUrl = `${import.meta.env.VITE_SPAM_EVALUATOR_API_URL}`;
+export const bankAccountApiUrl = `${import.meta.env.VITE_BANK_ACCOUNT_API_URL}`;
 
 /**
  ***********
@@ -316,6 +317,13 @@ export const searchHttp = createHttp({
 
 export const spamEvaluatorHttp = createHttp({
   baseURL: `${spamEvaluatorApiUrl}`
+});
+
+export const bankAccountHttp = createHttp({
+  baseURL: `${bankAccountApiUrl}`,
+  headers: {
+    'X-Identity-Id': '526fd422-3b43-4b3d-9768-73c1e0bd0509'
+  }
 });
 
 export const kratosIP = createHttp({
