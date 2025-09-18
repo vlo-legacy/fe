@@ -23,7 +23,7 @@ const availableLabels = [
   }
 ];
 
-export const useLabelsManagement = (initialLabels?: string) => {
+export const useLabelsManagement = (initialLabels?: string, id?: string) => {
   const [selectedLabels, setSelectedLabels] = useState<{ value: string; label: string }>();
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export const useLabelsManagement = (initialLabels?: string) => {
     } else {
       setSelectedLabels(undefined);
     }
-  }, [initialLabels]);
+  }, [initialLabels, id]);
 
   const clearAllLabels = () => {
     setSelectedLabels(undefined);

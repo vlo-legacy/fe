@@ -2,6 +2,7 @@ import {
   BankAccountReportResponse,
   CountSameReportRequest,
   DetailBankAccountReportResponse,
+  SearchBankAccountReportRequest,
   UpdateLabelBankAccountReportRequest,
   UserReportResponse
 } from './type';
@@ -11,10 +12,11 @@ export type {
   BankAccountReportResponse,
   DetailBankAccountReportResponse,
   UserReportResponse,
-  UpdateLabelBankAccountReportRequest
+  UpdateLabelBankAccountReportRequest,
+  SearchBankAccountReportRequest
 };
 
-export const getBankAccountReports = (params: Param.PageParams) => {
+export const getBankAccountReports = (params: SearchBankAccountReportRequest) => {
   return bankAccountHttp.get<Service.PageResponse<BankAccountReportResponse>>({
     url: `/v1/cms/bank-account`,
     params: { ...params }

@@ -35,3 +35,6 @@ export interface UserReportResponse {
   created_at: string;
   description?: string;
 }
+export interface SearchBankAccountReportRequest extends Param.PageParams {
+  accountNumber?: string;
+}

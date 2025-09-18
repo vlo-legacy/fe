@@ -17,7 +17,6 @@ import {
   Form,
   Input,
   Row,
-  Select,
   Space,
   Spin,
   Tabs,
@@ -26,14 +25,13 @@ import {
   notification
 } from 'antd';
 import { useLabelsManagement } from './hooks/useLabelBankAccount';
-import { Container, Textarea } from '@/components/Atoms';
+import { Container } from '@/components/Atoms';
 import { DEFAULT_PAGE_PARAMS } from '@/constants/common';
 import { QuanLyDuyetBaoCaoTKNHApi } from '@/service/API';
 import { formatDateTime } from '@/utilities/date';
 
 const { Text, Title } = Typography;
 const { TabPane } = Tabs;
-const { Option } = Select;
 
 const getStatusBadge = (classification: string) => {
   switch (classification) {
@@ -64,8 +62,6 @@ const getReportTypeBadge = (type: number) => {
 };
 
 const BankAccountReportsPage: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
   const [selectedReport, setSelectedReport] = useState<QuanLyDuyetBaoCaoTKNHApi.BankAccountReportResponse>();
   const [loading, setLoading] = useState(false);
   const [bankAccountReports, setBankAccountReports] = useState<QuanLyDuyetBaoCaoTKNHApi.BankAccountReportResponse[]>(
@@ -74,7 +70,10 @@ const BankAccountReportsPage: React.FC = () => {
   const [countSameReport, setCountSameReport] = useState(0);
   const [userReport, setUserReport] = useState<QuanLyDuyetBaoCaoTKNHApi.UserReportResponse[]>([]);
 
-  const { selectedLabels, availableLabels, setLabels } = useLabelsManagement(selectedReport?.classification);
+  const { selectedLabels, availableLabels, setLabels } = useLabelsManagement(
+    selectedReport?.classification,
+    selectedReport?.id
+  );
   const [form] = Form.useForm();
 
   const handleLabelClick = (label: { value: string; label: string }) => {
@@ -92,6 +91,10 @@ const BankAccountReportsPage: React.FC = () => {
     });
   };
 
+  const handleSearchBankAccountReports = (searchTerm: string) => {
+    fetchBankAccountReports({ page: 0, size: DEFAULT_PAGE_PARAMS.size, accountNumber: searchTerm });
+  };
+
   useEffect(() => {
     fetchBankAccountReports({ page: 0, size: DEFAULT_PAGE_PARAMS.size });
   }, []);
@@ -103,8 +106,9 @@ const BankAccountReportsPage: React.FC = () => {
     }
   }, [selectedReport]);
 
-  const fetchBankAccountReports = async (params: Param.PageParams) => {
+  const fetchBankAccountReports = async (params: QuanLyDuyetBaoCaoTKNHApi.SearchBankAccountReportRequest) => {
     try {
+      setLoading(true);
       const res = await QuanLyDuyetBaoCaoTKNHApi.getBankAccountReports(params);
       if (res.data) {
         setBankAccountReports(res.data.content);
@@ -194,86 +198,71 @@ const BankAccountReportsPage: React.FC = () => {
             <Input
               placeholder='Tìm kiếm báo cáo...'
               prefix={<SearchOutlined />}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onPressEnter={(e) => handleSearchBankAccountReports(e.currentTarget.value)}
               style={{ marginBottom: '16px' }}
             />
-
-            {/* Filters */}
-            <Row gutter={8} style={{ marginBottom: '16px' }}>
-              <Col span={24}>
-                <Select
-                  value={statusFilter}
-                  onChange={setStatusFilter}
-                  placeholder='Trạng thái'
-                  style={{ width: '100%' }}
-                >
-                  <Option value='all'>Tất cả</Option>
-                  <Option value='pending'>Chờ duyệt</Option>
-                  <Option value='reviewing'>Đang xem xét</Option>
-                  <Option value='approved'>Đã duyệt</Option>
-                  <Option value='rejected'>Từ chối</Option>
-                </Select>
-              </Col>
-            </Row>
           </div>
 
           {/* Reports List */}
-          {!loading ? (
-            <div style={{ flex: 1, overflowY: 'auto' }}>
-              {bankAccountReports.map((report) => (
+          <div style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
+            {loading && (
+              <div className='z-50 absolute top-0 left-0 w-full h-full flex justify-center items-center bg-white/50'>
+                <Spin />
+              </div>
+            )}
+            {bankAccountReports.map((report) => (
+              <div
+                key={report.id}
+                style={{
+                  padding: '16px',
+                  borderBottom: '1px solid #f0f0f0',
+                  cursor: 'pointer',
+                  backgroundColor: selectedReport?.id === report.id ? '#e6f7ff' : 'transparent',
+                  borderLeft: selectedReport?.id === report.id ? '4px solid #1890ff' : 'none'
+                }}
+                onClick={() => setSelectedReport(report)}
+              >
                 <div
-                  key={report.id}
                   style={{
-                    padding: '16px',
-                    borderBottom: '1px solid #f0f0f0',
-                    cursor: 'pointer',
-                    backgroundColor: selectedReport?.id === report.id ? '#e6f7ff' : 'transparent',
-                    borderLeft: selectedReport?.id === report.id ? '4px solid #1890ff' : 'none'
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    marginBottom: '8px'
                   }}
-                  onClick={() => setSelectedReport(report)}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      marginBottom: '8px'
-                    }}
-                  >
-                    <Space>
-                      <CreditCardOutlined />
-                      <Text strong>{report.account_number}</Text>
-                      <Text type='secondary'>({report.bank_code})</Text>
-                    </Space>
-                    {getStatusBadge(report.classification)}
-                  </div>
-
-                  <Space direction='vertical' size='small' style={{ width: '100%' }}>
-                    <Space>
-                      <UserOutlined />
-                      <Text>{report.account_name}</Text>
-                    </Space>
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      {/* {getReportTypeBadge(report.report_type)} */}
-                      <Text type='secondary' style={{ fontSize: '12px' }}>
-                        {formatDateTime(report.created_at)}
-                      </Text>
-                    </div>
+                  <Space>
+                    <CreditCardOutlined />
+                    <Text strong>{report.account_number}</Text>
+                    <Text type='secondary'>({report.bank_code})</Text>
                   </Space>
+                  {getStatusBadge(report.classification)}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div style={{ flex: 1, overflowY: 'auto' }}>
-              <Spin />
-            </div>
-          )}
+
+                <Space direction='vertical' size='small' style={{ width: '100%' }}>
+                  <Space>
+                    <UserOutlined />
+                    <Text>{report.account_name}</Text>
+                  </Space>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    {/* {getReportTypeBadge(report.report_type)} */}
+                    <Text type='secondary' style={{ fontSize: '12px' }}>
+                      {formatDateTime(report.created_at)}
+                    </Text>
+                  </div>
+                </Space>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Right Panel - Report Details */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }} className='bg-white'>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }} className='bg-white relative'>
+          {loading && (
+            <div className='z-50 absolute top-0 left-0 w-full h-full flex justify-center items-center bg-white/50'>
+              <Spin />
+            </div>
+          )}
           {selectedReport ? (
             <div style={{ flex: 1, overflowY: 'auto' }}>
               <div style={{ padding: '24px' }}>
@@ -380,10 +369,6 @@ const BankAccountReportsPage: React.FC = () => {
                           <div className='text-xs text-gray-500'>
                             Chỉ có thể chọn một nhãn dán cho tài khoản này. Nhãn dán sẽ hiển thị cho người dùng khi họ
                             tra cứu số này.
-                          </div>
-
-                          <div className='space-y-2'>
-                            <Textarea label='Ghi chú' name='reason' rows={3} placeholder='Nhập ghi chú...' />
                           </div>
                         </div>
 
