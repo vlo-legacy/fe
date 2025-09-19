@@ -83,6 +83,23 @@ export const MenuConfig = [
     component: 'DuyetThuCong'
   },
   {
+    name: '01.06',
+    description: 'QL tài khoản ngân hàng',
+    id: nanoid(),
+    url: '/quan-ly-tai-khoan-ngan-hang',
+    iconCls: 'BankOutlined',
+    children: [
+      {
+        name: '01.06.02',
+        description: 'Duyệt báo cáo',
+        id: nanoid(),
+        url: '/quan-ly-tai-khoan-ngan-hang/duyet-bao-cao',
+        iconCls: 'CheckCircleOutlined',
+        component: 'DuyetBaoCaoTaiKhoanNganHang'
+      }
+    ]
+  },
+  {
     name: '01.07',
     description: 'Chính sách và quy định',
     id: nanoid(),
@@ -91,19 +108,19 @@ export const MenuConfig = [
     component: 'ChinhSachVaQuyDinh'
   },
   {
-    name: '01.08',
-    description: 'Cấu hình',
-    id: nanoid(),
-    url: '/cau-hinh',
-    iconCls: 'SettingOutlined',
-    component: 'CauHinh'
-  },
-  {
     name: '01.09',
     description: 'Giới hạn tìm kiếm',
     id: nanoid(),
     url: '/gioi-han-tim-kiem',
     iconCls: 'ControlOutlined',
     component: 'CauHinhGioiHanTimKiem'
+  },
+  {
+    name: '01.08',
+    description: 'Cấu hình',
+    id: nanoid(),
+    url: '/cau-hinh',
+    iconCls: 'SettingOutlined',
+    component: 'CauHinh'
   }
 ];
