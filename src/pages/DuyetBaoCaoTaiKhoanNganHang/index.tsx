@@ -196,7 +196,7 @@ const BankAccountReportsPage: React.FC = () => {
 
             {/* Search */}
             <Input
-              placeholder='Tìm kiếm báo cáo...'
+              placeholder='Tìm kiếm số tài khoản...'
               prefix={<SearchOutlined />}
               onPressEnter={(e) => handleSearchBankAccountReports(e.currentTarget.value)}
               style={{ marginBottom: '16px' }}

@@ -90,14 +90,6 @@ export const MenuConfig = [
     iconCls: 'BankOutlined',
     children: [
       {
-        name: '01.06.01',
-        description: 'Danh sách',
-        id: nanoid(),
-        url: '/quan-ly-tai-khoan-ngan-hang/danh-sach-tai-khoan-ngan-hang',
-        iconCls: 'FileOutlined',
-        component: 'DanhSachTaiKhoanNganHang'
-      },
-      {
         name: '01.06.02',
         description: 'Duyệt báo cáo',
         id: nanoid(),
