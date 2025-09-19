@@ -1,4 +1,4 @@
-import { PhoneTypeEnums, UserStateEnums } from '@/constants/enums';
+import { PhoneTypeEnums, RoleEnums, UserStateEnums } from '@/constants/enums';
 
 export interface Customer {
   id: string;
@@ -27,4 +27,36 @@ export interface UpdatePhoneNumberPayload {
   phoneNumber: string;
   name: string;
   phoneType: PhoneTypeEnums;
+}
+
+export interface AccountSystemResponse {
+  id: string;
+  state: UserStateEnums;
+  traits: {
+    accountName: string;
+    role: RoleEnums;
+  };
+  createdAt: string;
+}
+
+export interface AccountSystemParams {
+  page: number;
+  state?: UserStateEnums;
+  limit: number;
+}
+
+export interface CreateAccountPayload {
+  credentials: {
+    password?: {
+      config?: {
+        password?: string;
+      };
+    };
+  };
+  schema_id: string;
+  state?: UserStateEnums;
+  traits: {
+    accountName?: string;
+    role?: RoleEnums;
+  };
 }

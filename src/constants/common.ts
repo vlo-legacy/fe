@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 import quarterOfYear from 'dayjs/plugin/quarterOfYear';
-import { PhoneTypeEnums, PolicyStatusEnums, PolicyTypeEnums, StatusEnums, UserStateEnums } from './enums';
+import { PhoneTypeEnums, PolicyStatusEnums, PolicyTypeEnums, RoleEnums, StatusEnums, UserStateEnums } from './enums';
 import { BaseDatePickerProps, BaseRangePickerProps } from '@/components/Atoms';
 import { PAGE_SIZE } from '@/utilities/pagination';
 
@@ -221,6 +221,17 @@ export const USER_STATE_OPTIONS = [
   }
 ];
 
+export const SYSTEM_ACCOUNT_STATE_OPTIONS = [
+  {
+    label: 'Hoạt động',
+    value: UserStateEnums.Active
+  },
+  {
+    label: 'Ngừng hoạt động',
+    value: UserStateEnums.Inactive
+  }
+];
+
 export const PHONE_TYPE_OPTIONS = [
   {
     label: 'Cá nhân',
@@ -237,5 +248,16 @@ export const PHONE_TYPE_OPTIONS = [
   {
     label: 'Hotline',
     value: PhoneTypeEnums.Hotline
+  }
+];
+
+export const roleOptions = [
+  {
+    label: 'Quản trị viên',
+    value: RoleEnums.Admin
+  },
+  {
+    label: 'Cộng tác viên',
+    value: RoleEnums.Collaborator
   }
 ];

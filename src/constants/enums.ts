@@ -4,6 +4,12 @@ export enum StatusEnums {
   Delete = 'DELETED'
 }
 
+export enum BankAccountReportStatusEnums {
+  Pending = 0,
+  Approved = 1,
+  Rejected = 2
+}
+
 export enum NotificationEnums {
   ThongBao = '1',
   CanhBao = '2'
@@ -150,4 +156,9 @@ export enum PhoneTypeEnums {
   Business = 'BUSINESS',
   Unknown = 'UNKNOWN',
   Hotline = 'HOTLINES'
+}
+
+export enum RoleEnums {
+  Admin = 'admin',
+  Collaborator = 'collaborator'
 }

@@ -1,6 +1,7 @@
 import { nanoid } from '@reduxjs/toolkit';
+import { RoleEnums } from '@/constants/enums';
 
-export const MenuConfig = [
+export const MenuConfigAdmin = [
   {
     name: '01.01',
     description: 'Trang chủ',
@@ -60,11 +61,28 @@ export const MenuConfig = [
   },
   {
     name: '01.03',
-    description: 'Người dùng',
+    description: 'Quản lý tài khoản',
     id: nanoid(),
     url: '/quan-ly-tai-khoan',
     iconCls: 'UserOutlined',
-    component: 'QuanLyTaiKhoan'
+    children: [
+      {
+        name: '01.03.01',
+        description: 'Tài khoản người dùng',
+        id: nanoid(),
+        url: '/quan-ly-tai-khoan/quan-ly-tai-khoan',
+        iconCls: 'FileOutlined',
+        component: 'QuanLyTaiKhoan'
+      },
+      {
+        name: '01.03.02',
+        description: 'Tài khoản hệ thống',
+        id: nanoid(),
+        url: '/quan-ly-tai-khoan/quan-ly-tai-khoan-he-thong',
+        iconCls: 'FileOutlined',
+        component: 'QuanLyTaiKhoanHeThong'
+      }
+    ]
   },
   {
     name: '01.04',
@@ -83,6 +101,23 @@ export const MenuConfig = [
     component: 'DuyetThuCong'
   },
   {
+    name: '01.06',
+    description: 'QL tài khoản ngân hàng',
+    id: nanoid(),
+    url: '/quan-ly-tai-khoan-ngan-hang',
+    iconCls: 'BankOutlined',
+    children: [
+      {
+        name: '01.06.02',
+        description: 'Duyệt báo cáo',
+        id: nanoid(),
+        url: '/quan-ly-tai-khoan-ngan-hang/duyet-bao-cao',
+        iconCls: 'CheckCircleOutlined',
+        component: 'DuyetBaoCaoTaiKhoanNganHang'
+      }
+    ]
+  },
+  {
     name: '01.07',
     description: 'Chính sách và quy định',
     id: nanoid(),
@@ -91,19 +126,69 @@ export const MenuConfig = [
     component: 'ChinhSachVaQuyDinh'
   },
   {
-    name: '01.08',
-    description: 'Cấu hình',
-    id: nanoid(),
-    url: '/cau-hinh',
-    iconCls: 'SettingOutlined',
-    component: 'CauHinh'
-  },
-  {
     name: '01.09',
     description: 'Giới hạn tìm kiếm',
     id: nanoid(),
     url: '/gioi-han-tim-kiem',
     iconCls: 'ControlOutlined',
     component: 'CauHinhGioiHanTimKiem'
+  },
+  {
+    name: '01.08',
+    description: 'Cấu hình',
+    id: nanoid(),
+    url: '/cau-hinh',
+    iconCls: 'SettingOutlined',
+    component: 'CauHinh'
+  }
+];
+
+export const MenuConfigCollaborator = [
+  {
+    name: '01.01',
+    description: 'Trang chủ',
+    id: nanoid(),
+    url: '/trang-chu',
+    iconCls: 'HomeOutlined',
+    component: 'Dashboard'
+  },
+  {
+    name: '01.06',
+    description: 'QL tài khoản ngân hàng',
+    id: nanoid(),
+    url: '/quan-ly-tai-khoan-ngan-hang',
+    iconCls: 'BankOutlined',
+    children: [
+      {
+        name: '01.06.02',
+        description: 'Duyệt báo cáo',
+        id: nanoid(),
+        url: '/quan-ly-tai-khoan-ngan-hang/duyet-bao-cao',
+        iconCls: 'CheckCircleOutlined',
+        component: 'DuyetBaoCaoTaiKhoanNganHang'
+      }
+    ]
+  }
+];
+
+export const MenuDefault = [
+  {
+    name: '01.01',
+    description: 'Trang chủ',
+    id: nanoid(),
+    url: '/trang-chu',
+    iconCls: 'HomeOutlined',
+    component: 'Dashboard'
+  }
+];
+
+export const roleMenuConfig = [
+  {
+    role: RoleEnums.Admin,
+    menu: MenuConfigAdmin
+  },
+  {
+    role: RoleEnums.Collaborator,
+    menu: MenuConfigCollaborator
   }
 ];
