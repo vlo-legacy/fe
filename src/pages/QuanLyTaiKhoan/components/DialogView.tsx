@@ -3,9 +3,7 @@ import {
   CrownOutlined,
   DeleteOutlined,
   EnvironmentOutlined,
-  LockOutlined,
   MailOutlined,
-  MessageOutlined,
   PhoneOutlined
 } from '@ant-design/icons';
 import { Avatar, Button, Card, Col, Divider, Form, Row, Space, Table, Tag } from 'antd';
@@ -75,7 +73,6 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                   <div className='flex items-center gap-3 mb-2'>
                     <h3 className='text-xl font-semibold'>{data?.fullName || 'Chưa cập nhật'}</h3>
                     {getStatusBadge(data?.status || '')}
-                    {getPlanBadge('Premium')}
                   </div>
                   <Row gutter={[16, 16]} className='mt-4'>
                     <Col span={12}>
@@ -271,17 +268,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
             <Space direction='vertical' size={16} className='w-full'>
               <Card title='Hành động quản lý'>
                 <Space direction='vertical' size={8} className='w-full'>
-                  <Button icon={<CrownOutlined />} block>
-                    Nâng cấp Premium
-                  </Button>
-                  <Button icon={<MessageOutlined />} block>
-                    Gửi thông báo
-                  </Button>
-                  <Divider />
-                  <Button icon={<LockOutlined />} danger block>
-                    Tạm khóa tài khoản
-                  </Button>
-                  <Button icon={<DeleteOutlined />} danger block>
+                  <Button icon={<DeleteOutlined />} danger block disabled>
                     Xóa tài khoản
                   </Button>
                 </Space>

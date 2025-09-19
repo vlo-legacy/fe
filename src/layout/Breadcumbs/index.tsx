@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { BellOutlined, CaretRightOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  BellOutlined,
+  CaretRightOutlined,
+  LockOutlined,
+  LogoutOutlined,
+  SettingOutlined,
+  UserOutlined
+} from '@ant-design/icons';
 import Avatar from 'antd/es/avatar';
 import Breadcrumb from 'antd/es/breadcrumb';
 import Button from 'antd/es/button';
@@ -8,6 +15,7 @@ import Layout from 'antd/es/layout';
 import type { MenuProps } from 'antd/lib/menu';
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
+import ModalChangePassword from '../Header/components/ModalChangePassword';
 import './styles.less';
 import { useLocation } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
@@ -32,6 +40,7 @@ const Breadcumbs: React.FC = () => {
     });
     return initialValue;
   }
+  const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
 
   useEffect(() => {
     const activeLabelArr = getActiveBreadCumbs(menu);
@@ -45,8 +54,8 @@ const Breadcumbs: React.FC = () => {
       label: (
         <div className='flex items-center justify-start gap-2 p-2'>
           <div className='flex flex-col space-y-0.5'>
-            <span className='text-sm font-medium text-gray-700'>{currentUser?.traits?.fullName}</span>
-            <span className='text-xs text-slate-500'>admin@vlo.com.vn</span>
+            <span className='text-sm font-medium text-gray-700'>{currentUser?.traits?.accountName}</span>
+            <span className='text-xs text-slate-500'>{currentUser?.traits?.accountName}@vlo.com.vn</span>
           </div>
         </div>
       )
@@ -57,8 +66,11 @@ const Breadcumbs: React.FC = () => {
     {
       key: '2',
       type: 'item',
-      label: 'Thông tin cá nhân',
-      icon: <UserOutlined />
+      label: 'Đổi mật khẩu',
+      onClick: () => {
+        setOpenChangePassword(true);
+      },
+      icon: <LockOutlined />
     },
     {
       key: '3',
@@ -104,6 +116,12 @@ const Breadcumbs: React.FC = () => {
           </Dropdown>
         </div>
       </Header>
+      <ModalChangePassword
+        open={openChangePassword}
+        onClose={() => {
+          setOpenChangePassword(false);
+        }}
+      />
     </div>
   );
 };

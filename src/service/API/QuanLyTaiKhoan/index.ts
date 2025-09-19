@@ -1,7 +1,22 @@
-import { Customer, CustomerParams, ImportPhoneResponse, UpdatePhoneNumberPayload } from './type';
-import { contactsHttp, userHttp } from '@/service';
+import {
+  AccountSystemParams,
+  AccountSystemResponse,
+  CreateAccountPayload,
+  Customer,
+  CustomerParams,
+  ImportPhoneResponse,
+  UpdatePhoneNumberPayload
+} from './type';
+import { contactsHttp, kratosHttp, kratosIP, userHttp } from '@/service';
 
-export type { Customer, CustomerParams, UpdatePhoneNumberPayload } from './type';
+export type {
+  AccountSystemParams,
+  AccountSystemResponse,
+  Customer,
+  CustomerParams,
+  UpdatePhoneNumberPayload,
+  CreateAccountPayload
+} from './type';
 
 export const getUsers = (params: CustomerParams) => {
   return userHttp.get<Service.PageResponse<Customer>>({
@@ -26,6 +41,27 @@ export const getTemplateImportPhone = () => {
 export const updatePhoneNumber = (data: UpdatePhoneNumberPayload) => {
   return contactsHttp.post<Service.Response<any>>({
     url: `/v1/cms/phone-number/update`,
+    data
+  });
+};
+
+export const getAccountSystem = (params: AccountSystemParams) => {
+  return kratosHttp.get<Service.PageResponse<AccountSystemResponse>>({
+    url: `/ory-admin/identities?schema_id=admin`,
+    params
+  });
+};
+
+export const createAccountSystem = (data: CreateAccountPayload) => {
+  return kratosIP.post<Service.Response<any>>({
+    url: `/admin/identities`,
+    data
+  });
+};
+
+export const updateAccountSystem = (id: string, data: CreateAccountPayload) => {
+  return kratosIP.put<Service.Response<any>>({
+    url: `/admin/identities/${id}`,
     data
   });
 };

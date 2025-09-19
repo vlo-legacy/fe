@@ -157,3 +157,8 @@ export enum PhoneTypeEnums {
   Unknown = 'UNKNOWN',
   Hotline = 'HOTLINES'
 }
+
+export enum RoleEnums {
+  Admin = 'admin',
+  Collaborator = 'collaborator'
+}
