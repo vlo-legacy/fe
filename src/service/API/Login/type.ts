@@ -1,3 +1,5 @@
+import { RoleEnums } from "@/constants/enums";
+
 export interface KratosSessionFlow {
   id: string;
   expires_at: string;
@@ -39,4 +41,6 @@ export interface KratosIdentity {
 export interface KratosIdentityTraits {
   fullName: string;
   phoneNumber: string;
+  accountName: string;
+  role: RoleEnums;
 }

@@ -1,35 +1,22 @@
 import React, { useState } from 'react';
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { Flex, Form, message } from 'antd';
-import { Rule } from 'antd/es/form';
-import { isArray } from 'lodash';
 import { REGEX_NUMBER_SPECIAL_CHAR, REGEX_PASSWORD, REGEX_UPPER_LOWER_CASE } from '../../../config/regexp';
 import { ModalChangePasswordProps } from '../types';
 import { InputPassword, Modal } from '@/components/Atoms';
-import { LOCAL_STORAGE } from '@/constants/common';
-import { useAsyncEffect } from '@/hooks';
-import { NotificationApi, UserApi } from '@/service/API';
+import useAccountLogin from '@/hooks/useAccountLogin';
+import { QuanLyTaiKhoanApi } from '@/service/API';
 import { logout } from '@/utilities/auth';
 
 const ModalChangePassword: React.FC<ModalChangePasswordProps> = (props) => {
   const { open, onClose, isFirst, title = 'Đổi mật khẩu' } = props;
+  const { currentUser } = useAccountLogin();
 
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
-  const [formRules, setFormRules] = useState<Rule[]>([]);
   const [lengthValidate, setLengthValidate] = useState(false);
   const [upperLowerCaseValidate, setUpperLowerCaseValidate] = useState(false);
   const [numberSpecialCharValidate, setNumberSpecialCharValidate] = useState(false);
-
-  const handleLogout = async () => {
-    try {
-      await NotificationApi.logoutNoti();
-    } catch (_) {
-      //
-    } finally {
-      logout();
-    }
-  };
 
   function handleClose() {
     form.resetFields();
@@ -40,40 +27,39 @@ const ModalChangePassword: React.FC<ModalChangePasswordProps> = (props) => {
   async function handleSubmit() {
     try {
       setLoading(true);
-      // localStorage.setItem(LOCAL_STORAGE.FIRST_LOGIN, '');
-      // onClose();
-      const res = await UserApi.changePassword(form.getFieldsValue());
-      if (res.status) {
+
+      if (!currentUser || !currentUser?.traits || !currentUser?.id) {
+        message.error('Thay đổi mật khẩu thất bại!', 2);
+        return;
+      }
+
+      const payload = {
+        credentials: {
+          password: {
+            config: {
+              password: form.getFieldsValue().newPassword
+            }
+          }
+        },
+        traits: {
+          role: currentUser?.traits?.role,
+          accountName: currentUser?.traits?.accountName
+        },
+        schema_id: 'admin'
+      };
+
+      const res = await QuanLyTaiKhoanApi.updateAccountSystem(currentUser?.id, payload);
+      if (res.id) {
         message.success('Thay đổi mật khẩu thành công. Bạn cần đăng nhập lại bằng mật khẩu mới!', 2);
         setTimeout(logout, 2000);
-      } else {
-        message.error('Thay đổi mật khẩu thất bại!', 2);
       }
     } catch (error) {
       console.error(error);
+      message.error('Thay đổi mật khẩu thất bại!', 2);
     } finally {
       setLoading(false);
     }
   }
-
-  useAsyncEffect(async () => {
-    if (!open) return;
-    const res = await UserApi.getPasswordRules();
-    const passwordRules = res.data;
-    const getRulesSuccess = res && passwordRules && isArray(passwordRules) && passwordRules.length > 0;
-    if (!getRulesSuccess) return;
-    setFormRules(
-      passwordRules
-        .filter((item) => !!item.filter)
-        .map(
-          (item) =>
-            ({
-              message: item.description,
-              pattern: item.filter
-            }) as Rule
-        )
-    );
-  }, [open]);
 
   return (
     <Modal
@@ -106,7 +92,6 @@ const ModalChangePassword: React.FC<ModalChangePasswordProps> = (props) => {
                   return Promise.resolve();
                 }
               },
-              ...formRules,
               {
                 message: '',
                 pattern: REGEX_PASSWORD

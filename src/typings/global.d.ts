@@ -2,6 +2,7 @@ declare namespace Model {
   interface Page<T> {
     map(arg0: (x: any, index: number) => any): unknown;
     list: T[];
+    records: T[];
     content: T[];
     total: number;
     totalPage: number;

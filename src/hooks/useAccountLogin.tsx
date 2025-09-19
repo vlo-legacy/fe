@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import * as AntdIcons from '@ant-design/icons';
 import { useAppSelector } from './useAppSelector';
-import { MenuConfig } from '@/config';
+import { MenuConfigAdmin } from '@/config';
 import { componentMap } from '@/routes';
 // import DemoDocumentEditor from '@/pages/DocumentEditor';
 // import { componentMap } from '@/routes';
@@ -14,7 +14,7 @@ const NotFound = lazy(() => import('../pages/404/index'));
 export default function useAccountLogin() {
   const userState = useAppSelector<UserState>((state) => state[AUTH_MANAGER]);
   const currentUser = userState?.userInfo;
-  const currentMenu = generateRoutes(MenuConfig);
+  const currentMenu = generateRoutes(MenuConfigAdmin);
 
   return {
     currentUser,
@@ -22,18 +22,6 @@ export default function useAccountLogin() {
   };
 }
 
-// const generateRoutes = (menuByRole: UserApi.UserConfig['menuByRole']): any[] => {
-//   return (
-//     menuByRole?.map((item: any) => ({
-//       key: item.attributes?.URL[0] ?? '',
-//       label: item.label || item.description,
-//       children: item.children ? generateRoutes(item.children) : undefined,
-//       component: item.attributes?.COMPONENT?.[0] ? _loadComponent(item.attributes?.COMPONENT?.[0]) : undefined,
-//       icon: item.attributes?.ICON?.[0] ? <CustomIcon type={item.attributes?.ICON?.[0]} /> : undefined,
-//       code: item.code
-//     })) ?? []
-//   );
-// };
 const generateRoutes = (menuByRole: UserApi.UserConfig['menuByRole']): MenuItem[] => {
   return (
     menuByRole?.map((item: any) => ({

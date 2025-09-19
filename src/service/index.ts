@@ -83,7 +83,7 @@ const defaultConfig: HttpRequestConfig = {
     return config;
   },
   beforeRequestHook: (config, options) => {
-    const { apiUrl, joinPrefix, joinTime = true, urlPrefix, joinParamsToUrl } = options;
+    const { apiUrl, joinPrefix, joinTime, urlPrefix, joinParamsToUrl } = options;
 
     if (joinPrefix) {
       config.url = `${urlPrefix}${config.url}`;
@@ -99,10 +99,10 @@ const defaultConfig: HttpRequestConfig = {
     if (config.method?.toUpperCase() === 'GET') {
       if (!isString(params)) {
         // Add a timestamp parameter to the get request to avoid getting data from the cache.
-        config.params = Object.assign(params || {}, joinTimestamp(joinTime, false));
+        config.params = Object.assign(params || {}, joinTimestamp(joinTime ?? true, false));
       } else {
         // Compatible with restful style
-        config.url = `${config.url}${params}${joinTimestamp(joinTime, true)}`;
+        config.url = `${config.url}${params}${joinTimestamp(joinTime ?? true, true)}`;
         config.params = undefined;
       }
     } else {
@@ -308,7 +308,10 @@ export const contactsHttp = createHttp({
 });
 
 export const kratosHttp = createHttp({
-  baseURL: `${kratosApiUrl}`
+  baseURL: `${kratosApiUrl}`,
+  requestOptions: {
+    joinTime: false
+  }
 });
 
 export const searchHttp = createHttp({
@@ -333,7 +336,8 @@ export const kratosIP = createHttp({
 export const kratosHttpNonAuth = createHttp({
   baseURL: `${kratosApiUrl}`,
   requestOptions: {
-    withToken: false
+    withToken: false,
+    joinTime: false
   }
 });
 
