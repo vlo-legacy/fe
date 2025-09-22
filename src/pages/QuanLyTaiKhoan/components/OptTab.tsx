@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Card, Table, TableColumnsType, Tag } from 'antd';
+import { SyncOutlined } from '@ant-design/icons';
+import { Card, Table, TableColumnsType, Tag, Tooltip } from 'antd';
 import { bodyParser, getOtpType } from '../helper';
+import { Button } from '@/components/Atoms';
 import { OTP_STATUS_OPTIONS } from '@/constants/common';
 import { QuanLyTaiKhoanApi } from '@/service/API';
 import { GetOtpsParams, OTP } from '@/service/API/QuanLyTaiKhoan/type';
@@ -73,7 +75,13 @@ export default function OptTab({ phoneNumber }: { phoneNumber: string }) {
   };
 
   return (
-    <Card>
+    <Card
+      extra={
+        <Tooltip title='Làm mới'>
+          <Button icon={<SyncOutlined />} onClick={fetchOtps} />
+        </Tooltip>
+      }
+    >
       <Table
         columns={columns}
         dataSource={otps}
