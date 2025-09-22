@@ -114,6 +114,14 @@ export const MenuConfigAdmin = [
         url: '/quan-ly-tai-khoan-ngan-hang/duyet-bao-cao',
         iconCls: 'CheckCircleOutlined',
         component: 'DuyetBaoCaoTaiKhoanNganHang'
+      },
+      {
+        name: '01.06.03',
+        description: 'Danh sách tài khoản',
+        id: nanoid(),
+        url: '/quan-ly-tai-khoan-ngan-hang/danh-sach-tai-khoan-ngan-hang',
+        iconCls: 'FileOutlined',
+        component: 'DanhSachTaiKhoanNganHang'
       }
     ]
   },
@@ -166,6 +174,14 @@ export const MenuConfigCollaborator = [
         url: '/quan-ly-tai-khoan-ngan-hang/duyet-bao-cao',
         iconCls: 'CheckCircleOutlined',
         component: 'DuyetBaoCaoTaiKhoanNganHang'
+      },
+      {
+        name: '01.06.03',
+        description: 'Danh sách tài khoản',
+        id: nanoid(),
+        url: '/quan-ly-tai-khoan-ngan-hang/danh-sach-tai-khoan-ngan-hang',
+        iconCls: 'FileOutlined',
+        component: 'DanhSachTaiKhoanNganHang'
       }
     ]
   }

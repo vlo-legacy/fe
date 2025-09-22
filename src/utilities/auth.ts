@@ -59,5 +59,5 @@ export const getRemainWorkingTimes = () => {
 export const logout = () => {
   clearAllStorage();
   indexedDBImageCache.clearAll();
-  window.location.reload();
+  window.location.href = '/login';
 };

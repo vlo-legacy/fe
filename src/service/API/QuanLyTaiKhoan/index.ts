@@ -4,7 +4,9 @@ import {
   CreateAccountPayload,
   Customer,
   CustomerParams,
+  GetOtpsParams,
   ImportPhoneResponse,
+  OTP,
   UpdatePhoneNumberPayload
 } from './type';
 import { contactsHttp, kratosHttp, kratosIP, userHttp } from '@/service';
@@ -15,7 +17,9 @@ export type {
   Customer,
   CustomerParams,
   UpdatePhoneNumberPayload,
-  CreateAccountPayload
+  CreateAccountPayload,
+  GetOtpsParams,
+  OTP
 } from './type';
 
 export const getUsers = (params: CustomerParams) => {
@@ -63,5 +67,21 @@ export const updateAccountSystem = (id: string, data: CreateAccountPayload) => {
   return kratosIP.put<Service.Response<any>>({
     url: `/admin/identities/${id}`,
     data
+  });
+};
+
+export const getOtps = (params: GetOtpsParams) => {
+  return kratosHttp.get<Service.PageResponse<OTP>>({
+    url: `/ory-admin/${params.phoneNumber}/otps`,
+    params: {
+      page: params.page,
+      limit: params.limit
+    }
+  });
+};
+
+export const unbanOTP = (phoneNumber: string) => {
+  return kratosHttp.put<Service.Response<any>>({
+    url: `/ory-admin/${phoneNumber}/otps:unblock`
   });
 };

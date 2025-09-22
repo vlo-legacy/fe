@@ -1,7 +1,7 @@
-import { lazy } from 'react';
+import { lazy, useMemo } from 'react';
 import * as AntdIcons from '@ant-design/icons';
 import { useAppSelector } from './useAppSelector';
-import { MenuConfigAdmin } from '@/config';
+import { MenuDefault } from '@/config';
 import { componentMap } from '@/routes';
 // import DemoDocumentEditor from '@/pages/DocumentEditor';
 // import { componentMap } from '@/routes';
@@ -14,7 +14,10 @@ const NotFound = lazy(() => import('../pages/404/index'));
 export default function useAccountLogin() {
   const userState = useAppSelector<UserState>((state) => state[AUTH_MANAGER]);
   const currentUser = userState?.userInfo;
-  const currentMenu = generateRoutes(MenuConfigAdmin);
+  const menuSidebar = userState?.config?.menuUser;
+  const currentMenu = useMemo(() => {
+    return generateRoutes(menuSidebar ?? MenuDefault);
+  }, [menuSidebar]);
 
   return {
     currentUser,
