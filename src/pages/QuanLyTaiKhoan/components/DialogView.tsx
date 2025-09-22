@@ -164,12 +164,12 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                 // },
                 {
                   key: 'otp',
-                  label: 'OTP',
+                  label: 'Lịch sử OTP',
                   children: <OptTab phoneNumber={data?.phoneNumber || ''} />
                 },
                 {
                   key: 'reports',
-                  label: 'Báo cáo spam',
+                  label: 'Báo cáo',
                   children: <ReportTab phoneNumber={data?.phoneNumber || ''} />
                 }
                 // {
