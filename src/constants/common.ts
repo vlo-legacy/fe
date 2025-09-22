@@ -299,3 +299,26 @@ export const bankAccountTypeOptions = [
     value: '2'
   }
 ];
+
+export const OTP_STATUS_OPTIONS = [
+  {
+    label: 'Chờ gửi',
+    value: 1,
+    color: 'default'
+  },
+  {
+    label: 'Đã gửi',
+    value: 2,
+    color: 'success'
+  },
+  {
+    label: 'Đang xử lý',
+    value: 3,
+    color: 'processing'
+  },
+  {
+    label: 'Đã hủy',
+    value: 4,
+    color: 'error'
+  }
+];

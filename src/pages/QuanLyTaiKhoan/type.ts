@@ -5,3 +5,9 @@ export interface DialogViewProps {
   close: () => void;
   data?: QuanLyTaiKhoanApi.Customer;
 }
+
+export interface OTPBody {
+  Code: string;
+  ExpiresIn: string;
+  Type: string;
+}

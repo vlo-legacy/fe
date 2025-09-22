@@ -1,20 +1,25 @@
+import { useState } from 'react';
 import {
   CalendarOutlined,
-  CrownOutlined,
   DeleteOutlined,
   EnvironmentOutlined,
+  FlagOutlined,
   MailOutlined,
   PhoneOutlined
 } from '@ant-design/icons';
-import { Avatar, Button, Card, Col, Divider, Form, Row, Space, Table, Tag } from 'antd';
+import { Avatar, Button, Card, Col, Divider, Form, Popconfirm, Row, Space, Table, Tag, notification } from 'antd';
 import { DialogViewProps } from '../type';
+import OptTab from './OptTab';
+import ReportTab from './ReportTab';
 import { Drawer } from '@/components/Atoms';
 import Tabs from '@/components/Atoms/Tabs';
 import { UserStateEnums } from '@/constants/enums';
+import { QuanLyTaiKhoanApi } from '@/service/API';
 import { formatDate } from '@/utilities/date';
 
 const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
   const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
 
   const handleClose = () => {
     form.resetFields();
@@ -30,28 +35,31 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
     }
   };
 
-  const getPlanBadge = (plan: string) => {
-    return plan === 'Premium' ? (
-      <Tag color='purple' icon={<CrownOutlined />}>
-        {plan}
-      </Tag>
-    ) : (
-      <Tag>{plan}</Tag>
-    );
+  const handleUnBlockOTP = () => {
+    fetchUnBlockByNumber();
   };
 
-  // const getActivityIcon = (type: string) => {
-  //   switch (type) {
-  //     case 'call':
-  //       return <PhoneOutlined />;
-  //     case 'report':
-  //       return <SafetyOutlined />;
-  //     case 'block':
-  //       return <StopOutlined />;
-  //     default:
-  //       return <UserOutlined />;
-  //   }
-  // };
+  async function fetchUnBlockByNumber() {
+    try {
+      setLoading(true);
+
+      if (!data?.phoneNumber) {
+        notification.error({
+          message: 'Số điện thoại không hợp lệ!'
+        });
+        return;
+      }
+
+      await QuanLyTaiKhoanApi.unbanOTP(data.phoneNumber);
+      notification.success({
+        message: 'Đã bỏ chặn OTP thành công'
+      });
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Drawer
@@ -59,6 +67,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
       open={open}
       onClose={handleClose}
       maskClosable={true}
+      loading={loading}
     >
       <div className='space-y-6 px-6 py-4'>
         <Row gutter={[24, 24]}>
@@ -105,7 +114,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
 
               <Divider className='my-6' />
 
-              <Row gutter={[16, 16]}>
+              {/* <Row gutter={[16, 16]}>
                 <Col span={8}>
                   <div className='text-center'>
                     <div className='text-2xl font-bold text-blue-600'>1,247</div>
@@ -124,7 +133,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                     <div className='text-sm text-gray-500'>Spam đã chặn</div>
                   </div>
                 </Col>
-              </Row>
+              </Row> */}
             </Card>
 
             {/* Tabs Section */}
@@ -154,32 +163,15 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                 //   )
                 // },
                 {
+                  key: 'otp',
+                  label: 'OTP',
+                  children: <OptTab phoneNumber={data?.phoneNumber || ''} />
+                },
+                {
                   key: 'reports',
                   label: 'Báo cáo spam',
-                  children: (
-                    <Card>
-                      <Table
-                        columns={[
-                          { title: 'Số spam', dataIndex: 'number' },
-                          { title: 'Danh mục', dataIndex: 'category' },
-                          { title: 'Thời gian', dataIndex: 'time' },
-                          { title: 'Trạng thái', dataIndex: 'status' },
-                          { title: 'Độ chính xác', dataIndex: 'accuracy' }
-                        ]}
-                        dataSource={[
-                          {
-                            key: '1',
-                            number: '+84912345678',
-                            category: 'Lừa đảo',
-                            time: '2024-01-15 12:15:00',
-                            status: 'Đã xử lý',
-                            accuracy: 'Chính xác'
-                          }
-                        ]}
-                      />
-                    </Card>
-                  )
-                },
+                  children: <ReportTab phoneNumber={data?.phoneNumber || ''} />
+                }
                 // {
                 //   key: 'calls',
                 //   label: 'Lịch sử cuộc gọi',
@@ -207,58 +199,58 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                 //     </Card>
                 //   )
                 // },
-                {
-                  key: 'subscription',
-                  label: 'Gói dịch vụ',
-                  children: (
-                    <Card>
-                      <Row gutter={[24, 24]}>
-                        <Col span={12}>
-                          <div className='space-y-4'>
-                            <h4 className='font-medium'>Thông tin gói</h4>
-                            <div className='space-y-2'>
-                              <div className='flex justify-between'>
-                                <span className='text-gray-500'>Gói hiện tại:</span>
-                                {getPlanBadge('Premium')}
-                              </div>
-                              <div className='flex justify-between'>
-                                <span className='text-gray-500'>Ngày bắt đầu:</span>
-                                <span className='font-medium'>2024-01-10</span>
-                              </div>
-                              <div className='flex justify-between'>
-                                <span className='text-gray-500'>Ngày hết hạn:</span>
-                                <span className='font-medium'>2025-01-10</span>
-                              </div>
-                              <div className='flex justify-between'>
-                                <span className='text-gray-500'>Tự động gia hạn:</span>
-                                <Tag color='success'>Bật</Tag>
-                              </div>
-                            </div>
-                          </div>
-                        </Col>
-                        <Col span={12}>
-                          <div className='space-y-4'>
-                            <h4 className='font-medium'>Tính năng Premium</h4>
-                            <div className='space-y-2'>
-                              {[
-                                'Chặn spam nâng cao',
-                                'Nhận diện số lạ',
-                                'Ghi âm cuộc gọi',
-                                'Sao lưu danh bạ',
-                                'Không quảng cáo'
-                              ].map((feature, index) => (
-                                <div key={index} className='flex items-center gap-2'>
-                                  <div className='w-2 h-2 rounded-full bg-green-500'></div>
-                                  <span className='text-sm'>{feature}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </Col>
-                      </Row>
-                    </Card>
-                  )
-                }
+                // {
+                //   key: 'subscription',
+                //   label: 'Gói dịch vụ',
+                //   children: (
+                //     <Card>
+                //       <Row gutter={[24, 24]}>
+                //         <Col span={12}>
+                //           <div className='space-y-4'>
+                //             <h4 className='font-medium'>Thông tin gói</h4>
+                //             <div className='space-y-2'>
+                //               <div className='flex justify-between'>
+                //                 <span className='text-gray-500'>Gói hiện tại:</span>
+                //                 {getPlanBadge('Premium')}
+                //               </div>
+                //               <div className='flex justify-between'>
+                //                 <span className='text-gray-500'>Ngày bắt đầu:</span>
+                //                 <span className='font-medium'>2024-01-10</span>
+                //               </div>
+                //               <div className='flex justify-between'>
+                //                 <span className='text-gray-500'>Ngày hết hạn:</span>
+                //                 <span className='font-medium'>2025-01-10</span>
+                //               </div>
+                //               <div className='flex justify-between'>
+                //                 <span className='text-gray-500'>Tự động gia hạn:</span>
+                //                 <Tag color='success'>Bật</Tag>
+                //               </div>
+                //             </div>
+                //           </div>
+                //         </Col>
+                //         <Col span={12}>
+                //           <div className='space-y-4'>
+                //             <h4 className='font-medium'>Tính năng Premium</h4>
+                //             <div className='space-y-2'>
+                //               {[
+                //                 'Chặn spam nâng cao',
+                //                 'Nhận diện số lạ',
+                //                 'Ghi âm cuộc gọi',
+                //                 'Sao lưu danh bạ',
+                //                 'Không quảng cáo'
+                //               ].map((feature, index) => (
+                //                 <div key={index} className='flex items-center gap-2'>
+                //                   <div className='w-2 h-2 rounded-full bg-green-500'></div>
+                //                   <span className='text-sm'>{feature}</span>
+                //                 </div>
+                //               ))}
+                //             </div>
+                //           </div>
+                //         </Col>
+                //       </Row>
+                //     </Card>
+                //   )
+                // }
               ]}
             />
           </Col>
@@ -266,15 +258,25 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
           {/* Actions Sidebar */}
           <Col span={8}>
             <Space direction='vertical' size={16} className='w-full'>
-              <Card title='Hành động quản lý'>
+              <Card title='Hành động quản lý' className='flex flex-col gap-4'>
                 <Space direction='vertical' size={8} className='w-full'>
                   <Button icon={<DeleteOutlined />} danger block disabled>
                     Xóa tài khoản
                   </Button>
+                  <Popconfirm
+                    title='Xác nhận bỏ chặn OTP'
+                    description='Bạn có chắc muốn bỏ chặn OTP?'
+                    placement='bottom'
+                    onConfirm={handleUnBlockOTP}
+                  >
+                    <Button icon={<FlagOutlined />} type='primary' block>
+                      Bỏ chặn OTP
+                    </Button>
+                  </Popconfirm>
                 </Space>
               </Card>
 
-              <Card title='Thống kê nhanh'>
+              {/* <Card title='Thống kê nhanh'>
                 <Space direction='vertical' size={16} className='w-full'>
                   <div className='text-center'>
                     <div className='text-2xl font-bold text-blue-600'>5</div>
@@ -289,7 +291,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                     <div className='text-sm text-gray-500'>Báo cáo hữu ích</div>
                   </div>
                 </Space>
-              </Card>
+              </Card> */}
             </Space>
           </Col>
         </Row>
