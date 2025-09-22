@@ -60,3 +60,23 @@ export interface CreateAccountPayload {
     role?: RoleEnums;
   };
 }
+
+export interface GetOtpsParams {
+  phoneNumber: string;
+  page: number;
+  limit: number;
+}
+
+export interface OTP {
+  id: string;
+  status: number;
+  type: number;
+  recipient: string;
+  body: string;
+  subject: string;
+  templateType: string;
+  channel: string;
+  sendCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
