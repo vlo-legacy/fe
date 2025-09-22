@@ -1,9 +1,10 @@
 import { useAppDispatch } from './useAppDispatch';
 import { useAppSelector } from './useAppSelector';
+import { MenuConfigAdmin, MenuConfigCollaborator, MenuDefault } from '@/config';
 import { LOCAL_STORAGE } from '@/constants/common';
+import { RoleEnums } from '@/constants/enums';
 import { Login, UserApi } from '@/service/API';
-import { store } from '@/store';
-import { UserState, setUserConfig, setUserInfo } from '@/store/slices/auth';
+import { setUserConfig, setUserInfo } from '@/store/slices/auth';
 import { loadingStore, startAuthLoading, stopAuthLoading } from '@/store/slices/loading';
 import { getRemainWorkingTimes, logout, logoutExpired } from '@/utilities/auth';
 import { isDev } from '@/utilities/env';
@@ -118,12 +119,18 @@ export default function useAuth() {
   };
 
   const _updateOtherInfo = async (identityTraits: Login.KratosIdentity) => {
-    const userState = store.getState().authManager as UserState;
-    if (userState.userInfo) return;
-
     dispatch(
       setUserInfo({
         userInfo: { ...identityTraits }
+      })
+    );
+
+    dispatch(
+      setUserConfig({
+        config: {
+          menuUser:
+            identityTraits.traits?.role === RoleEnums.Admin ? MenuConfigAdmin : MenuConfigCollaborator ?? MenuDefault
+        }
       })
     );
   };
