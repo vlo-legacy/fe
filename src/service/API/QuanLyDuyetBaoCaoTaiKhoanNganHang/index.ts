@@ -2,6 +2,7 @@ import {
   BankAccountReportResponse,
   CountSameReportRequest,
   DetailBankAccountReportResponse,
+  PostBankAccountRequest,
   SearchBankAccountReportRequest,
   UpdateLabelBankAccountReportRequest,
   UserReportResponse
@@ -13,7 +14,8 @@ export type {
   DetailBankAccountReportResponse,
   UserReportResponse,
   UpdateLabelBankAccountReportRequest,
-  SearchBankAccountReportRequest
+  SearchBankAccountReportRequest,
+  PostBankAccountRequest
 };
 
 export const getBankAccountReports = (params: SearchBankAccountReportRequest) => {
@@ -47,5 +49,12 @@ export const updateLabelBankAccountReport = (data: UpdateLabelBankAccountReportR
       label: data.label,
       reason: data.reason
     }
+  });
+};
+
+export const postBankAccount = (data: PostBankAccountRequest) => {
+  return bankAccountHttp.post<Service.Response<void>>({
+    url: `/v1/cms/bank-account/create`,
+    data: data
   });
 };

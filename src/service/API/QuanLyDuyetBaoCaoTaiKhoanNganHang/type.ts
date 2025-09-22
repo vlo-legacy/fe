@@ -3,6 +3,7 @@ export interface BankAccountReportResponse {
   bank_id: string;
   bank_name: string;
   bank_code: string;
+  country_code: string;
   account_number: string;
   account_name: string;
   classification: string;
@@ -37,4 +38,19 @@ export interface UserReportResponse {
 }
 export interface SearchBankAccountReportRequest extends Param.PageParams {
   accountNumber?: string;
+  bankCode?: string;
+  classification?: string;
+  verified?: boolean;
+  keyword?: string;
+}
+
+export interface PostBankAccountRequest {
+  bank_id: string;
+  bank_name: string;
+  bank_code: string;
+  account_number: string;
+  account_name: string;
+  classification: number;
+  account_type: string;
+  country_code: string;
 }

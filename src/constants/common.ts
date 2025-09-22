@@ -261,3 +261,41 @@ export const roleOptions = [
     value: RoleEnums.Collaborator
   }
 ];
+
+export const classificationOptions = [
+  {
+    label: 'Bình thường',
+    value: '0'
+  },
+  {
+    label: 'Spam',
+    value: '1'
+  },
+  {
+    label: 'Lừa đảo',
+    value: '2'
+  },
+  {
+    label: 'Đáng ngờ',
+    value: '3'
+  },
+  {
+    label: 'Không xác định',
+    value: '4'
+  }
+];
+
+export const bankAccountTypeOptions = [
+  {
+    label: 'Tài khoản cá nhân',
+    value: '0'
+  },
+  {
+    label: 'Tài khoản doanh nghiệp',
+    value: '1'
+  },
+  {
+    label: 'Tài khoản không xác định',
+    value: '2'
+  }
+];
