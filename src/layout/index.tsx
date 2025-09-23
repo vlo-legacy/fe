@@ -180,8 +180,10 @@ const AuthLayout: React.FC = () => {
   const user = useAccountLogin();
   const { authLoading } = useAppSelector(loadingStore);
 
+  console.log('authLoading', authLoading);
+
   const router = useMemo(() => {
-    if (authLoading || !user.currentMenu?.length) {
+    if (!user.currentMenu?.length) {
       return null;
     }
 
@@ -190,6 +192,7 @@ const AuthLayout: React.FC = () => {
     });
   }, [user.currentMenu, bottomMenu, contextPath]);
 
+  console.log('router', router);
   if (!router) {
     console.log('fallback-router');
     return (
