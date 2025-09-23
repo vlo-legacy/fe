@@ -191,6 +191,7 @@ const AuthLayout: React.FC = () => {
   }, [user.currentMenu, bottomMenu, contextPath]);
 
   if (!router) {
+    console.log('fallback-router');
     return (
       <RouterProvider
         key='fallback-router'
@@ -201,6 +202,7 @@ const AuthLayout: React.FC = () => {
     );
   }
 
+  console.log('main-router');
   return <RouterProvider key='main-router' router={router} />;
 };
 
