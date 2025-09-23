@@ -5,9 +5,6 @@ COPY package*.json ./
 RUN npm install
 COPY . .
 
-ARG VITE_KRATOS_API_URL_IP
-ENV VITE_KRATOS_API_URL_IP=$VITE_KRATOS_API_URL_IP
-
 RUN npm run build-manual
 
 FROM nginx:stable-alpine-slim
