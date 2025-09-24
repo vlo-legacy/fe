@@ -178,10 +178,6 @@ const switchRoutes = (routes: MenuItem[]) =>
 const AuthLayout: React.FC = () => {
   //TODO: logic dynamic router here
   const user = useAccountLogin();
-  const { authLoading } = useAppSelector(loadingStore);
-
-  console.log('authLoading', authLoading);
-
   const router = useMemo(() => {
     if (!user.currentMenu?.length) {
       return null;
@@ -192,9 +188,7 @@ const AuthLayout: React.FC = () => {
     });
   }, [user.currentMenu, bottomMenu, contextPath]);
 
-  console.log('router', router);
   if (!router) {
-    console.log('fallback-router');
     return (
       <RouterProvider
         key='fallback-router'
@@ -205,7 +199,6 @@ const AuthLayout: React.FC = () => {
     );
   }
 
-  console.log('main-router');
   return <RouterProvider key='main-router' router={router} />;
 };
 
