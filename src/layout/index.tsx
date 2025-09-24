@@ -18,14 +18,12 @@ import { PublicRoute } from '@/PublicRoute';
 import LoadComponentFallback from '@/components/Atoms/LoadComponentFallback';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { CollapsedStatusEnums } from '@/constants/enums';
-import { useAppSelector } from '@/hooks';
 import useAccountLogin from '@/hooks/useAccountLogin';
 import useTheme from '@/hooks/useTheme';
 import NotFound from '@/pages/404';
 import LoginForm from '@/pages/Login';
 import ForgotPassword from '@/pages/Login/ForgotPassword';
 import { bottomMenu, extraMenu } from '@/routes';
-import { loadingStore } from '@/store/slices/loading';
 
 const contextPath = import.meta.env.VITE_CONTEXT_PATH || '/';
 // Định nghĩa kiểu dữ liệu cho tham số children là ReactNode
