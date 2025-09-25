@@ -4,7 +4,7 @@ import { footerDialog, getTitleDialogByAction } from '../helper';
 import { BankDialogProps } from '../type';
 import { ImageUploader, Input, Modal, Select, Textarea } from '@/components/Atoms';
 import { bankStatusOptions } from '@/constants/common';
-import { ActionEnums, StatusEnums } from '@/constants/enums';
+import { ActionEnums, BankStatusEnums } from '@/constants/enums';
 import { QuanLyNganHangApi } from '@/service/API';
 import { ruleNoSpecialCharacter } from '@/utilities/form/rules/common';
 
@@ -21,7 +21,7 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
       const bankData = { ...values };
 
       if (action === ActionEnums.Add) {
-        bankData.status = StatusEnums.Active;
+        bankData.status = BankStatusEnums.Active;
       }
 
       if (action === ActionEnums.Edit && data?.id) {
