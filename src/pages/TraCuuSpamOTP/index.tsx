@@ -24,7 +24,7 @@ interface OTPData {
   updatedAt: string;
 }
 
-const TraCuuSpamOTP = () => {
+const index = () => {
   const [loading, setLoading] = useState(false);
   const [spamInfoList, setSpamInfoList] = useState<SpamOTPInfo[]>([]);
   const [searchValue, setSearchValue] = useState('');
@@ -273,4 +273,4 @@ const TraCuuSpamOTP = () => {
   );
 };
 
-export default TraCuuSpamOTP;
+export default index;

@@ -26,7 +26,7 @@ interface OTPData {
   updatedAt: string;
 }
 
-const QuanLyOTP = () => {
+const index = () => {
   const [loading, setLoading] = useState(false);
   const [otpList, setOtpList] = useState<OTPData[]>([]);
   const [params, setParams] = useState({
@@ -223,4 +223,4 @@ const QuanLyOTP = () => {
   );
 };
 
-export default QuanLyOTP;
+export default index;
