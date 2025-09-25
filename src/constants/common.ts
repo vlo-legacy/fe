@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 import quarterOfYear from 'dayjs/plugin/quarterOfYear';
-import { PhoneTypeEnums, PolicyStatusEnums, PolicyTypeEnums, RoleEnums, StatusEnums, UserStateEnums } from './enums';
+import { BankStatusEnums, PhoneTypeEnums, PolicyStatusEnums, PolicyTypeEnums, RoleEnums, StatusEnums, UserStateEnums } from './enums';
 import { BaseDatePickerProps, BaseRangePickerProps } from '@/components/Atoms';
 import { PAGE_SIZE } from '@/utilities/pagination';
 
@@ -177,6 +177,17 @@ export const statusOptions = [
   {
     label: 'Ngừng hoạt động',
     value: StatusEnums.Delete
+  }
+];
+
+export const bankStatusOptions = [
+  {
+    label: 'Hoạt động',
+    value: BankStatusEnums.Active
+  },
+  {
+    label: 'Không hoạt động',
+    value: BankStatusEnums.Inactive
   }
 ];
 

@@ -3,7 +3,7 @@ import { Col, Form, Row } from 'antd';
 import { footerDialog, getTitleDialogByAction } from '../helper';
 import { BankDialogProps } from '../type';
 import { ImageUploader, Input, Modal, Select, Textarea } from '@/components/Atoms';
-import { statusOptions } from '@/constants/common';
+import { bankStatusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
 import { QuanLyNganHangApi } from '@/service/API';
 import { ruleNoSpecialCharacter } from '@/utilities/form/rules/common';
@@ -159,7 +159,7 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
                     label='Trạng thái'
                     name='status'
                     placeholder='Chọn trạng thái'
-                    options={statusOptions}
+                    options={bankStatusOptions}
                     required
                   />
                 </Col>
