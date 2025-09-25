@@ -19,6 +19,7 @@ export function formatDate(date: dayjs.ConfigType): string {
 }
 
 export function formatDateTime(date: dayjs.ConfigType): string {
+  if (!date) return '--';
   return dayjs(date).format(DATE_TIME_FORMAT);
 }
 
