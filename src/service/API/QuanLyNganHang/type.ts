@@ -4,8 +4,8 @@ export interface Bank {
   id: string;
   name: string;
   code: string;
-  swiftCode: string;
-  imageUrl: string;
+  swift_code: string;
+  image_url: string;
   status: StatusEnums;
 }
 

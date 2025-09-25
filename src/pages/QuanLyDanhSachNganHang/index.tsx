@@ -7,7 +7,7 @@ import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms'
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
-import { statusOptions } from '@/constants/common';
+import { bankStatusOptions } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
 import { QuanLyNganHangApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
@@ -34,7 +34,7 @@ const index = () => {
         return (
           <TextTooltip>
             <div className='flex items-center gap-2'>
-              <MinioImageFiles endPoint={_record.imageUrl} width={36} />
+              <MinioImageFiles endPoint={_record.image_url} width={36} />
               {value}
             </div>
           </TextTooltip>
@@ -58,8 +58,8 @@ const index = () => {
     },
     {
       title: 'Mã SWIFT',
-      dataIndex: 'swiftCode',
-      key: 'swiftCode',
+      dataIndex: 'swift_code',
+      key: 'swift_code',
       render(value, _) {
         return <TextTooltip>{value}</TextTooltip>;
       },
@@ -74,7 +74,7 @@ const index = () => {
         return (
           <Select
             className='min-w-[155px]'
-            options={statusOptions}
+            options={bankStatusOptions}
             defaultValue={value}
             allowClear={false}
             suffixIcon={<CaretDownOutlined />}
