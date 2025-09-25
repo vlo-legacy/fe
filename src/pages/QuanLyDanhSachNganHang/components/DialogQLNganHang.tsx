@@ -89,7 +89,10 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
 
   useEffect(() => {
     if (data && open) {
-      form.setFieldsValue(data);
+      form.setFieldsValue({
+        ...data,
+        swiftCode: data.swift_code
+      });
     }
     if (open) {
       setSelectedFile(null);
@@ -112,7 +115,7 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
             <ImageUploader
               label='Logo ngân hàng'
               disabled={action === ActionEnums.View}
-              initialImageUrl={(data as any)?.imageUrl}
+              initialImageUrl={data?.image_url}
               maxSize={2}
               onFileChange={setSelectedFile}
             />
@@ -160,7 +163,7 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
                     name='status'
                     placeholder='Chọn trạng thái'
                     options={bankStatusOptions}
-                    required
+                    allowClear={false}
                   />
                 </Col>
               )}
