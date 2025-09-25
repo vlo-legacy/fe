@@ -11,7 +11,7 @@ const DescriptionHeader: React.FC<DescriptionHeaderProps> = ({ title, descriptio
   return (
     <div className='flex justify-between items-center mx-3 mt-3 mb-4' {...rest}>
       <div className='flex flex-col'>
-        <Typography.Text className='text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100'>
+        <Typography.Text className='text-2xl font-bold tracking-tight text-slate-900 dark:text-white-100'>
           {title}
         </Typography.Text>
         <Typography.Text className='text-gray-500'>{description}</Typography.Text>

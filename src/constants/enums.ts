@@ -4,6 +4,11 @@ export enum StatusEnums {
   Delete = 'DELETED'
 }
 
+export enum BankStatusEnums {
+  Active = 1,
+  Inactive = 0
+}
+
 export enum BankAccountReportStatusEnums {
   Pending = 0,
   Approved = 1,

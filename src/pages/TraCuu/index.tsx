@@ -5,7 +5,7 @@ import {
   CustomerServiceOutlined,
   PhoneOutlined,
   SearchOutlined,
-  UserOutlined
+  UserOutlined,
 } from '@ant-design/icons';
 import { Button, Empty, Input, Tabs } from 'antd';
 import DetailDialog from './components/DetailDialog';

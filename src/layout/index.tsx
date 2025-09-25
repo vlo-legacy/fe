@@ -176,7 +176,6 @@ const switchRoutes = (routes: MenuItem[]) =>
 const AuthLayout: React.FC = () => {
   //TODO: logic dynamic router here
   const user = useAccountLogin();
-
   const router = useMemo(() => {
     if (!user.currentMenu?.length) {
       return null;
