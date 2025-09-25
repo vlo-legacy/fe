@@ -64,7 +64,7 @@ export const MenuConfigAdmin = [
     description: 'Quản lý tài khoản',
     id: nanoid(),
     url: '/quan-ly-tai-khoan',
-    iconCls: 'UserOutlined',
+    iconCls: 'KeyOutlined',
     children: [
       {
         name: '01.03.01',
@@ -81,6 +81,31 @@ export const MenuConfigAdmin = [
         url: '/quan-ly-tai-khoan/quan-ly-tai-khoan-he-thong',
         iconCls: 'FileOutlined',
         component: 'QuanLyTaiKhoanHeThong'
+      }
+    ]
+  },
+  {
+    name: '01.04',
+    description: 'Quản lý OTP',
+    id: nanoid(),
+    url: '/quan-ly-otp',
+    iconCls: 'SafetyOutlined',
+    children: [
+      {
+        name: '01.04.01',
+        description: 'Danh sách OTP',
+        id: nanoid(),
+        url: '/quan-ly-otp/quan-ly-otp',
+        iconCls: 'UnorderedListOutlined',
+        component: 'QuanLyOTP'
+      },
+      {
+        name: '01.04.02',
+        description: 'Tra cứu spam OTP',
+        id: nanoid(),
+        url: '/quan-ly-otp/tra-cuu-spam-otp',
+        iconCls: 'SearchOutlined',
+        component: 'TraCuuSpamOTP'
       }
     ]
   },

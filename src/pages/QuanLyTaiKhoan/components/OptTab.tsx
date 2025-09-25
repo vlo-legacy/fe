@@ -6,7 +6,7 @@ import { Button } from '@/components/Atoms';
 import { OTP_STATUS_OPTIONS } from '@/constants/common';
 import { QuanLyTaiKhoanApi } from '@/service/API';
 import { GetOtpsParams, OTP } from '@/service/API/QuanLyTaiKhoan/type';
-import { formatDate } from '@/utilities/date';
+import { formatDateTime } from '@/utilities/date';
 
 export default function OptTab({ phoneNumber }: { phoneNumber: string }) {
   const [otps, setOtps] = useState<OTP[]>([]);
@@ -44,7 +44,7 @@ export default function OptTab({ phoneNumber }: { phoneNumber: string }) {
       title: 'Tạo lúc',
       dataIndex: 'createdAt',
       render(value, _) {
-        return <span>{formatDate(value)}</span>;
+        return <span>{formatDateTime(value)}</span>;
       }
     },
     {
