@@ -331,5 +331,15 @@ export const OTP_STATUS_OPTIONS = [
     label: 'Đã hủy',
     value: 4,
     color: 'error'
+  },
+  {
+    label: 'Nhà mạng đang xử lý',
+    value: 5,
+    color: 'processing'
+  },
+  {
+    label: 'Nhà mạng gửi lỗi',
+    value: 6,
+    color: 'error'
   }
 ];

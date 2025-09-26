@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
-import { FilterOutlined, SyncOutlined } from '@ant-design/icons';
-import { Col, Row, Select, TableColumnsType, Tag } from 'antd';
+import { SyncOutlined } from '@ant-design/icons';
+import { Col, Row, TableColumnsType, Tag } from 'antd';
 import Search from 'antd/es/input/Search';
-import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
+import { Button, Container, } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { OTP_STATUS_OPTIONS } from '@/constants/common';
 import { QuanLyOTPApi } from '@/service/API';
 import { formatDateTime } from '@/utilities/date';
 import { PAGE_SIZE } from '@/utilities/pagination';
-import { getColumnIndex } from '@/utilities/table';
 import { bodyParser, getOtpType } from './helper';
 
 interface OTPData {
