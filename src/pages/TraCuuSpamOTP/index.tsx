@@ -152,8 +152,39 @@ const index = () => {
     setParams({ phoneNumber: value.trim() });
   };
 
+  const validatePhoneNumber = (phone: string): boolean => {
+    // Chỉ kiểm tra số điện thoại phải bắt đầu bằng + và có mã quốc gia
+    const internationalPhoneRegex = /^\+\d+$/;
+    
+    const cleanPhone = phone.replace(/\s/g, '');
+    
+    return internationalPhoneRegex.test(cleanPhone) && cleanPhone.length >= 10; // Tối thiểu 10 ký tự (+xx xxxxxxx)
+  };
+
+  const getPhoneValidationMessage = (phone: string): string => {
+    if (!phone.trim()) {
+      return 'Vui lòng nhập số điện thoại';
+    }
+    
+    if (!phone.startsWith('+')) {
+      return 'Số điện thoại phải bắt đầu bằng + và mã quốc gia (VD: +84901234567, +1234567890)';
+    }
+    
+    return 'Số điện thoại không đúng định dạng quốc tế. Vui lòng nhập theo định dạng +[mã quốc gia][số điện thoại]';
+  };
+
   const fetchPhoneNumberSpamOTP = async () => {
     if (!params.phoneNumber) return;
+
+    // Validate phone number format before search
+    if (!validatePhoneNumber(params.phoneNumber)) {
+      notification.error({
+        message: 'Định dạng số điện thoại không hợp lệ',
+        description: getPhoneValidationMessage(params.phoneNumber),
+        duration: 4
+      });
+      return;
+    }
 
     try {
       setLoading(true);
