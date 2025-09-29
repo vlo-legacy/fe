@@ -1,28 +1,12 @@
 import { useEffect, useState } from 'react';
 import { SearchOutlined, UnlockOutlined } from '@ant-design/icons';
-import { Col, Row, TableColumnsType, Tag, Empty, Popconfirm, notification } from 'antd';
+import { Col, Empty, Popconfirm, Row, TableColumnsType, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import { Button, Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
-import { OTP_STATUS_OPTIONS } from '@/constants/common';
-import { TraCuuSpamOTPApi, QuanLyTaiKhoanApi  } from '@/service/API';
-import { formatDateTime } from '@/utilities/date';
-import { bodyParser, getOtpType } from './helper';
-
-interface OTPData {
-  id: string;
-  status: number;
-  type: number;
-  recipient: string;
-  body: string;
-  subject: string;
-  templateType: string;
-  channel: string;
-  sendCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import { QuanLyTaiKhoanApi, TraCuuSpamOTPApi } from '@/service/API';
+import { SpamOTPInfo } from '@/service/API/TraCuuSpamOTP/type';
 
 const index = () => {
   const [loading, setLoading] = useState(false);
@@ -30,7 +14,7 @@ const index = () => {
   const [searchValue, setSearchValue] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
   const [params, setParams] = useState({
-    phoneNumber: '',
+    phoneNumber: ''
   });
 
   const columns: TableColumnsType = [
@@ -76,21 +60,23 @@ const index = () => {
       width: 150,
       render(_, record) {
         return (
-          <div className="flex justify-center gap-2">
+          <div className='flex justify-center gap-2'>
             <Popconfirm
-              title="Xác nhận bỏ chặn OTP"
+              title='Xác nhận bỏ chặn OTP'
               description={`Bạn có chắc muốn bỏ chặn OTP cho số ${record.phoneNumber}?`}
-              placement="topRight"
+              placement='topRight'
               onConfirm={() => handleUnblockSpamOTP(record)}
-              okText="Xác nhận"
-              cancelText="Hủy"
+              okText='Xác nhận'
+              cancelText='Hủy'
             >
-              <div> {/* Wrap Button in a div */}
+              <div>
+                {' '}
+                {/* Wrap Button in a div */}
                 <Button
-                  type="primary"
-                  size="small"
+                  type='primary'
+                  size='small'
                   icon={<UnlockOutlined />}
-                  className="bg-green-600 hover:bg-green-700 border-green-600 hover:border-green-700"
+                  className='bg-green-600 hover:bg-green-700 border-green-600 hover:border-green-700'
                   loading={loading}
                 >
                   Bỏ chặn
@@ -98,15 +84,15 @@ const index = () => {
               </div>
             </Popconfirm>
           </div>
-        )
+        );
       }
-    },
+    }
   ];
 
   const handleUnblockSpamOTP = async (record: SpamOTPInfo) => {
     try {
       setLoading(true);
-      
+
       // Validate phone number
       if (!record.phoneNumber) {
         notification.error({
@@ -117,19 +103,16 @@ const index = () => {
 
       // Call API to unblock spam OTP - sử dụng API có sẵn từ QuanLyTaiKhoanApi
       await QuanLyTaiKhoanApi.unbanOTP(record.phoneNumber);
-      
+
       // Show success notification
       notification.success({
         message: 'Đã bỏ chặn spam OTP thành công',
         description: `Số điện thoại ${record.phoneNumber} đã được bỏ chặn OTP`
       });
-      
+
       // Refresh data to update UI
       refreshSearchResults();
-      
     } catch (error) {
-      console.error('Error unblocking spam OTP:', error);
-      
       // Show error notification
       notification.error({
         message: 'Lỗi khi bỏ chặn OTP',
@@ -155,9 +138,9 @@ const index = () => {
   const validatePhoneNumber = (phone: string): boolean => {
     // Chỉ kiểm tra số điện thoại phải bắt đầu bằng + và có mã quốc gia
     const internationalPhoneRegex = /^\+\d+$/;
-    
+
     const cleanPhone = phone.replace(/\s/g, '');
-    
+
     return internationalPhoneRegex.test(cleanPhone) && cleanPhone.length >= 10; // Tối thiểu 10 ký tự (+xx xxxxxxx)
   };
 
@@ -165,11 +148,11 @@ const index = () => {
     if (!phone.trim()) {
       return 'Vui lòng nhập số điện thoại';
     }
-    
+
     if (!phone.startsWith('+')) {
       return 'Số điện thoại phải bắt đầu bằng + và mã quốc gia (VD: +84901234567, +1234567890)';
     }
-    
+
     return 'Số điện thoại không đúng định dạng quốc tế. Vui lòng nhập theo định dạng +[mã quốc gia][số điện thoại]';
   };
 
@@ -224,26 +207,19 @@ const index = () => {
   const renderEmptyState = () => {
     if (!hasSearched) {
       return (
-        <div className="flex flex-col items-center justify-center py-16">
-          <SearchOutlined className="text-6xl text-gray-300 mb-4" />
-          <h3 className="text-xl font-medium text-gray-900 mb-2">
-            Tra cứu spam OTP
-          </h3>
-          <p className="text-gray-500 text-center max-w-md">
-            Nhập số điện thoại để tra cứu thông tin OTP spam. 
-            Hệ thống sẽ hiển thị tất cả các OTP liên quan đến số điện thoại được tìm kiếm.
+        <div className='flex flex-col items-center justify-center py-16'>
+          <SearchOutlined className='text-6xl text-gray-300 mb-4' />
+          <h3 className='text-xl font-medium text-gray-900 mb-2'>Tra cứu spam OTP</h3>
+          <p className='text-gray-500 text-center max-w-md'>
+            Nhập số điện thoại để tra cứu thông tin OTP spam. Hệ thống sẽ hiển thị tất cả các OTP liên quan đến số điện
+            thoại được tìm kiếm.
           </p>
         </div>
       );
     }
 
     if (hasSearched && spamInfoList.length === 0 && !loading) {
-      return (
-        <Empty
-          description="Không tìm thấy OTP nào cho số điện thoại này"
-          className="py-16"
-        />
-      );
+      return <Empty description='Không tìm thấy OTP nào cho số điện thoại này' className='py-16' />;
     }
 
     return null;
@@ -251,54 +227,43 @@ const index = () => {
 
   return (
     <Container>
-      <DescriptionHeader
-        title="Tra cứu spam OTP"
-        description="Tra cứu thông tin OTP spam theo số điện thoại"
-      />
+      <div className='h-full flex flex-col gap-2'>
+        <DescriptionHeader title='Tra cứu spam OTP' description='Tra cứu thông tin OTP spam theo số điện thoại' />
 
-      <div className="bg-white rounded-lg shadow-sm">
-        {/* Search Section */}
-        <div className="p-6 border-b border-gray-200">
-          <Row gutter={[16, 16]}>
-            <Col xl={8} lg={10} md={12} sm={24} xs={24}>
-              <Search
-                placeholder="Nhập số điện thoại để tra cứu..."
-                allowClear
-                onSearch={handleSearch}
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                className="w-full"
-                size="large"
-              />
-            </Col>
-            <Col xl={16} lg={14} md={12} sm={24} xs={24}>
-              <div className="flex justify-between items-center text-sm text-gray-600 h-full">
-                <span>💡 Nhập số điện thoại và nhấn Enter hoặc click tìm kiếm</span>
-                {hasSearched && spamInfoList.length > 0 && (
-                  <span className="font-medium">
-                    Tìm thấy <strong className="text-blue-600">{spamInfoList.length}</strong> kết quả
-                  </span>
-                )}
-              </div>
-            </Col>
-          </Row>
-        </div>
-
-        {/* Table Section */}
-        <div className="p-4">
-          {!hasSearched || (hasSearched && spamInfoList.length === 0 && !loading) ? (
-            renderEmptyState()
-          ) : (
-            <TableDynamicHeight
-              columns={columns}
-              dataSource={spamInfoList}
-              loading={loading}
-              rowKey="phoneNumber"
-              pagination={false} // Bỏ pagination
-              scroll={{ x: 1200 }}
+        <Row gutter={[16, 16]} className='p-3'>
+          <Col xl={8} lg={10} md={12} sm={24} xs={24}>
+            <Search
+              placeholder='Nhập số điện thoại để tra cứu...'
+              allowClear
+              onSearch={handleSearch}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              className='w-full'
             />
-          )}
-        </div>
+          </Col>
+          <Col xl={16} lg={14} md={12} sm={24} xs={24}>
+            <div className='flex justify-between items-center text-sm text-gray-600 h-full'>
+              <span>💡 Nhập số điện thoại và nhấn Enter hoặc click tìm kiếm</span>
+              {hasSearched && spamInfoList.length > 0 && (
+                <span className='font-medium'>
+                  Tìm thấy <strong className='text-blue-600'>{spamInfoList.length}</strong> kết quả
+                </span>
+              )}
+            </div>
+          </Col>
+        </Row>
+
+        {!hasSearched || (hasSearched && spamInfoList.length === 0 && !loading) ? (
+          renderEmptyState()
+        ) : (
+          <TableDynamicHeight
+            columns={columns}
+            dataSource={spamInfoList}
+            loading={loading}
+            rowKey='phoneNumber'
+            pagination={false}
+          />
+        )}
       </div>
     </Container>
   );

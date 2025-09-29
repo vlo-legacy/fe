@@ -2,28 +2,15 @@ import { useEffect, useState } from 'react';
 import { SyncOutlined } from '@ant-design/icons';
 import { Col, Row, TableColumnsType, Tag } from 'antd';
 import Search from 'antd/es/input/Search';
-import { Button, Container, } from '@/components/Atoms';
+import { bodyParser, getOtpType } from './helper';
+import { OTPData } from './type';
+import { Button, Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { OTP_STATUS_OPTIONS } from '@/constants/common';
 import { QuanLyOTPApi } from '@/service/API';
 import { formatDateTime } from '@/utilities/date';
 import { PAGE_SIZE } from '@/utilities/pagination';
-import { bodyParser, getOtpType } from './helper';
-
-interface OTPData {
-  id: string;
-  status: number;
-  type: number;
-  recipient: string;
-  body: string;
-  subject: string;
-  templateType: string;
-  channel: string;
-  sendCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
 
 const index = () => {
   const [loading, setLoading] = useState(false);
@@ -31,19 +18,18 @@ const index = () => {
   const [params, setParams] = useState({
     page: 0,
     limit: PAGE_SIZE,
-    recipient: '',
+    recipient: ''
   });
   const [total, setTotal] = useState(0);
-
-  // Mock data - replace with actual API call
 
   const columns: TableColumnsType = [
     {
       title: 'STT',
       dataIndex: '',
+      width: 80,
       align: 'center',
       render(value, _, index) {
-        return <span>{index + 1}</span>;
+        return <span>{params.page * params.limit + index + 1}</span>;
       }
     },
     {
@@ -123,11 +109,6 @@ const index = () => {
     }
   ];
 
-  const handleViewDetail = (record: OTPData) => {
-    // Handle view detail action
-    console.log('View detail:', record);
-  };
-
   const handleSearch = (value: string) => {
     setParams({ ...params, page: 0, recipient: value });
   };
@@ -136,23 +117,14 @@ const index = () => {
     fetchOTPList();
   };
 
-  // const handleStatusFilter = (status: number | undefined) => {
-  //   setParams({ ...params, page: 1, status });
-  // };
-
   const fetchOTPList = async () => {
     try {
       setLoading(true);
-      // Replace with actual API call
-      // const res = await QuanLyTaiKhoanApi.getOTPList(params);
-      // setOtpList(res.data.records);
-      // setTotal(res.data.total);
-
       const res = await QuanLyOTPApi.getOtps(params);
       setOtpList(res.data.records);
       setTotal(res.data.total);
     } catch (error) {
-      console.error('Error fetching OTP list:', error);
+      //
     } finally {
       setLoading(false);
     }
@@ -164,59 +136,42 @@ const index = () => {
 
   return (
     <Container>
-      <DescriptionHeader
-        title="Danh sách OTP"
-        description="Quản lý danh sách OTP"
-      />
+      <div className='h-full flex flex-col gap-2'>
+        <DescriptionHeader title='Danh sách OTP' description='Quản lý danh sách OTP' />
 
-      <div className="bg-white rounded-lg shadow-sm">
-        {/* Search and Filter Section */}
-        <div className="p-4 border-b border-gray-200">
-          <Row gutter={[16, 16]}>
-            <Col xl={8} lg={8} md={12} sm={24} xs={24}>
-              <Search
-                placeholder="Nhập số điện thoại để tìm kiếm..."
-                allowClear
-                onSearch={handleSearch}
-                className="w-full"
-              />
-            </Col>
-            <Col xl={16} lg={16} md={12} sm={24} xs={24}>
-              <div className="flex justify-end">
-                <Button
-                  type="default"
-                  icon={<SyncOutlined />}
-                  onClick={handleRefresh}
-                  loading={loading}
-                >
-                </Button>
-              </div>
-            </Col>
-          </Row>
-        </div>
+        <Row gutter={[16, 16]} className='p-3'>
+          <Col xl={8} lg={8} md={12} sm={24} xs={24}>
+            <Search
+              placeholder='Nhập số điện thoại để tìm kiếm...'
+              allowClear
+              onSearch={handleSearch}
+              className='w-full'
+            />
+          </Col>
+          <Col xl={16} lg={16} md={12} sm={24} xs={24}>
+            <div className='flex justify-end'>
+              <Button type='default' icon={<SyncOutlined />} onClick={handleRefresh} loading={loading} />
+            </div>
+          </Col>
+        </Row>
 
-        {/* Table Section */}
-        <div className="p-4">
-          <TableDynamicHeight
-            columns={columns}
-            dataSource={otpList}
-            loading={loading}
-            rowKey="id"
-            pagination={{
-              current: params.page,
-              pageSize: params.limit,
-              total,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total, range) =>
-                `${range[0]}-${range[1]} của ${total} mục`,
-              onChange: (page, limit) => {
-                setParams({ ...params, page, limit: limit || PAGE_SIZE });
-              }
-            }}
-            scroll={{ x: 1000 }}
-          />
-        </div>
+        <TableDynamicHeight
+          columns={columns}
+          dataSource={otpList}
+          loading={loading}
+          rowKey='id'
+          pagination={{
+            current: params.page,
+            pageSize: params.limit,
+            total,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total, range) => `${range[0]}-${range[1]} của ${total} mục`,
+            onChange: (page, limit) => {
+              setParams({ ...params, page, limit: limit || PAGE_SIZE });
+            }
+          }}
+        />
       </div>
     </Container>
   );

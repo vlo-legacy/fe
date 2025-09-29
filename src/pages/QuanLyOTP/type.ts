@@ -7,7 +7,21 @@ export interface DialogViewProps {
 }
 
 export interface OTPBody {
-  Code: string | interger;
+  Code: string | number;
   ExpiresIn: string;
-  Type: string | interger;
+  Type: string | number;
+}
+
+export interface OTPData {
+  id: string;
+  status: number;
+  type: number;
+  recipient: string;
+  body: string;
+  subject: string;
+  templateType: string;
+  channel: string;
+  sendCount: number;
+  createdAt: string;
+  updatedAt: string;
 }
