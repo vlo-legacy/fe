@@ -106,7 +106,15 @@ const index = () => {
         const status = OTP_STATUS_OPTIONS.find((item) => item.value === value);
         return <Tag color={status?.color}>{status?.label}</Tag>;
       }
-    }
+    },
+    {
+      title: 'Chi tiết trạng thái',
+      dataIndex: 'providerUpdateInfo',
+      render(value, _) {
+        if (!value && !value?.detail) return <span>--</span>;
+        return <span>{value.detail}</span>;
+      }
+    },
   ];
 
   const handleSearch = (value: string) => {
