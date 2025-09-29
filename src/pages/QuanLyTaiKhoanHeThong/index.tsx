@@ -26,6 +26,14 @@ const index = () => {
 
   const columnConfig: TableColumnsType<QuanLyTaiKhoanApi.AccountSystemResponse> = [
     {
+      title: 'STT',
+      render(_, __, index) {
+        return Math.max(0, params.page - 1) * params.limit + index + 1;
+      },
+      align: 'center',
+      width: '50px'
+    },
+    {
       title: 'Tên tài khoản',
       render(_, record) {
         return <TextTooltip>{record.traits.accountName}</TextTooltip>;

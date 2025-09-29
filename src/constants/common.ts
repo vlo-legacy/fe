@@ -268,8 +268,16 @@ export const roleOptions = [
     value: RoleEnums.Admin
   },
   {
-    label: 'Cộng tác viên',
-    value: RoleEnums.Collaborator
+    label: 'Vận hành',
+    value: RoleEnums.Operator
+  },
+  {
+    label: 'Đọc',
+    value: RoleEnums.Reader
+  },
+  {
+    label: 'Marketing',
+    value: RoleEnums.Marketing
   }
 ];
 
