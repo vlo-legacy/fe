@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { useEffect, useState } from 'react';
 import { SearchOutlined, UnlockOutlined } from '@ant-design/icons';
 import { Col, Empty, Popconfirm, Row, TableColumnsType, notification } from 'antd';
@@ -17,7 +18,7 @@ const index = () => {
     phoneNumber: ''
   });
 
-  const columns: TableColumnsType = [
+  const columns: TableColumnsType<SpamOTPInfo> = [
     {
       title: 'STT',
       dataIndex: '',
@@ -257,7 +258,7 @@ const index = () => {
           renderEmptyState()
         ) : (
           <TableDynamicHeight
-            columns={columns}
+            columns={columns as any}
             dataSource={spamInfoList}
             loading={loading}
             rowKey='phoneNumber'
