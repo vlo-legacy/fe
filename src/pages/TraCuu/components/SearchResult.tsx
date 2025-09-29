@@ -1,5 +1,5 @@
 import React from 'react';
-import { EyeOutlined, FlagOutlined } from '@ant-design/icons';
+import { EyeOutlined } from '@ant-design/icons';
 import { Button, Space, Tag } from 'antd';
 import { getClassificationColor, getClassificationText, getPhoneTypeText } from '../helper';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
@@ -92,9 +92,6 @@ const SearchResult: React.FC<SearchResultProps> = ({
         <Space size='small'>
           <Button type='default' size='small' icon={<EyeOutlined />} onClick={() => onViewDetails(record)}>
             Chi tiết
-          </Button>
-          <Button type='default' size='small' icon={<FlagOutlined />} onClick={() => onReport(record)}>
-            Báo cáo
           </Button>
         </Space>
       )

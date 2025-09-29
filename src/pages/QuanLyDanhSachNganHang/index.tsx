@@ -7,8 +7,10 @@ import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms'
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { bankStatusOptions } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
+import { usePermissionCheck } from '@/hooks';
 import { QuanLyNganHangApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
@@ -24,6 +26,7 @@ const index = () => {
   const [banks, setBanks] = useState<QuanLyNganHangApi.Bank[]>([]);
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const [dataEdit, setDataEdit] = useState<QuanLyNganHangApi.Bank>();
+  const { EDIT } = usePermissionCheck();
 
   const columnConfig: TableColumnsType<QuanLyNganHangApi.Bank> = [
     getColumnIndex(params),
@@ -75,10 +78,11 @@ const index = () => {
           <Select
             className='min-w-[155px]'
             options={bankStatusOptions}
+            disabled={!EDIT}
             defaultValue={value}
             allowClear={false}
             suffixIcon={<CaretDownOutlined />}
-            onChange={() => updateStatusBank(record.id)}
+            onChange={() => (EDIT ? updateStatusBank(record.id) : null)}
           />
         );
       },
@@ -89,17 +93,13 @@ const index = () => {
       title: 'Thao tác',
       key: 'action',
       render(_, record) {
-        return TableAction({
-          onViewDetail: () => {
-            handleOpenDialogView(record);
-          },
-          onEdit: () => {
-            handleOpenDialogEdit(record);
-          },
-          onDelete: () => {
-            handleDeleteBank(record.id);
-          }
-        });
+        return (
+          <TableAction
+            onViewDetail={() => handleOpenDialogView(record)}
+            onEdit={() => handleOpenDialogEdit(record)}
+            onDelete={() => handleDeleteBank(record.id)}
+          />
+        );
       },
       align: 'center',
       width: '200px'
@@ -198,7 +198,7 @@ const index = () => {
           title='Quản lý danh sách ngân hàng'
           description='Quản lý thông tin các ngân hàng liên kết'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd} permissionKey={BUTTON_KEY.ADD}>
               Thêm ngân hàng
             </Button>
           }

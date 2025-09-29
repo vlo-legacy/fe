@@ -3,6 +3,7 @@ import { SyncOutlined } from '@ant-design/icons';
 import { Card, Table, TableColumnsType, Tag, Tooltip } from 'antd';
 import { bodyParser, getOtpType } from '../helper';
 import { Button } from '@/components/Atoms';
+import { BUTTON_KEY } from '@/config';
 import { OTP_STATUS_OPTIONS } from '@/constants/common';
 import { QuanLyTaiKhoanApi } from '@/service/API';
 import { GetOtpsParams, OTP } from '@/service/API/QuanLyTaiKhoan/type';
@@ -78,7 +79,7 @@ export default function OptTab({ phoneNumber }: { phoneNumber: string }) {
     <Card
       extra={
         <Tooltip title='Làm mới'>
-          <Button icon={<SyncOutlined />} onClick={fetchOtps} />
+          <Button icon={<SyncOutlined />} onClick={fetchOtps} permissionKey={BUTTON_KEY.VIEW} />
         </Tooltip>
       }
     >

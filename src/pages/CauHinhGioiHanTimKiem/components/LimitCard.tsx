@@ -3,10 +3,19 @@ import { SaveOutlined } from '@ant-design/icons';
 import { Card, Input, Switch, Typography } from 'antd';
 import { LimitCardProps } from '../type';
 import { Button } from '@/components/Atoms';
+import { BUTTON_KEY } from '@/config';
 
 const { Text, Title } = Typography;
 
-const LimitCard = ({ type, onSave, limits, loading, hasLimitChanged, onUpdateLimit }: LimitCardProps) => {
+const LimitCard = ({
+  type,
+  onSave,
+  limits,
+  loading,
+  hasLimitChanged,
+  onUpdateLimit,
+  notPermission = false
+}: LimitCardProps) => {
   const limit = useMemo(() => {
     return limits.find((l) => l.data_type === type.key);
   }, [limits, type.key]);
@@ -52,7 +61,8 @@ const LimitCard = ({ type, onSave, limits, loading, hasLimitChanged, onUpdateLim
               icon={<SaveOutlined />}
               onClick={() => onSave(type.key, limit?.max_per_day || 0)}
               loading={isCardLoading}
-              disabled={!hasLimitChanged(type.key, limit?.max_per_day || 0)}
+              disabled={notPermission || !hasLimitChanged(type.key, limit?.max_per_day || 0)}
+              permissionKey={BUTTON_KEY.EDIT}
             >
               Lưu thay đổi
             </Button>
@@ -80,7 +90,7 @@ const LimitCard = ({ type, onSave, limits, loading, hasLimitChanged, onUpdateLim
                 onUpdateLimit(type.key, -1);
               }
             }}
-            disabled={isCardLoading}
+            disabled={notPermission || isCardLoading}
           />
         </div>
 
@@ -100,7 +110,7 @@ const LimitCard = ({ type, onSave, limits, loading, hasLimitChanged, onUpdateLim
                   max='10000'
                   className='pr-20'
                   placeholder='0'
-                  disabled={isCardLoading || limit?.max_per_day === -1}
+                  disabled={notPermission || isCardLoading || limit?.max_per_day === -1}
                 />
                 <div className='absolute inset-y-0 right-0 flex items-center pr-3'>
                   <span className='text-sm text-gray-500'>requests</span>
@@ -123,7 +133,8 @@ const LimitCard = ({ type, onSave, limits, loading, hasLimitChanged, onUpdateLim
                     size='small'
                     onClick={() => onUpdateLimit(type.key, preset)}
                     type={limit?.max_per_day === preset ? 'primary' : 'default'}
-                    disabled={isCardLoading || limit?.max_per_day === -1}
+                    disabled={notPermission || isCardLoading || limit?.max_per_day === -1}
+                    permissionKey={BUTTON_KEY.EDIT}
                   >
                     {preset}
                   </Button>

@@ -17,5 +17,6 @@ export const BUTTON_KEY = {
   ADD: '_ADD',
   EDIT: '_EDIT',
   DEL: '_DELETE',
-  VIEW: '_VIEW'
+  VIEW: '_VIEW',
+  APPLY: '_APPLY'
 };

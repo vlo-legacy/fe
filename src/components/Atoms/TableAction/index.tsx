@@ -6,20 +6,16 @@
 //   EyeOutlined,
 //   SendOutlined
 // } from '@ant-design/icons';
-import {
-  CopyOutlined,
-  DeleteOutlined,
-  DownCircleOutlined,
-  EditOutlined,
-  EyeOutlined,
-  MenuOutlined
-} from '@ant-design/icons';
+import { useMemo } from 'react';
+import { DeleteOutlined, DownCircleOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Dropdown, MenuProps, Popconfirm, Tooltip } from 'antd';
+import { MenuProps, Popconfirm, Tooltip } from 'antd';
 import { Space } from 'antd/lib';
 import { Button } from '../Button';
 import './styles.less';
-import { isSkipAuth } from '@/utilities/common';
+import { BUTTON_KEY } from '@/config';
+import useAccountLogin from '@/hooks/useAccountLogin';
+import { checkPermission, findMenuKeyByPath, isSkipAuth } from '@/utilities/common';
 
 export interface TableActionProps {
   onViewDetail?: () => void;
@@ -45,37 +41,26 @@ export const TableAction = ({
   onDelete,
   onEdit,
   onDownload,
-  onClone,
   anotherEvent,
   disabled,
   onCreate,
-  titleCreate,
-  menu
+  titleCreate
 }: TableActionProps) => {
-  let roles: any = [];
   const pathName = location?.pathname;
   const skip = isSkipAuth(pathName);
-  let menuKey = '';
-  if (!skip) {
-    // roles = useAppSelector((state) => state[AUTH_MANAGER][CLIEN_ROLES]);
-    // const userMenus: any = useAppSelector((state) => state[AUTH_MANAGER][USER_MENUS]);
-    // menuKey = findMenuKeyByPath(userMenus, location?.pathname);
-  }
+  const { clientRoles, menuOfUsers } = useAccountLogin();
 
-  // const permisionMenu = menu?.map((e: any) => ({
-  //   ...e,
-  //   disabled:
-  //     e?.disabled ||
-  //     (!skip &&
-  //       !checkPermission(
-  //         roles,
-  //         Object.values(BUTTON_KEY).includes(e?.key ?? 'NO_KEY') ? menuKey.concat(e?.key) : e?.key
-  //       ))
-  // }));
-  const permisionMenu = menu?.map((e: any) => ({
-    ...e,
-    disabled: e?.disabled
-  }));
+  const menuKey = findMenuKeyByPath(menuOfUsers, location?.pathname);
+
+  const hasPermission = useMemo(() => {
+    if (clientRoles?.includes('*' as any)) return { hasView: true, hasEdit: true, hasDelete: true, hasAdd: true };
+
+    const hasView = skip || checkPermission(clientRoles || [], menuKey?.concat(BUTTON_KEY.VIEW));
+    const hasEdit = skip || checkPermission(clientRoles || [], menuKey?.concat(BUTTON_KEY.EDIT));
+    const hasDelete = skip || checkPermission(clientRoles || [], menuKey?.concat(BUTTON_KEY.DEL));
+    const hasAdd = skip || checkPermission(clientRoles || [], menuKey?.concat(BUTTON_KEY.ADD));
+    return { hasView, hasEdit, hasDelete, hasAdd };
+  }, [clientRoles, menuKey]);
 
   return (
     <div className='flex justify-center'>
@@ -83,8 +68,10 @@ export const TableAction = ({
         {onCreate && (
           <Tooltip title={titleCreate}>
             <Button
-              disabled={disabled?.create}
-              onClick={onCreate}
+              disabled={disabled?.create || !hasPermission.hasAdd}
+              permissionKey={BUTTON_KEY.ADD}
+              onClick={hasPermission.hasAdd ? onCreate : undefined}
+              title={!hasPermission.hasAdd ? 'Bạn không có quyền thực hiện hành động này' : undefined}
               icon={
                 <FontAwesomeIcon
                   icon={['fas', 'paper-plane']}
@@ -98,17 +85,24 @@ export const TableAction = ({
         )}
         {onViewDetail && (
           <Tooltip title='Chi tiết'>
-            <Button disabled={disabled?.view} onClick={onViewDetail} icon={<EyeOutlined />} />
-          </Tooltip>
-        )}
-        {onClone && (
-          <Tooltip title='Nhân bản'>
-            <Button disabled={disabled?.clone} onClick={onClone} icon={<CopyOutlined />} />
+            <Button
+              disabled={disabled?.view || !hasPermission.hasView}
+              permissionKey={BUTTON_KEY.VIEW}
+              onClick={hasPermission.hasView ? onViewDetail : undefined}
+              title={!hasPermission.hasView ? 'Bạn không có quyền thực hiện hành động này' : undefined}
+              icon={<EyeOutlined />}
+            />
           </Tooltip>
         )}
         {onEdit && (
           <Tooltip title='Cập nhật'>
-            <Button disabled={disabled?.edit} onClick={onEdit} icon={<EditOutlined />} />
+            <Button
+              disabled={disabled?.edit || !hasPermission.hasEdit}
+              permissionKey={BUTTON_KEY.EDIT}
+              onClick={hasPermission.hasEdit ? onEdit : undefined}
+              icon={<EditOutlined />}
+              title={!hasPermission.hasEdit ? 'Bạn không có quyền thực hiện hành động này' : undefined}
+            />
           </Tooltip>
         )}
         {onDownload && (
@@ -116,25 +110,22 @@ export const TableAction = ({
             <Button disabled={disabled?.download} onClick={onDownload} icon={<DownCircleOutlined />} />
           </Tooltip>
         )}
-        {permisionMenu?.length && (
-          <Dropdown
-            menu={{ items: permisionMenu }}
-            trigger={['click']}
-            placement='bottomRight'
-            arrow
-            className='cursor-pointer leading-4'
-          >
-            {/* <Button icon={ */}
-            <MenuOutlined />
-            {/* }></Button> */}
-          </Dropdown>
-        )}
         {anotherEvent}
         {onDelete && (
           <Tooltip title='Xóa'>
             <span className='pop-up-delete'>
-              <Popconfirm title='Xác nhận xóa' description='Bạn có chắc muốn xoá?' onConfirm={onDelete}>
-                <Button disabled={disabled?.delete} icon={<DeleteOutlined />} danger />
+              <Popconfirm
+                title='Xác nhận xóa'
+                description='Bạn có chắc muốn xoá?'
+                onConfirm={hasPermission.hasDelete ? onDelete : undefined}
+              >
+                <Button
+                  disabled={disabled?.delete || !hasPermission.hasDelete}
+                  permissionKey={BUTTON_KEY.DEL}
+                  icon={<DeleteOutlined />}
+                  danger
+                  title={!hasPermission.hasDelete ? 'Bạn không có quyền thực hiện hành động này' : undefined}
+                />
               </Popconfirm>
             </span>
           </Tooltip>

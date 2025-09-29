@@ -13,6 +13,7 @@ import { QuanLyTaiKhoanApi } from '@/service/API';
 import { formatDate } from '@/utilities/date';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
+import { BUTTON_KEY } from '@/config';
 
 const index = () => {
   const [open, setOpen] = useState(false);
@@ -84,12 +85,14 @@ const index = () => {
       title: 'Thao tác',
       key: 'action',
       render(_, record) {
-        return TableAction({
-          onViewDetail: () => {
-            setOpen(true);
-            setData(record);
-          }
-        });
+        return (
+          <TableAction
+            onViewDetail={() => {
+              setOpen(true);
+              setData(record);
+            }}
+          />
+        );
       },
       align: 'center',
       width: '100px'
@@ -127,7 +130,12 @@ const index = () => {
           description='Quản lý tài khoản người dùng trong hệ thống'
           style={{ marginBottom: 0 }}
           extra={
-            <Button type='primary' icon={<UploadOutlined />} onClick={() => setImportDialogOpen(true)}>
+            <Button
+              type='primary'
+              icon={<UploadOutlined />}
+              onClick={() => setImportDialogOpen(true)}
+              permissionKey={BUTTON_KEY.ADD}
+            >
               Import số điện thoại
             </Button>
           }

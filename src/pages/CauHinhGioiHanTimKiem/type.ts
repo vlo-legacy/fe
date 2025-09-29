@@ -17,4 +17,5 @@ export interface LimitCardProps {
   onUpdateLimit: (typeKey: SearchLimitTypeEnums, value: number) => void;
   limits: SearchLimit[];
   loading: Record<string, boolean>;
+  notPermission: boolean;
 }

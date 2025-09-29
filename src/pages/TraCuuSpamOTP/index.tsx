@@ -6,6 +6,7 @@ import Search from 'antd/es/input/Search';
 import { Button, Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { QuanLyTaiKhoanApi, TraCuuSpamOTPApi } from '@/service/API';
 import { SpamOTPInfo } from '@/service/API/TraCuuSpamOTP/type';
 
@@ -70,19 +71,16 @@ const index = () => {
               okText='Xác nhận'
               cancelText='Hủy'
             >
-              <div>
-                {' '}
-                {/* Wrap Button in a div */}
-                <Button
-                  type='primary'
-                  size='small'
-                  icon={<UnlockOutlined />}
-                  className='bg-green-600 hover:bg-green-700 border-green-600 hover:border-green-700'
-                  loading={loading}
-                >
-                  Bỏ chặn
-                </Button>
-              </div>
+              <Button
+                type='primary'
+                size='small'
+                icon={<UnlockOutlined />}
+                className='bg-green-600 hover:bg-green-700 border-green-600 hover:border-green-700'
+                loading={loading}
+                permissionKey={BUTTON_KEY.DEL}
+              >
+                Bỏ chặn
+              </Button>
             </Popconfirm>
           </div>
         );

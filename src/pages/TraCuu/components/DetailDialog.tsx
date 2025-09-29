@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { CloseOutlined, EditOutlined, FlagOutlined, SaveOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Card, Col, Descriptions, Empty, Form, Row, Space, Tag, Typography, message } from 'antd';
+import { Card, Col, Descriptions, Empty, Form, Row, Space, Tag, Typography, message } from 'antd';
 import PhoneAdditionalFields from './PhoneAdditionalFields';
 import PhoneDetailFields from './PhoneDetailFields';
 import TaxAdditionalFields from './TaxAdditionalFields';
 import TaxDetailFields from './TaxDetailFields';
-import { Drawer } from '@/components/Atoms';
+import { Button, Drawer } from '@/components/Atoms';
+import { BUTTON_KEY } from '@/config';
 import { PHONE_TYPE_OPTIONS } from '@/constants/common';
 import { QuanLySpamApi } from '@/service/API';
 import { PhoneReportByPhoneResponse } from '@/service/API/QuanLySpam';
@@ -197,15 +198,27 @@ const DetailDialog: React.FC<DetailDialogProps> = ({ visible, onClose, data, sea
         <div className='flex items-center justify-between'>
           <div className='text-xl tracking-tight font-medium'>Chi tiết tra cứu</div>
           {canEdit && !isEditing ? (
-            <Button type='primary' icon={<EditOutlined />} onClick={handleEdit} size='small'>
+            <Button
+              type='primary'
+              icon={<EditOutlined />}
+              onClick={handleEdit}
+              size='small'
+              permissionKey={BUTTON_KEY.EDIT}
+            >
               Chỉnh sửa
             </Button>
           ) : canEdit && isEditing ? (
             <Space>
-              <Button type='primary' icon={<SaveOutlined />} onClick={handleSave} size='small'>
+              <Button
+                type='primary'
+                icon={<SaveOutlined />}
+                onClick={handleSave}
+                size='small'
+                permissionKey={BUTTON_KEY.EDIT}
+              >
                 Lưu
               </Button>
-              <Button icon={<CloseOutlined />} onClick={handleCancel} size='small'>
+              <Button icon={<CloseOutlined />} onClick={handleCancel} size='small' permissionKey={BUTTON_KEY.EDIT}>
                 Hủy
               </Button>
             </Space>

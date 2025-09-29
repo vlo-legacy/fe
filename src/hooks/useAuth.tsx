@@ -1,6 +1,7 @@
 import { useAppDispatch } from './useAppDispatch';
 import { useAppSelector } from './useAppSelector';
-import { MenuConfigAdmin, MenuConfigCollaborator, MenuDefault } from '@/config';
+import { MenuDefault, roleMenuConfig } from '@/config';
+import { getConfigActionByRole } from '@/config/actionRoles';
 import { LOCAL_STORAGE } from '@/constants/common';
 import { RoleEnums } from '@/constants/enums';
 import { Login, UserApi } from '@/service/API';
@@ -119,17 +120,24 @@ export default function useAuth() {
   };
 
   const _updateOtherInfo = async (identityTraits: Login.KratosIdentity) => {
+    const { menu } = roleMenuConfig.find((item) => item.role === identityTraits.traits?.role) ?? { menu: MenuDefault };
+    const actions = getConfigActionByRole(identityTraits.traits?.role as RoleEnums);
+
     dispatch(
       setUserInfo({
-        userInfo: { ...identityTraits }
+        userInfo: { ...identityTraits },
+        clientRoles: {
+          hasData: true,
+          data: actions
+        },
+        menuOfUsers: getMenuByRole(identityTraits.traits?.role as RoleEnums)
       })
     );
 
     dispatch(
       setUserConfig({
         config: {
-          menuUser:
-            identityTraits.traits?.role === RoleEnums.Admin ? MenuConfigAdmin : MenuConfigCollaborator ?? MenuDefault
+          menuUser: identityTraits.traits?.role ? menu : MenuDefault
         }
       })
     );
@@ -198,6 +206,33 @@ export default function useAuth() {
     } catch (_) {
       //
     }
+  };
+
+  const getMenuByRole = (role: RoleEnums) => {
+    const menuConfig = roleMenuConfig.find((item) => item.role === role)?.menu ?? MenuDefault;
+
+    // Flatten menu để có danh sách tất cả các menu items với URL
+    const flattenMenu = (menu: any[]): any[] => {
+      const result: any[] = [];
+
+      menu.forEach((item) => {
+        if (item.url) {
+          result.push({
+            name: item.name,
+            url: item.url,
+            component: item.component
+          });
+        }
+
+        if (item.children) {
+          result.push(...flattenMenu(item.children));
+        }
+      });
+
+      return result;
+    };
+
+    return flattenMenu(menuConfig);
   };
 
   return {
