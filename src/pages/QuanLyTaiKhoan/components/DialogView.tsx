@@ -7,12 +7,13 @@ import {
   MailOutlined,
   PhoneOutlined
 } from '@ant-design/icons';
-import { Avatar, Button, Card, Col, Divider, Form, Popconfirm, Row, Space, Table, Tag, notification } from 'antd';
+import { Avatar, Card, Col, Divider, Form, Popconfirm, Row, Space, Tag, notification } from 'antd';
 import { DialogViewProps } from '../type';
 import OptTab from './OptTab';
 import ReportTab from './ReportTab';
-import { Drawer } from '@/components/Atoms';
+import { Button, Drawer } from '@/components/Atoms';
 import Tabs from '@/components/Atoms/Tabs';
+import { BUTTON_KEY } from '@/config';
 import { UserStateEnums } from '@/constants/enums';
 import { QuanLyTaiKhoanApi } from '@/service/API';
 import { formatDate } from '@/utilities/date';
@@ -264,13 +265,13 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                     Xóa tài khoản
                   </Button>
                   <Popconfirm
-                    title='Xác nhận bỏ chặn OTP'
-                    description='Bạn có chắc muốn bỏ chặn OTP?'
+                    title='Xác nhận làm mới giới hạn OTP'
+                    description='Bạn có chắc muốn làm mới giới hạn OTP?'
                     placement='bottom'
                     onConfirm={handleUnBlockOTP}
                   >
-                    <Button icon={<FlagOutlined />} type='primary' block>
-                      Bỏ chặn OTP
+                    <Button icon={<FlagOutlined />} type='primary' block permissionKey={BUTTON_KEY.DEL}>
+                      Làm mới giới hạn OTP
                     </Button>
                   </Popconfirm>
                 </Space>

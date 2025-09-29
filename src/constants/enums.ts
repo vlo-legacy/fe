@@ -165,5 +165,8 @@ export enum PhoneTypeEnums {
 
 export enum RoleEnums {
   Admin = 'admin',
-  Collaborator = 'collaborator'
+  Collaborator = 'collaborator',
+  Reader = 'reader',
+  Marketing = 'marketing',
+  Operator = 'operator'
 }

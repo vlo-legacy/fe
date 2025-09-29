@@ -133,7 +133,7 @@ export const MenuConfigAdmin = [
     iconCls: 'BankOutlined',
     children: [
       {
-        name: '01.06.02',
+        name: '01.06.01',
         description: 'Duyệt báo cáo',
         id: nanoid(),
         url: '/quan-ly-tai-khoan-ngan-hang/duyet-bao-cao',
@@ -141,7 +141,7 @@ export const MenuConfigAdmin = [
         component: 'DuyetBaoCaoTaiKhoanNganHang'
       },
       {
-        name: '01.06.03',
+        name: '01.06.02',
         description: 'Danh sách tài khoản',
         id: nanoid(),
         url: '/quan-ly-tai-khoan-ngan-hang/danh-sach-tai-khoan-ngan-hang',
@@ -226,6 +226,10 @@ export const MenuDefault = [
 export const roleMenuConfig = [
   {
     role: RoleEnums.Admin,
+    menu: MenuConfigAdmin
+  },
+  {
+    role: RoleEnums.Reader,
     menu: MenuConfigAdmin
   },
   {

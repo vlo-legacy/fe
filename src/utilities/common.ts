@@ -42,7 +42,7 @@ const findMenuKeyRecursive = (menus: any, path: string) => {
 };
 
 export const isSkipAuth = (path: string) => {
-  return ['/', '/logout'].includes(path);
+  return ['/', '/logout', '/login'].includes(path);
 };
 
 export const convertLatLngArray = (coordinates: LatLng[]): [number, number][] => {

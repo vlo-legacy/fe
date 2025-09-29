@@ -7,6 +7,7 @@ import { OTPData } from './type';
 import { Button, Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { OTP_STATUS_OPTIONS } from '@/constants/common';
 import { QuanLyOTPApi } from '@/service/API';
 import { formatDateTime } from '@/utilities/date';
@@ -150,7 +151,13 @@ const index = () => {
           </Col>
           <Col xl={16} lg={16} md={12} sm={24} xs={24}>
             <div className='flex justify-end'>
-              <Button type='default' icon={<SyncOutlined />} onClick={handleRefresh} loading={loading} />
+              <Button
+                type='default'
+                icon={<SyncOutlined />}
+                onClick={handleRefresh}
+                loading={loading}
+                permissionKey={BUTTON_KEY.VIEW}
+              />
             </div>
           </Col>
         </Row>

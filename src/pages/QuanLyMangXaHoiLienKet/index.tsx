@@ -7,8 +7,10 @@ import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms'
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
+import { usePermissionCheck } from '@/hooks';
 import { QuanLyMangXaHoiApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
@@ -24,6 +26,7 @@ const index = () => {
   const [socialMediaLinks, setSocialMediaLinks] = useState<QuanLyMangXaHoiApi.SocialMediaLink[]>([]);
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const [dataEdit, setDataEdit] = useState<QuanLyMangXaHoiApi.SocialMediaLink>();
+  const { EDIT } = usePermissionCheck();
 
   const columnConfig: TableColumnsType<QuanLyMangXaHoiApi.SocialMediaLink> = [
     getColumnIndex(params),
@@ -52,6 +55,14 @@ const index = () => {
       width: '150px'
     },
     {
+      title: 'Mô tả',
+      dataIndex: 'description',
+      render(value, _) {
+        return <TextTooltip>{value}</TextTooltip>;
+      },
+      align: 'left'
+    },
+    {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
@@ -62,8 +73,9 @@ const index = () => {
             options={statusOptions}
             defaultValue={value}
             allowClear={false}
+            disabled={!EDIT}
             suffixIcon={<CaretDownOutlined />}
-            onChange={() => updateStatusSocialMediaLink(record.id)}
+            onChange={() => (EDIT ? updateStatusSocialMediaLink(record.id) : null)}
           />
         );
       },
@@ -85,17 +97,19 @@ const index = () => {
       title: 'Thao tác',
       key: 'action',
       render(_, record) {
-        return TableAction({
-          onViewDetail: () => {
-            handleOpenDialogView(record);
-          },
-          onEdit: () => {
-            handleOpenDialogEdit(record);
-          },
-          onDelete: () => {
-            handleDeleteSocialMediaLink(record.id);
-          }
-        });
+        return (
+          <TableAction
+            onViewDetail={() => {
+              handleOpenDialogView(record);
+            }}
+            onEdit={() => {
+              handleOpenDialogEdit(record);
+            }}
+            onDelete={() => {
+              handleDeleteSocialMediaLink(record.id);
+            }}
+          />
+        );
       },
       align: 'center',
       width: '200px'
@@ -196,7 +210,7 @@ const index = () => {
           title='Quản lý mạng xã hội liên kết'
           description='Quản lý thông tin các mạng xã hội liên kết'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd} permissionKey={BUTTON_KEY.ADD}>
               Thêm mạng xã hội
             </Button>
           }

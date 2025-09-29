@@ -10,7 +10,6 @@ import {
 import {
   Avatar,
   Badge,
-  Button,
   Card,
   Col,
   Empty,
@@ -25,14 +24,15 @@ import {
   notification
 } from 'antd';
 import { useLabelsManagement } from './hooks/useLabelBankAccount';
-import { Container } from '@/components/Atoms';
+import { Button, Container } from '@/components/Atoms';
+import { BUTTON_KEY } from '@/config';
 import { DEFAULT_PAGE_PARAMS } from '@/constants/common';
+import { usePermissionCheck } from '@/hooks';
 import { QuanLyDuyetBaoCaoTKNHApi } from '@/service/API';
 import { formatDateTime } from '@/utilities/date';
 
 const { Text, Title } = Typography;
 const { TabPane } = Tabs;
-
 const getStatusBadge = (classification: string) => {
   switch (classification) {
     case '0':
@@ -75,6 +75,8 @@ const BankAccountReportsPage: React.FC = () => {
     selectedReport?.id
   );
   const [form] = Form.useForm();
+
+  const { EDIT } = usePermissionCheck();
 
   const handleLabelClick = (label: { value: string; label: string }) => {
     setLabels(label.value);
@@ -374,10 +376,11 @@ const BankAccountReportsPage: React.FC = () => {
 
                         <Button
                           type='primary'
+                          onClick={() => (EDIT ? handleUpdateLabelBankAccountReport() : null)}
                           icon={<SaveOutlined />}
                           className='w-full'
-                          disabled={!selectedLabels}
-                          onClick={handleUpdateLabelBankAccountReport}
+                          disabled={!selectedLabels || !EDIT}
+                          permissionKey={BUTTON_KEY.EDIT}
                         >
                           {loading ? 'Đang lưu...' : 'Lưu thay đổi'}
                         </Button>

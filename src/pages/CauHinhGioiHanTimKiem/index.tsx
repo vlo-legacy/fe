@@ -6,6 +6,7 @@ import { SearchType } from './type';
 import { Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import { SearchLimitTypeEnums } from '@/constants/enums';
+import { usePermissionCheck } from '@/hooks';
 import { GioiHanTimKiemApi } from '@/service/API';
 
 interface SearchLimit {
@@ -17,6 +18,7 @@ const index = () => {
   const [limits, setLimits] = useState<SearchLimit[]>([]);
   const [originalLimits, setOriginalLimits] = useState<SearchLimit[]>([]);
   const [loading, setLoading] = useState<Record<string, boolean>>({});
+  const { EDIT } = usePermissionCheck();
 
   const searchTypes: SearchType[] = [
     {
@@ -151,6 +153,7 @@ const index = () => {
                   limits={limits}
                   loading={loading}
                   type={type}
+                  notPermission={!EDIT}
                 />
               );
             })}

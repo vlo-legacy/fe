@@ -1,4 +1,4 @@
-import { Button } from '@/components/Atoms';
+import { Button } from 'antd';
 import { ActionEnums } from '@/constants/enums';
 
 export const getClassificationText = (classification: string) => {

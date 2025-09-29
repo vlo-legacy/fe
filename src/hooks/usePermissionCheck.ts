@@ -16,8 +16,17 @@ export const usePermissionCheck = (): Permission => {
   const location = useLocation();
   const pathName = location.pathname;
 
-  const skip = ['/', '/logout'].includes(pathName);
+  const skip = ['/', '/logout', '/login'].includes(pathName);
   const roles = useAppSelector((state) => state[AUTH_MANAGER][CLIEN_ROLES]);
+
+  if (roles?.data?.includes('*')) {
+    return {
+      ADD: true,
+      DELETE: true,
+      EDIT: true,
+      VIEW: true
+    };
+  }
 
   let menuKey: string | null = null;
 

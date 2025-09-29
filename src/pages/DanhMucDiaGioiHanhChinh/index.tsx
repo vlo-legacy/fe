@@ -8,6 +8,7 @@ import WardsSearchResult from './components/WardsSearchResult';
 import { useAdministrativeUnitSearch } from './hooks/useAdministrativeUnitSearch';
 import { Button, Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
+import { BUTTON_KEY } from '@/config';
 import { ActionEnums } from '@/constants/enums';
 import { useAsyncEffect } from '@/hooks';
 import { QuanLyDiaGioiHanhChinhApi } from '@/service/API';
@@ -135,7 +136,12 @@ const DanhMucDiaGioiHanhChinh = () => {
           title='Quản lý địa giới hành chính'
           description='Quản lý thông tin các địa giới hành chính (Tỉnh/Thành phố, Xã/Phường)'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={() => handleOpenDialog()}>
+            <Button
+              type='primary'
+              icon={<PlusOutlined />}
+              onClick={() => handleOpenDialog()}
+              permissionKey={BUTTON_KEY.ADD}
+            >
               Thêm đơn vị
             </Button>
           }
@@ -248,12 +254,13 @@ const DanhMucDiaGioiHanhChinh = () => {
                           type='text'
                           size='small'
                           icon={<EditOutlined />}
+                          permissionKey={BUTTON_KEY.EDIT}
                           onClick={() => {
                             setDataEditing(province);
                             setAction(ActionEnums.Edit);
                             setOpenDialog(true);
                           }}
-                        ></Button>
+                        />
                         <Button
                           type='text'
                           size='small'
@@ -264,7 +271,8 @@ const DanhMucDiaGioiHanhChinh = () => {
                               loadProvinces();
                             });
                           }}
-                        ></Button>
+                          permissionKey={BUTTON_KEY.DEL}
+                        />
                       </div>
                     </div>
                     {/* Children Units */}
@@ -289,6 +297,7 @@ const DanhMucDiaGioiHanhChinh = () => {
                                   type='text'
                                   size='small'
                                   icon={<EditOutlined />}
+                                  permissionKey={BUTTON_KEY.EDIT}
                                   onClick={() => {
                                     setDataEditing(ward);
                                     setAction(ActionEnums.Edit);
@@ -300,6 +309,7 @@ const DanhMucDiaGioiHanhChinh = () => {
                                   size='small'
                                   danger
                                   icon={<DeleteOutlined />}
+                                  permissionKey={BUTTON_KEY.DEL}
                                   onClick={() => {
                                     deleteWard(ward.id, () => {
                                       setSearchText(searchText);
