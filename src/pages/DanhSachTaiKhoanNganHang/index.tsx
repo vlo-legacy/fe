@@ -8,6 +8,7 @@ import { getClassificationColor, getClassificationText } from './helper';
 import { Button, Container, TableAction } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { ActionEnums } from '@/constants/enums';
 import { QuanLyDuyetBaoCaoTKNHApi, QuanLyNganHangApi, QuanLyQuocGiaApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
@@ -150,13 +151,15 @@ const index = () => {
       key: 'action',
       width: 150,
       render(_, record) {
-        return TableAction({
-          onViewDetail: () => {
-            setOpen(true);
-            setAction(ActionEnums.View);
-            setDataEdit(record);
-          }
-        });
+        return (
+          <TableAction
+            onViewDetail={() => {
+              setOpen(true);
+              setAction(ActionEnums.View);
+              setDataEdit(record);
+            }}
+          />
+        );
       }
     }
   ];
@@ -168,7 +171,12 @@ const index = () => {
           title='Danh sách tài khoản ngân hàng'
           description='Quản lý thông tin các tài khoản ngân hàng'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogCreate}>
+            <Button
+              type='primary'
+              icon={<PlusOutlined />}
+              onClick={handleOpenDialogCreate}
+              permissionKey={BUTTON_KEY.ADD}
+            >
               Thêm tài khoản
             </Button>
           }

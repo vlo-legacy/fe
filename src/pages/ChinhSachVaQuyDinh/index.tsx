@@ -8,8 +8,10 @@ import SearchForm from './components/SearchForm';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums, PolicyStatusEnums, PolicyTypeEnums } from '@/constants/enums';
+import { usePermissionCheck } from '@/hooks';
 import { ChinhSachQuyDinhApi } from '@/service/API';
 import { Policy } from '@/service/API/ChinhSachQuyDinh';
 import { Content } from '@/service/API/ChinhSachQuyDinh/type';
@@ -25,6 +27,7 @@ const index = () => {
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const [dataDrawer, setDataDrawer] = useState<ChinhSachQuyDinhApi.Policy | null>();
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
+  const { EDIT } = usePermissionCheck();
 
   const onSearch = (keySearch: string) => {
     const { size } = params;
@@ -109,8 +112,9 @@ const index = () => {
             options={POLICY_STATUS_OPTIONS}
             value={value}
             allowClear={false}
+            disabled={!EDIT}
             suffixIcon={<CaretDownOutlined />}
-            onChange={(value) => changeStatusPolicy(record.id, value)}
+            onChange={(value) => (EDIT ? changeStatusPolicy(record.id, value) : null)}
           />
         );
       },
@@ -132,21 +136,23 @@ const index = () => {
       width: 100,
       fixed: 'right',
       render(_, record) {
-        return TableAction({
-          onViewDetail: () => {
-            setDataDrawer(record);
-            setOpenDrawer(true);
-            setAction(ActionEnums.View);
-          },
-          onEdit: () => {
-            setDataDrawer(record);
-            setOpenDrawer(true);
-            setAction(ActionEnums.Edit);
-          },
-          onDelete: () => {
-            handleDeletePolicy(record.id);
-          }
-        });
+        return (
+          <TableAction
+            onViewDetail={() => {
+              setDataDrawer(record);
+              setOpenDrawer(true);
+              setAction(ActionEnums.View);
+            }}
+            onEdit={() => {
+              setDataDrawer(record);
+              setOpenDrawer(true);
+              setAction(ActionEnums.Edit);
+            }}
+            onDelete={() => {
+              handleDeletePolicy(record.id);
+            }}
+          />
+        );
       }
     }
   ];
@@ -218,7 +224,7 @@ const index = () => {
           title='Quản lý chính sách và quy định'
           description='Quản lý thông tin các chính sách và quy định'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={onAdd}>
+            <Button type='primary' icon={<PlusOutlined />} onClick={onAdd} permissionKey={BUTTON_KEY.ADD}>
               Thêm chính sách
             </Button>
           }

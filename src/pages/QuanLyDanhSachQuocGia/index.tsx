@@ -7,8 +7,10 @@ import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms'
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';
+import { usePermissionCheck } from '@/hooks';
 import { QuanLyQuocGiaApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
@@ -24,6 +26,7 @@ const index = () => {
   const [countries, setCountries] = useState<QuanLyQuocGiaApi.Country[]>([]);
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const [dataEdit, setDataEdit] = useState<QuanLyQuocGiaApi.Country>();
+  const { EDIT } = usePermissionCheck();
 
   const columnConfig: TableColumnsType<QuanLyQuocGiaApi.Country> = [
     getColumnIndex(params),
@@ -76,9 +79,10 @@ const index = () => {
             className='min-w-[155px]'
             options={statusOptions}
             defaultValue={value}
+            disabled={!EDIT}
             allowClear={false}
             suffixIcon={<CaretDownOutlined />}
-            onChange={() => updateStatusCountry(record.id)}
+            onChange={() => (EDIT ? updateStatusCountry(record.id) : null)}
           />
         );
       },
@@ -89,17 +93,19 @@ const index = () => {
       title: 'Thao tác',
       key: 'action',
       render(_, record) {
-        return TableAction({
-          onViewDetail: () => {
-            handleOpenDialogView(record);
-          },
-          onEdit: () => {
-            handleOpenDialogEdit(record);
-          },
-          onDelete: () => {
-            handleDeleteCountry(record.id);
-          }
-        });
+        return (
+          <TableAction
+            onViewDetail={() => {
+              handleOpenDialogView(record);
+            }}
+            onEdit={() => {
+              handleOpenDialogEdit(record);
+            }}
+            onDelete={() => {
+              handleDeleteCountry(record.id);
+            }}
+          />
+        );
       },
       align: 'center',
       width: '200px'
@@ -198,7 +204,7 @@ const index = () => {
           title='Quản lý danh sách quốc gia'
           description='Quản lý thông tin các quốc gia'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd} permissionKey={BUTTON_KEY.ADD}>
               Thêm quốc gia
             </Button>
           }

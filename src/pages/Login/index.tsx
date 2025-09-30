@@ -64,7 +64,7 @@ const LoginForm: React.FC = () => {
               <div className='w-20 h-10 flex items-center justify-center'>
                 <div
                   className='w-full bg-cover bg-center'
-                  style={{ 
+                  style={{
                     backgroundImage: 'url(/img/logo_wtext.png)',
                     aspectRatio: '8/3'
                   }}

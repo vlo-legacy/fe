@@ -21,7 +21,9 @@ const StatCard: React.FC<StatCardProps> = ({
       </div>
 
       <div className='flex items-center gap-2 mb-2 mx-2'>
-        <div className='text-4xl font-bold'>{isLoading ? <Skeleton.Input active /> : formatNumber(mainValue)}</div>
+        <div className='text-4xl font-bold'>
+          {isLoading ? <Skeleton.Input size='small' active className='h-5' /> : formatNumber(mainValue)}
+        </div>
 
         {status && (
           <div className={`text-xs font-medium px-1.5 py-0.5 rounded-md ${getStatusBadgeProps(status.type).className}`}>
@@ -46,7 +48,7 @@ const StatCard: React.FC<StatCardProps> = ({
           {breakdown.map((item, index) => (
             <div key={index} className='text-center'>
               <div className='text-base font-semibold'>
-                {isLoading ? <Skeleton.Input active /> : formatNumber(item.value)}
+                {isLoading ? <Skeleton.Input active size='small' /> : formatNumber(item.value)}
               </div>
               <div className='text-xs text-gray-500 truncate'>{item.label}</div>
             </div>

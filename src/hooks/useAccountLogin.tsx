@@ -15,13 +15,18 @@ export default function useAccountLogin() {
   const userState = useAppSelector<UserState>((state) => state[AUTH_MANAGER]);
   const currentUser = userState?.userInfo;
   const menuSidebar = userState?.config?.menuUser;
+  const clientRoles = userState?.clientRoles?.data;
+  const menuOfUsers = userState?.menuOfUsers;
+
   const currentMenu = useMemo(() => {
     return generateRoutes(menuSidebar ?? MenuDefault);
   }, [menuSidebar]);
 
   return {
     currentUser,
-    currentMenu
+    currentMenu,
+    clientRoles,
+    menuOfUsers
   };
 }
 

@@ -1,4 +1,4 @@
-import { Button } from '@/components/Atoms';
+import { Button } from 'antd';
 import { ActionAdministrativeUnitEnums, ActionEnums } from '@/constants/enums';
 import { QuanLyDiaGioiHanhChinhApi } from '@/service/API';
 

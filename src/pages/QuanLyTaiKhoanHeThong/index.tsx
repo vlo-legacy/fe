@@ -5,6 +5,7 @@ import DialogUpdate from './components/DialogUpdate';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { SYSTEM_ACCOUNT_STATE_OPTIONS } from '@/constants/common';
 import { ActionEnums, RoleEnums, UserStateEnums } from '@/constants/enums';
 import { QuanLyTaiKhoanApi } from '@/service/API';
@@ -24,6 +25,14 @@ const index = () => {
   const [action, setAction] = useState<ActionEnums>(ActionEnums.Add);
 
   const columnConfig: TableColumnsType<QuanLyTaiKhoanApi.AccountSystemResponse> = [
+    {
+      title: 'STT',
+      render(_, __, index) {
+        return Math.max(0, params.page - 1) * params.limit + index + 1;
+      },
+      align: 'center',
+      width: '50px'
+    },
     {
       title: 'Tên tài khoản',
       render(_, record) {
@@ -78,13 +87,15 @@ const index = () => {
       title: 'Thao tác',
       key: 'action',
       render(_, record) {
-        return TableAction({
-          onEdit: () => {
-            setOpen(true);
-            setData(record);
-            setAction(ActionEnums.Edit);
-          }
-        });
+        return (
+          <TableAction
+            onEdit={() => {
+              setOpen(true);
+              setData(record);
+              setAction(ActionEnums.Edit);
+            }}
+          />
+        );
       },
       align: 'center',
       width: '100px'
@@ -134,7 +145,7 @@ const index = () => {
           description='Quản lý tài khoản hệ thống'
           style={{ marginBottom: 0 }}
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd} permissionKey={BUTTON_KEY.ADD}>
               Thêm mới tài khoản
             </Button>
           }

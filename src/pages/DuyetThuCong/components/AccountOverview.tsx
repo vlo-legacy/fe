@@ -5,6 +5,8 @@ import { getBlockLevel, isHighRisk } from '../helper';
 import { useLabelsManagement } from '../hooks';
 import { AccountDetail } from '../types';
 import { Button, Input, Textarea } from '@/components/Atoms';
+import { BUTTON_KEY } from '@/config';
+import { usePermissionCheck } from '@/hooks';
 import { QuanLySpamApi } from '@/service/API';
 
 const { Text } = Typography;
@@ -30,6 +32,7 @@ const AccountOverview: React.FC<AccountOverviewProps> = ({
   const { selectedLabels, availableLabels, setLabels } = useLabelsManagement(selectedAccount?.label);
   const [isChanged, setIsChanged] = useState(false);
   const [form] = Form.useForm();
+  const { EDIT } = usePermissionCheck();
 
   const handleLabelClick = (label: { value: string; label: string }) => {
     setLabels(label.value);
@@ -80,12 +83,17 @@ const AccountOverview: React.FC<AccountOverviewProps> = ({
             size='small'
             icon={<SyncOutlined />}
             onClick={() => onManualCalculateScore(selectedAccount.phone)}
+            permissionKey={BUTTON_KEY.EDIT}
           >
             Tính toán thủ công
           </Button>
         </Space>
       }
-      extra={isChanged && <Button icon={<SyncOutlined />} onClick={onRefresh} type='primary' />}
+      extra={
+        isChanged && (
+          <Button icon={<SyncOutlined />} onClick={onRefresh} type='primary' permissionKey={BUTTON_KEY.EDIT} />
+        )
+      }
     >
       <Form
         form={form}
@@ -177,11 +185,12 @@ const AccountOverview: React.FC<AccountOverviewProps> = ({
 
           <Button
             type='primary'
-            onClick={onSave}
+            onClick={() => (EDIT ? onSave() : null)}
             loading={isLoading}
             icon={<SaveOutlined />}
             className='w-full'
-            disabled={!selectedLabels}
+            disabled={!selectedLabels || !EDIT}
+            permissionKey={BUTTON_KEY.EDIT}
           >
             {isLoading ? 'Đang lưu...' : 'Lưu thay đổi'}
           </Button>

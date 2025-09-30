@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { Col, Form, Row, Tabs, notification } from 'antd';
+import { Button, Col, Form, Row, Tabs, notification } from 'antd';
 import { omit } from 'lodash';
 import { getFooterDrawer, getTitleDrawer } from '../helper';
 import { ContentRef, DrawerChinhSachProps } from '../type';
-import { Button, Drawer, Input, Select } from '@/components/Atoms';
+import { Drawer, Input, Select } from '@/components/Atoms';
 import CKEditor from '@/components/Atoms/CKEditor';
 import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
 import { ActionEnums } from '@/constants/enums';

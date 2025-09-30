@@ -6,8 +6,10 @@ import DialogQLMoiQuanHe from './components/DialogQLMoiQuanHe';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { statusOptions } from '@/constants/common';
 import { ActionEnums, StatusEnums } from '@/constants/enums';
+import { usePermissionCheck } from '@/hooks';
 import { QuanLyMoiQuanHeGiaDinhApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
@@ -23,6 +25,7 @@ const index = () => {
   const [relationships, setRelationships] = useState<QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship[]>([]);
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const [dataEdit, setDataEdit] = useState<QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship>();
+  const { EDIT } = usePermissionCheck();
 
   const columnConfig: TableColumnsType<QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship> = [
     getColumnIndex(params),
@@ -62,8 +65,9 @@ const index = () => {
             options={statusOptions}
             defaultValue={value}
             allowClear={false}
+            disabled={!EDIT}
             suffixIcon={<CaretDownOutlined />}
-            onChange={() => updateStatusFamilyRelationship(record.id)}
+            onChange={() => (EDIT ? updateStatusFamilyRelationship(record.id) : null)}
           />
         );
       },
@@ -85,17 +89,19 @@ const index = () => {
       title: 'Thao tác',
       key: 'action',
       render(_, record) {
-        return TableAction({
-          onViewDetail: () => {
-            handleOpenDialogView(record);
-          },
-          onEdit: () => {
-            handleOpenDialogEdit(record);
-          },
-          onDelete: () => {
-            handleDeleteFamilyRelationship(record.id);
-          }
-        });
+        return (
+          <TableAction
+            onViewDetail={() => {
+              handleOpenDialogView(record);
+            }}
+            onEdit={() => {
+              handleOpenDialogEdit(record);
+            }}
+            onDelete={() => {
+              handleDeleteFamilyRelationship(record.id);
+            }}
+          />
+        );
       },
       align: 'center',
       width: '200px'
@@ -196,7 +202,7 @@ const index = () => {
           title='Quản lý mối quan hệ gia đình'
           description='Quản lý thông tin các mối quan hệ gia đình'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd}>
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleOpenDialogAdd} permissionKey={BUTTON_KEY.ADD}>
               Thêm mối quan hệ
             </Button>
           }

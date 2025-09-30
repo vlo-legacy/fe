@@ -8,6 +8,7 @@ import { Container, TableAction, TextTooltip } from '@/components/Atoms';
 import { Button } from '@/components/Atoms/Button';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { ActionEnums } from '@/constants/enums';
 import { TemplateApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
@@ -157,7 +158,7 @@ const QuanLyTemplate: React.FC = () => {
           title='Template thông báo'
           description='Quản lý thông tin các template thông báo'
           extra={
-            <Button type='primary' icon={<PlusOutlined />} onClick={handleAdd}>
+            <Button type='primary' icon={<PlusOutlined />} onClick={handleAdd} permissionKey={BUTTON_KEY.ADD}>
               Thêm template
             </Button>
           }
