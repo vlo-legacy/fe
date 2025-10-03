@@ -15,7 +15,16 @@ const DialogTemplateMessage: React.FC<DialogTemplateMessageProps> = ({ action, o
 
   const handleSubmit = () => {
     form.validateFields().then((values) => {
-      onOk(values);
+      const payload = {
+        ...values,
+        badge: 1
+      };
+
+      if (action === ActionEnums.Edit) {
+        payload.id = editData?.id;
+      }
+
+      onOk(payload);
     });
   };
 
@@ -50,7 +59,15 @@ const DialogTemplateMessage: React.FC<DialogTemplateMessageProps> = ({ action, o
             />
           </Col>
           <Col span={12}>
-            <Input label='Badge' name='badge' type='number' disabled />
+            <Select
+              label='Ngôn ngữ'
+              name='language'
+              required
+              options={[
+                { label: 'Tiếng Việt', value: 'VI' },
+                { label: 'Tiếng Anh', value: 'EN' }
+              ]}
+            />
           </Col>
           <Col span={24}>
             <Input label='Tiêu đề' name='title' required placeholder='Nhập tiêu đề thông báo' />
