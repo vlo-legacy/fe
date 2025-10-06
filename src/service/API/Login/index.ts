@@ -1,6 +1,7 @@
 import { KratosIdentity, KratosSessionFlow, KratosSessionToken, KratosSessionWhoami, LoginRequest } from './type';
 import { WebHttpBase, kratosHttp, kratosHttpNonAuth } from '@/service';
 import { getSessionStoreFlow } from '@/utilities/sessionStorage';
+import { getAuthenticator } from '@/utilities/localStorage';
 
 export const APP_CODE = `${import.meta.env.VITE_APP_CODE}`;
 
@@ -60,3 +61,38 @@ export const getSessionWhoami = () => {
     url: `/sessions/whoami`
   });
 };
+
+export const getSessionFlowAAL2 = () => {
+  const token = getAuthenticator()
+  return kratosHttp.get<KratosSessionFlow>({
+    url: '/self-service/login/api',
+    params: {
+      aal: 'aal2',
+      refresh: true
+    },
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+};
+
+export const submitTOTPVerification = (flowId: string, data: any) => {
+  const token = getAuthenticator()
+  return kratosHttp.post<any>({
+    url: `/self-service/login?flow=${flowId}`,
+    data,
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+}
+
+export const logout = () => {
+  const token = getAuthenticator()
+  return kratosHttp.delete<any>({
+    url: `/self-service/logout/api`,
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+}

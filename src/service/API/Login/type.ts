@@ -24,18 +24,26 @@ export interface KratosSessionToken {
 export interface KratosSessionWhoami {
   id: string;
   active: boolean;
-  identity?: KratosIdentity;
   expires_at: string;
-  tokenized: string;
+  authenticated_at: string;
+  authenticator_assurance_level: string;
+  authentication_methods: AuthenticationMethod[];
+  issued_at: string;
+  identity: KratosIdentity;
+  devices: Device[];
 }
 
 export interface KratosIdentity {
-  id?: string;
-  state?: string;
-  state_changed_at?: string;
-  traits?: KratosIdentityTraits;
-  created_at?: string;
+  id: string;
+  schema_id: string;
+  schema_url: string;
+  state: string;
+  state_changed_at: string;
+  traits: KratosIdentityTraits;
+  metadata_public: any;
+  created_at: string;
   updated_at: string;
+  organization_id: string | null;
 }
 
 export interface KratosIdentityTraits {
@@ -43,4 +51,17 @@ export interface KratosIdentityTraits {
   phoneNumber: string;
   accountName: string;
   role: RoleEnums;
+}
+
+export interface Device {
+  id: string;
+  ip_address: string;
+  user_agent: string;
+  location: string;
+}
+
+export interface AuthenticationMethod {
+  method: string;
+  aal: string;
+  completed_at: string;
 }

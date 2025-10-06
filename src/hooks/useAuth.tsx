@@ -9,7 +9,7 @@ import { setUserConfig, setUserInfo } from '@/store/slices/auth';
 import { loadingStore, startAuthLoading, stopAuthLoading } from '@/store/slices/loading';
 import { getRemainWorkingTimes, logout, logoutExpired } from '@/utilities/auth';
 import { isDev } from '@/utilities/env';
-import { getAuthenticator, getUserInfo, setStorageByName, setUserInfoStore } from '@/utilities/localStorage';
+import { getAuthenticator, getUserInfo, setStorageByName, setUserInfoStore, setSessionInfoStore } from '@/utilities/localStorage';
 import { checkExpiredSessionFlow, getSessionStoreFlow, setSessionFlow } from '@/utilities/sessionStorage';
 
 type AttributeType = {
@@ -100,15 +100,41 @@ export default function useAuth() {
       return;
     }
 
+    if (window.location.pathname === '/totp-verification') {
+      return;
+    }
+
     try {
       const res = await Login.getSessionWhoami();
       if (res && res?.identity) {
         setUserInfoStore(res?.identity);
+        setSessionInfoStore(res);
         _updateOtherInfo(res.identity);
         setStorageByName(LOCAL_STORAGE.EXPIRES_AT, res?.expires_at);
       }
-    } catch (_) {
-      //
+    } catch (error: any) {
+      // Handle AAL2 required error
+      if (error?.response?.status === 403 && 
+          error?.response?.data?.error?.id === 'session_aal2_required') {
+        
+      // Redirect to TOTP verification page
+      // Don't logout completely, just redirect for 2FA
+      // Only redirect if not already on TOTP verification page
+      if (window.location.pathname !== '/totp-verification') {
+        window.location.href = '/totp-verification';
+      }
+        return;
+      }
+      
+      // Handle other authentication errors
+      if (error?.response?.status === 401) {
+        console.log('Session expired, logging out');
+        logout();
+        return;
+      }
+      
+      // Log other errors but don't take action
+      console.error('Error getting user info:', error);
     }
   }
 

@@ -20,7 +20,8 @@ export const componentMap: { [x: string]: any } = {
   DuyetBaoCaoTaiKhoanNganHang: lazy(() => import('../pages/DuyetBaoCaoTaiKhoanNganHang')),
   QuanLyTaiKhoanHeThong: lazy(() => import('../pages/QuanLyTaiKhoanHeThong')),
   QuanLyOTP: lazy(() => import('../pages/QuanLyOTP')),
-  TraCuuSpamOTP: lazy(() => import('../pages/TraCuuSpamOTP'))
+  TraCuuSpamOTP: lazy(() => import('../pages/TraCuuSpamOTP')),
+  MFASettings: lazy(() => import('../pages/MFASettings'))
 };
 
 export const extraMenu: MenuItem[] = [];

@@ -17,3 +17,4 @@ export * as QuanLySpamApi from './QuanLySpam';
 export * as QuanLyDuyetBaoCaoTKNHApi from './QuanLyDuyetBaoCaoTaiKhoanNganHang';
 export * as QuanLyOTPApi from './QuanLyOTP';
 export * as TraCuuSpamOTPApi from './TraCuuSpamOTP';
+export * as KratosSettingApi from './KratosSetting';
