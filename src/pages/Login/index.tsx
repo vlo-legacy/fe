@@ -129,7 +129,7 @@ const LoginForm: React.FC = () => {
               className='w-full h-12 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]'
             >
               <SafetyOutlined style={{ fontSize: 24 }} />
-              Đăng Nhập Ngay
+              Đăng Nhập Ngay 
             </Button>
 
             {/* Support Section */}

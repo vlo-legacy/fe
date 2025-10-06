@@ -5,7 +5,8 @@ import {
   LockOutlined,
   LogoutOutlined,
   SettingOutlined,
-  UserOutlined
+  UserOutlined,
+  SafetyOutlined
 } from '@ant-design/icons';
 import Avatar from 'antd/es/avatar';
 import Breadcrumb from 'antd/es/breadcrumb';
@@ -74,6 +75,15 @@ const Breadcumbs: React.FC = () => {
     },
     {
       key: '3',
+      type: 'item',
+      label: 'Cài đặt MFA TOTP',
+      onClick: () => {
+        navigate('/mfa-totp-settings');
+      },
+      icon: <SafetyOutlined />
+    },
+    {
+      key: '4',
       type: 'item',
       label: 'Đăng xuất',
       icon: <LogoutOutlined />,

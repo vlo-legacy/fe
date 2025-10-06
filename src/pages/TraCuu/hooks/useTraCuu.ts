@@ -103,8 +103,7 @@ export const useTraCuu = () => {
           setPageSize(pageSizeFromResponse);
         }
       } catch (error) {
-        console.error('Search error:', error);
-        message.error('Có lỗi xảy ra khi tìm kiếm. Vui lòng thử lại.');
+        //
       } finally {
         setIsLoading(false);
       }
@@ -117,8 +116,7 @@ export const useTraCuu = () => {
       const result = await getPhoneNumberDetail(id);
       return result;
     } catch (error) {
-      console.error('Get detail error:', error);
-      message.error('Có lỗi xảy ra khi tải chi tiết. Vui lòng thử lại.');
+      //
       return null;
     }
   }, []);

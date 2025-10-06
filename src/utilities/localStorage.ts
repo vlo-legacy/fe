@@ -44,6 +44,15 @@ export const setUserInfoStore = (value: Login.KratosIdentity) => {
   setStorageByName(LOCAL_STORAGE.USER_INFO, JSON.stringify(value));
 };
 
+export const setSessionInfoStore = (value: Login.KratosSessionWhoami) => {
+  setStorageByName(LOCAL_STORAGE.SESSION_INFO, JSON.stringify(value));
+}
+
+export const getSessionInfoStore = (): Login.KratosSessionWhoami | null => {
+  const sessionInfo: any = window.localStorage.getItem(LOCAL_STORAGE.SESSION_INFO);
+  return sessionInfo ? JSON.parse(sessionInfo) : null;
+}
+
 export const clearUserInfo = () => {
   removeStorageByName(LOCAL_STORAGE.USER_INFO);
 };

@@ -48,6 +48,9 @@ const defaultConfig: HttpRequestConfig = {
     serialize: stringify as unknown as CustomParamsSerializer
   },
   transformResponseHook: (res, options) => {
+    if(!res) {
+      return;
+    }
     const { isTransformResponse, isReturnNativeResponse } = options;
 
     // Whether to return the original response header For example: use this attribute when you need to get the response header
