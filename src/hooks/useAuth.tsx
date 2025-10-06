@@ -7,7 +7,7 @@ import { RoleEnums } from '@/constants/enums';
 import { Login, UserApi } from '@/service/API';
 import { setUserConfig, setUserInfo } from '@/store/slices/auth';
 import { loadingStore, startAuthLoading, stopAuthLoading } from '@/store/slices/loading';
-import { getRemainWorkingTimes, logout, logoutExpired } from '@/utilities/auth';
+import { getRemainWorkingTimes, logout } from '@/utilities/auth';
 import { isDev } from '@/utilities/env';
 import { getAuthenticator, getUserInfo, setStorageByName, setUserInfoStore, setSessionInfoStore } from '@/utilities/localStorage';
 import { checkExpiredSessionFlow, getSessionStoreFlow, setSessionFlow } from '@/utilities/sessionStorage';
@@ -49,7 +49,6 @@ export default function useAuth() {
 
     if (!sessionFlow) {
       await _getSessionFlow();
-      logoutExpired();
       return;
     }
 
