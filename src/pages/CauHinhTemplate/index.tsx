@@ -53,11 +53,11 @@ const columns = (
     width: 150
   },
   {
-    title: 'Badge',
-    dataIndex: 'badge',
-    key: 'badge',
+    title: 'Ngôn ngữ',
+    dataIndex: 'language',
+    key: 'language',
     align: 'center',
-    render: (badge: string) => <span>{badge}</span>,
+    render: (language: string) => <Tag color='blue'>{language}</Tag>,
     width: 100
   },
   {
@@ -147,6 +147,11 @@ const QuanLyTemplate: React.FC = () => {
     }
   };
 
+  const handleClose = () => {
+    setModalVisible(false);
+    setEditing(null);
+  };
+
   useEffect(() => {
     fetchData();
   }, [params]);
@@ -185,7 +190,7 @@ const QuanLyTemplate: React.FC = () => {
 
       <DialogTemplateMessage
         visible={modalVisible}
-        onClose={() => setModalVisible(false)}
+        onClose={handleClose}
         onOk={handleOk}
         action={actionDialog}
         editData={editing}

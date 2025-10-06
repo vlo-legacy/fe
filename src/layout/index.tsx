@@ -24,13 +24,15 @@ import NotFound from '@/pages/404';
 import LoginForm from '@/pages/Login';
 import ForgotPassword from '@/pages/Login/ForgotPassword';
 import { bottomMenu, extraMenu } from '@/routes';
+import MFASettings from '@/pages/MFASettings';
+import TOTPVerification from '@/pages/TOTPVerification';
 
 const contextPath = import.meta.env.VITE_CONTEXT_PATH || '/';
 // Định nghĩa kiểu dữ liệu cho tham số children là ReactNode
 
 // Đệ quy map routes từ MenuConfig
 const generateRouteComponents = (items: MenuItem[], parentPath = ''): JSX.Element[] => {
-  return items.flatMap((item) => {
+  const routes = items.flatMap((item) => {
     const fullPath = item.key.startsWith('/') ? item.key : `${parentPath}/${item.key}`.replace(/\/+/g, '/');
 
     if (item.children?.length) {
@@ -48,6 +50,22 @@ const generateRouteComponents = (items: MenuItem[], parentPath = ''): JSX.Elemen
       []
     );
   });
+
+  // Thêm route MFA Settings ẩn (không thuộc menu system)
+  const mfaRoute = (
+    <Route
+      key="/mfa-totp-settings"
+      path="/mfa-totp-settings"
+      element={
+        <Suspense fallback={<LoadComponentFallback />}>
+          <MFASettings />
+        </Suspense>
+      }
+      errorElement={<NotFound />}
+    />
+  );
+
+  return [...routes, mfaRoute];
 };
 
 const { Content } = Layout;
@@ -64,6 +82,17 @@ const FallbackRouter = () => {
               <LoginForm />
             </Suspense>
           </PublicRoute>
+        }
+        errorElement={<NotFound />}
+      />
+
+      {/* TOTP Verification - NOT wrapped in PublicRoute */}
+      <Route
+        path='/totp-verification'
+        element={
+          <Suspense fallback={<LoadComponentFallback />}>
+            <TOTPVerification />
+          </Suspense>
         }
         errorElement={<NotFound />}
       />
@@ -89,16 +118,7 @@ const FallbackRouter = () => {
         errorElement={<NotFound />}
       />
 
-      <Route
-        path='/trang-chu'
-        element={
-          <PublicRoute>
-            <LoadComponentFallback />
-          </PublicRoute>
-        }
-      />
-
-      <Route path='*' element={<NotFound notFound />} />
+      <Route path='*' element={<NotFound />} />
     </Route>
   );
 };

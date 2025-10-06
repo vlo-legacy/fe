@@ -19,7 +19,8 @@ export const LOCAL_STORAGE = {
   USER_INFO: 'userInfo',
   SESSION_FLOW: 'sessionFlow',
   SESSION_FLOW_EXPIRES_IN: 'sessionFlowExpiresIn',
-  SESSION_TOKEN: 'sessionToken'
+  SESSION_TOKEN: 'sessionToken',
+  SESSION_INFO: 'sessionInfo'
 };
 
 export const MINIO_ROOT_PATH = import.meta.env.VITE_MINIO_API_URL;
