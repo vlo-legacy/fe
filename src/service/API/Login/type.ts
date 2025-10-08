@@ -3,10 +3,54 @@ import { RoleEnums } from "@/constants/enums";
 export interface KratosSessionFlow {
   id: string;
   expires_at: string;
-  identity_id: string;
-  identity_data: any;
+  identity_id?: string;
+  identity_data?: any;
   created_at: string;
   updated_at: string;
+  // Add missing properties from the JSON
+  organization_id: string | null;
+  type: string;
+  issued_at: string;
+  request_url: string;
+  ui: KratosUI;
+  refresh: boolean;
+  requested_aal: string;
+  state: string;
+}
+
+export interface KratosUI {
+  action: string;
+  method: string;
+  nodes: KratosNode[];
+}
+
+export interface KratosNode {
+  type: string;
+  group: string;
+  attributes: KratosNodeAttributes;
+  messages: any[];
+  meta: KratosNodeMeta;
+}
+
+export interface KratosNodeMeta {
+  label?: {
+    id: number;
+    text: string;
+    type: string;
+    context?: {
+      title: string;
+    };
+  };
+}
+
+export interface KratosNodeAttributes {
+  name: string;
+  type: string;
+  value?: string;
+  required?: boolean;
+  disabled: boolean;
+  node_type: string;
+  autocomplete?: string;
 }
 
 export interface LoginRequest {

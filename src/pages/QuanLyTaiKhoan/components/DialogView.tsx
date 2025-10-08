@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   CalendarOutlined,
+  CloseSquareOutlined,
   EnvironmentOutlined,
   FlagOutlined,
   MailOutlined,
@@ -58,7 +59,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
   };
 
   const handleVerifyAccount = () => {
-    if (data?.id && !isVerified) {
+    if (data?.id) {
       fetchVerifyAccount(data.id);
     }
   };
@@ -88,13 +89,16 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
   async function fetchVerifyAccount(id: string) {
     try {
       setLoading(true);
-      await QuanLyTaiKhoanApi.verifyAccount(id);
+      const res = await QuanLyTaiKhoanApi.verifyAccount(id);
+      if (res) {
+        setIsVerified(res.data);
+      }
+
       notification.success({
-        message: 'Đã xác thực tài khoản thành công'
+        message: res.data ? 'Đã xác thực tài khoản thành công' : 'Đã hủy xác thực tài khoản thành công'
       });
-      setIsVerified(true);
     } catch (error) {
-      //
+      console.log(error);
     } finally {
       setLoading(false);
     }
@@ -307,12 +311,12 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                     onConfirm={handleVerifyAccount}
                   >
                     <Button
-                      icon={<SafetyCertificateOutlined />}
+                      icon={isVerified ? <CloseSquareOutlined /> : <SafetyCertificateOutlined />}
                       block
-                      disabled={isVerified}
+                      danger={isVerified}
                       permissionKey={BUTTON_KEY.DEL}
                     >
-                      Xác thực tài khoản
+                      {isVerified ? 'Hủy xác thực' : 'Xác thực tài khoản'}
                     </Button>
                   </Popconfirm>
                   <Popconfirm

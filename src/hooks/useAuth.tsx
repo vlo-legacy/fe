@@ -44,16 +44,13 @@ export default function useAuth() {
   const { authLoading } = useAppSelector<any>(loadingStore);
 
   const initSessionFlow = async () => {
-    const sessionFlow = getSessionStoreFlow();
     const token = getAuthenticator();
-
-    if (!sessionFlow) {
+    if (!token) {
       await _getSessionFlow();
+      if( window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
       return;
-    }
-
-    if (!!checkExpiredSessionFlow() && !token) {
-      await _getSessionFlow();
     }
   };
 

@@ -29,11 +29,11 @@ const LoginForm: React.FC = () => {
         transient_payload: ''
       };
 
-      getSesstionToken(loginRequest);
+      login(loginRequest);
     });
   };
 
-  async function getSesstionToken(params: Login.LoginRequest) {
+  async function login(params: Login.LoginRequest) {
     try {
       setLoading(true);
       const res = await Login.getSessionToken(params);
