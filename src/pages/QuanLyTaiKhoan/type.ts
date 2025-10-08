@@ -2,7 +2,7 @@ import { QuanLyTaiKhoanApi } from '@/service/API';
 
 export interface DialogViewProps {
   open: boolean;
-  close: () => void;
+  close: (isReload?: boolean) => void;
   data?: QuanLyTaiKhoanApi.Customer;
 }
 

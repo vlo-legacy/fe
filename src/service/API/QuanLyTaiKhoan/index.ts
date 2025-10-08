@@ -85,3 +85,9 @@ export const unbanOTP = (phoneNumber: string) => {
     url: `/ory-admin/${phoneNumber}/otps:unblock`
   });
 };
+
+export const verifyAccount = (id: string) => {
+  return userHttp.patch<Service.Response<boolean>>({
+    url: `/v1/users/verify/${id}`
+  });
+};
