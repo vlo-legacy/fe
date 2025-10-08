@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CalendarOutlined,
-  DeleteOutlined,
   EnvironmentOutlined,
   FlagOutlined,
   MailOutlined,
-  PhoneOutlined
+  PhoneOutlined,
+  SafetyCertificateOutlined
 } from '@ant-design/icons';
-import { Avatar, Card, Col, Divider, Form, Popconfirm, Row, Space, Tag, notification } from 'antd';
+import { Avatar, Card, Col, Divider, Form, Popconfirm, Row, Space, Tag, Tooltip, notification } from 'antd';
 import { DialogViewProps } from '../type';
 import OptTab from './OptTab';
 import ReportTab from './ReportTab';
@@ -21,11 +21,18 @@ import { formatDate } from '@/utilities/date';
 const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
 
   const handleClose = () => {
     form.resetFields();
-    close();
+    close(isVerified !== data?.verified);
   };
+
+  useEffect(() => {
+    if (data && open) {
+      setIsVerified(data.verified);
+    }
+  }, [data, open]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -36,8 +43,24 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
     }
   };
 
+  const getVerifiedBadge = (verified: boolean | undefined) => {
+    return (
+      verified && (
+        <Tooltip title='Đã xác thực'>
+          <SafetyCertificateOutlined className='text-blue-500' />
+        </Tooltip>
+      )
+    );
+  };
+
   const handleUnBlockOTP = () => {
     fetchUnBlockByNumber();
+  };
+
+  const handleVerifyAccount = () => {
+    if (data?.id && !isVerified) {
+      fetchVerifyAccount(data.id);
+    }
   };
 
   async function fetchUnBlockByNumber() {
@@ -57,6 +80,21 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
       });
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function fetchVerifyAccount(id: string) {
+    try {
+      setLoading(true);
+      await QuanLyTaiKhoanApi.verifyAccount(id);
+      notification.success({
+        message: 'Đã xác thực tài khoản thành công'
+      });
+      setIsVerified(true);
+    } catch (error) {
+      //
     } finally {
       setLoading(false);
     }
@@ -82,6 +120,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                 <div className='flex-1'>
                   <div className='flex items-center gap-3 mb-2'>
                     <h3 className='text-xl font-semibold'>{data?.fullName || 'Chưa cập nhật'}</h3>
+                    {getVerifiedBadge(isVerified)}
                     {getStatusBadge(data?.status || '')}
                   </div>
                   <Row gutter={[16, 16]} className='mt-4'>
@@ -261,9 +300,21 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
             <Space direction='vertical' size={16} className='w-full'>
               <Card title='Hành động quản lý' className='flex flex-col gap-4'>
                 <Space direction='vertical' size={8} className='w-full'>
-                  <Button icon={<DeleteOutlined />} danger block disabled>
-                    Xóa tài khoản
-                  </Button>
+                  <Popconfirm
+                    title='Xác nhận xác thực tài khoản'
+                    description='Bạn có chắc muốn xác thực tài khoản?'
+                    placement='bottom'
+                    onConfirm={handleVerifyAccount}
+                  >
+                    <Button
+                      icon={<SafetyCertificateOutlined />}
+                      block
+                      disabled={isVerified}
+                      permissionKey={BUTTON_KEY.DEL}
+                    >
+                      Xác thực tài khoản
+                    </Button>
+                  </Popconfirm>
                   <Popconfirm
                     title='Xác nhận làm mới giới hạn OTP'
                     description='Bạn có chắc muốn làm mới giới hạn OTP?'
