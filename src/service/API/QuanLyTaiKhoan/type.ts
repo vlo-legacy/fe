@@ -6,6 +6,7 @@ export interface Customer {
   fullName?: string;
   joinAt?: string;
   status?: UserStateEnums;
+  verified: boolean;
 }
 
 export interface CustomerParams extends Param.PageParams {

@@ -7,13 +7,13 @@ import ImportPhoneDialog from './components/ImportPhoneDialog';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
+import { BUTTON_KEY } from '@/config';
 import { USER_STATE_OPTIONS } from '@/constants/common';
 import { UserStateEnums } from '@/constants/enums';
 import { QuanLyTaiKhoanApi } from '@/service/API';
 import { formatDate } from '@/utilities/date';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
-import { BUTTON_KEY } from '@/config';
 
 const index = () => {
   const [open, setOpen] = useState(false);
@@ -52,6 +52,15 @@ const index = () => {
       dataIndex: 'joinAt',
       render(value, _) {
         return <TextTooltip>{formatDate(value)}</TextTooltip>;
+      },
+      align: 'center',
+      width: '120px'
+    },
+    {
+      title: 'Xác thực',
+      dataIndex: 'verified',
+      render(value, _) {
+        return <Tag color={value ? 'blue' : 'warning'}>{value ? 'Đã xác thực' : 'Chưa xác thực'}</Tag>;
       },
       align: 'center',
       width: '120px'
@@ -122,6 +131,13 @@ const index = () => {
     setParams({ ...params, keySearch: value, page: 0 });
   };
 
+  const handleClose = (isReload?: boolean) => {
+    setOpen(false);
+    if (isReload) {
+      fetchPageAsync(params);
+    }
+  };
+
   return (
     <Container>
       <div className='h-full flex flex-col gap-2'>
@@ -161,7 +177,7 @@ const index = () => {
           />
         </div>
       </div>
-      <DialogView open={open} close={() => setOpen(false)} data={data} />
+      <DialogView open={open} close={handleClose} data={data} />
       <ImportPhoneDialog open={importDialogOpen} onClose={() => setImportDialogOpen(false)} />
     </Container>
   );
