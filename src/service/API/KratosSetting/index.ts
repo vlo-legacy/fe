@@ -9,7 +9,8 @@ export const getSettingFlow = () => {
   const sessionToken = localStorage.getItem(LOCAL_STORAGE.SESSION_TOKEN);
   return kratosHttp.get<MFAFlow>({
     url: '/self-service/settings/api',
-    headers: { Authorization: `Bearer ${sessionToken}` }
+    headers: { Authorization: `Bearer ${sessionToken}` },
+    withCredentials: false
   });
 };
 
@@ -25,6 +26,7 @@ export const submitSettingFlow = (flowId: string, code: string, method: string) 
   return kratosHttp.post<MFAFlow>({
     url: `/self-service/settings?flow=${flowId}`,
     data,
-    headers: { Authorization: `Bearer ${sessionToken}` }
+    headers: { Authorization: `Bearer ${sessionToken}` },
+    withCredentials: false
   });
 }

@@ -41,7 +41,8 @@ export const changePassword = (body: any) => {
 
 export const getSessionFlow = () => {
   return kratosHttpNonAuth.get<KratosSessionFlow>({
-    url: '/self-service/login/api'
+    url: '/self-service/login/api?refresh=true',
+    withCredentials: false
   });
 };
 
@@ -52,7 +53,8 @@ export const getSessionToken = (loginRequest: LoginRequest) => {
     params: {
       flow: idFlow
     },
-    data: loginRequest
+    data: loginRequest,
+    withCredentials: false
   });
 };
 

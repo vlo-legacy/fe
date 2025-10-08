@@ -60,8 +60,6 @@ export const getRemainWorkingTimes = () => {
 
 export const logout = async () => {
   const res = await Login.logout();
-  console.log(1111111);
-  console.log('logout', res);
   if (!res || (res && res.status === 204 || res.status === 200 || res.status === 401)) {
     clearAllStorage();
     sessionStorage.clear();
