@@ -228,7 +228,7 @@ export const USER_STATE_OPTIONS = [
     value: UserStateEnums.Active
   },
   {
-    label: 'Chưa xác thực',
+    label: 'Ngừng hoạt động',
     value: UserStateEnums.Inactive
   }
 ];

@@ -73,8 +73,8 @@ const index = () => {
       width: '80px',
       render(value, _) {
         return (
-          <Tag color={value === UserStateEnums.Active ? '#87d068' : '#f50'}>
-            {value === UserStateEnums.Active ? 'Hoạt động' : 'Chưa xác thực'}
+          <Tag color={value === UserStateEnums.Active ? '#87d068' : '#ff4d4f'}>
+            {value === UserStateEnums.Active ? 'Hoạt động' : 'Ngừng hoạt động'}
           </Tag>
         );
       },
