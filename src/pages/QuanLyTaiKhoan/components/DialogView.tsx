@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   CalendarOutlined,
   CloseSquareOutlined,
-  EnvironmentOutlined,
   FlagOutlined,
-  MailOutlined,
   PhoneOutlined,
   SafetyCertificateOutlined
 } from '@ant-design/icons';
@@ -40,7 +38,7 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
       case UserStateEnums.Active:
         return <Tag color='success'>Hoạt động</Tag>;
       default:
-        return <Tag color='error'>Chưa xác thực</Tag>;
+        return <Tag color='error'>Ngừng hoạt động</Tag>;
     }
   };
 
@@ -132,18 +130,6 @@ const DialogView: React.FC<DialogViewProps> = ({ open, close, data }) => {
                       <div className='flex items-center gap-2 text-gray-600'>
                         <PhoneOutlined rotate={90} />
                         <span>{data?.phoneNumber || 'Chưa cập nhật'}</span>
-                      </div>
-                    </Col>
-                    <Col span={12}>
-                      <div className='flex items-center gap-2 text-gray-600'>
-                        <MailOutlined />
-                        <span>nguyenvana@email.com</span>
-                      </div>
-                    </Col>
-                    <Col span={12}>
-                      <div className='flex items-center gap-2 text-gray-600'>
-                        <EnvironmentOutlined />
-                        <span>Hà Nội, Việt Nam</span>
                       </div>
                     </Col>
                     <Col span={12}>
