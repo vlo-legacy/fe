@@ -1,44 +1,77 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form, Row } from 'antd';
+import { gql } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
+import { Col, Form, Row, message } from 'antd';
 import { footerDialog, getTitleDialogByAction } from '../helper';
-import { SocialMediaLinkDialogProps } from '../type';
+import { SocialMediaLinkDialogProps, UpdateSocialMediaLink } from '../type';
 import { ImageUploader, Input, Modal, Select, Textarea } from '@/components/Atoms';
 import { statusOptions } from '@/constants/common';
-import { ActionEnums, StatusEnums } from '@/constants/enums';
-import { QuanLyMangXaHoiApi } from '@/service/API';
+import { ActionEnums } from '@/constants/enums';
 import { ruleNoSpecialCharacter } from '@/utilities/form/rules/common';
+
+const CREATE_SOCIAL_MEDIA_LINK = gql`
+  mutation SocialMediaLinks($input: SocialMediaLinkInput!) {
+    createSocialMediaLink(input: $input) {
+      name
+      code
+      description
+    }
+  }
+`;
+
+const UPDATE_SOCIAL_MEDIA_LINK = gql`
+  mutation UpdateSocialMediaLink($id: ID!, $input: SocialMediaLinkInput!) {
+    updateSocialMediaLink(id: $id, input: $input) {
+      name
+      code
+      description
+    }
+  }
+`;
 
 const DialogQLMangXaHoi: React.FC<SocialMediaLinkDialogProps> = ({ open, close, data, onSuccess, action }) => {
   const [form] = Form.useForm();
+  // TODO: Hanlde image upload
+  const [_, setSelectedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const [createSocialMediaLink, { data: createdData, loading: creatingLoading, error }] =
+    useMutation<UpdateSocialMediaLink>(CREATE_SOCIAL_MEDIA_LINK, {
+      context: { clientName: 'userGraph' }
+    });
+
+  const [updateSocialMediaLink, { data: updatedData, loading: mutationLoading, error: updateError }] =
+    useMutation<UpdateSocialMediaLink>(UPDATE_SOCIAL_MEDIA_LINK, {
+      context: { clientName: 'userGraph' }
+    });
 
   const handleSubmit = () => {
     form.validateFields().then((values) => {
-      const formData = new FormData();
-
-      // Prepare social media link data
-      const socialMediaData = { ...values };
-
       if (action === ActionEnums.Add) {
-        socialMediaData.status = StatusEnums.Active;
-      }
-
-      // Add dataSocialMediaLink as JSON string (required by swagger)
-      formData.append('dataSocialMediaLink', JSON.stringify(socialMediaData));
-
-      // Add iconFile if exists (optional)
-      if (selectedFile) {
-        formData.append('iconFile', selectedFile);
-      }
-
-      if (action === ActionEnums.Add) {
-        handleAddSocialMediaLink(formData);
+        createSocialMediaLink({
+          variables: {
+            input: {
+              code: values.code,
+              name: values.name,
+              description: values.description
+            }
+          }
+        });
       }
 
       if (action === ActionEnums.Edit) {
         if (!data?.id) return;
-        handleEditSocialMediaLink(formData);
+
+        updateSocialMediaLink({
+          variables: {
+            id: data.id,
+            input: {
+              code: values.code,
+              name: values.name,
+              description: values.description
+            }
+          }
+        });
       }
     });
   };
@@ -49,35 +82,36 @@ const DialogQLMangXaHoi: React.FC<SocialMediaLinkDialogProps> = ({ open, close, 
     close();
   };
 
-  async function handleAddSocialMediaLink(formData: FormData) {
-    try {
+  useEffect(() => {
+    if (createdData && !error) {
+      onSuccess('Thêm mạng xã hội liên kết thành công');
+      return;
+    }
+
+    if (error) {
+      // Handle error (you can customize this as needed)
+      message.error('Đã có lỗi xảy ra. Vui lòng thử lại.');
+    }
+  }, [createdData, error]);
+
+  useEffect(() => {
+    if (updatedData && !updateError) {
+      onSuccess('Cập nhật mạng xã hội liên kết thành công');
+      return;
+    }
+    if (updateError) {
+      // Handle error (you can customize this as needed)
+      message.error('Đã có lỗi xảy ra. Vui lòng thử lại.');
+    }
+  }, [updatedData, updateError]);
+
+  useEffect(() => {
+    if (creatingLoading || mutationLoading) {
       setLoading(true);
-      const res = await QuanLyMangXaHoiApi.postSocialMediaLink(formData);
-      if (res.data) {
-        onSuccess('Thêm mạng xã hội liên kết thành công');
-      }
-    } catch (error) {
-      //
-    } finally {
+    } else {
       setLoading(false);
     }
-  }
-
-  async function handleEditSocialMediaLink(formData: FormData) {
-    if (!data?.id) return;
-
-    try {
-      setLoading(true);
-      const res = await QuanLyMangXaHoiApi.putSocialMediaLink(data.id, formData);
-      if (res.data) {
-        onSuccess('Cập nhật mạng xã hội liên kết thành công');
-      }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
+  }, [creatingLoading, mutationLoading]);
 
   useEffect(() => {
     if (data && open) {

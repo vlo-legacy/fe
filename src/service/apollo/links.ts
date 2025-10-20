@@ -4,7 +4,7 @@ import { getAuthenticator } from '@/utilities/localStorage';
 
 const endpoints = [
   { type: 'infoGraph' as ServiceType, url: 'https://api6-vlo.osdev.cloud/info/graphql' },
-  { type: 'userGraph' as ServiceType, url: 'https://api.truecaller.com/usergraph/graphql' },
+  { type: 'userGraph' as ServiceType, url: 'https://api6-vlo.osdev.cloud/user/graphql' },
   { type: 'searchGraph' as ServiceType, url: 'https://api.truecaller.com/searchgraph/graphql' },
   { type: 'notificationGraph' as ServiceType, url: 'https://api.truecaller.com/notificationgraph/graphql' },
   { type: 'cmsGraph' as ServiceType, url: 'https://api.truecaller.com/cmsgraph/graphql' },
