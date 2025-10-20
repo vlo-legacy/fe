@@ -41,6 +41,12 @@ const GET_SOCIAL_MEDIAL_LINKS = gql`
   }
 `;
 
+const CHANGE_STATUS_MEDIA_LINK = gql`
+  mutation ChangeSocialMediaLinkStatus($id: ID!) {
+    changeSocialMediaLinkStatus(id: $id)
+  }
+`;
+
 const DELETE_SOCIAL_MEDIA_LINK = gql`
   mutation DeleteSocialMediaLink($id: ID!) {
     deleteSocialMediaLink(id: $id)
@@ -80,6 +86,13 @@ const index = () => {
     }
   );
 
+  const [
+    changeStatusSocialMediaLink,
+    { error: changeStatusError, loading: changeStatusLoading, data: changeStatusData }
+  ] = useMutation(CHANGE_STATUS_MEDIA_LINK, {
+    context: { clientName: 'userGraph' }
+  });
+
   useEffect(() => {
     if (error) {
       notification.error({
@@ -106,6 +119,15 @@ const index = () => {
   }, [deleteError, deleteLoading]);
 
   useEffect(() => {
+    if (changeStatusError) {
+      notification.error({
+        message: 'Lỗi khi cập nhật trạng thái mạng xã hội liên kết',
+        description: changeStatusError?.message
+      });
+    }
+  }, [changeStatusError, changeStatusLoading]);
+
+  useEffect(() => {
     if (deleteData && deleteData) {
       notification.success({
         message: 'Xóa mạng xã hội liên kết thành công'
@@ -117,6 +139,19 @@ const index = () => {
       });
     }
   }, [deleteData]);
+
+  useEffect(() => {
+    if (changeStatusData) {
+      notification.success({
+        message: 'Cập nhật trạng thái mạng xã hội liên kết thành công'
+      });
+
+      refetch({
+        page: 0,
+        size: PAGE_SIZE
+      });
+    }
+  }, [changeStatusData]);
 
   const columnConfig: TableColumnsType<QuanLyMangXaHoiApi.SocialMediaLink> = [
     getColumnIndex(params),
@@ -253,20 +288,11 @@ const index = () => {
   }
 
   async function updateStatusSocialMediaLink(id: string) {
-    try {
-      setLoading(true);
-      const res = await QuanLyMangXaHoiApi.patchSocialMediaLink(id);
-      if (res.data) {
-        // fetchSocialMediaLinks();
-        notification.success({
-          message: 'Cập nhật trạng thái mạng xã hội liên kết thành công'
-        });
+    changeStatusSocialMediaLink({
+      variables: {
+        id: id
       }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
+    });
   }
 
   return (
