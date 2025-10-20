@@ -1,27 +1,67 @@
-import React, { useEffect, useState } from 'react';
-import { Col, Form, Row } from 'antd';
+import React, { useEffect } from 'react';
+import { gql } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
+import { Col, Form, Row, notification } from 'antd';
 import { footerDialog, getTitleDialogByAction } from '../helper';
 import { FamilyRelationshipDialogProps } from '../type';
 import { Input, Modal, Select, Textarea } from '@/components/Atoms';
 import { statusOptions } from '@/constants/common';
-import { ActionEnums, StatusEnums } from '@/constants/enums';
+import { ActionEnums } from '@/constants/enums';
 import { QuanLyMoiQuanHeGiaDinhApi } from '@/service/API';
 import { ruleNoSpecialCharacter } from '@/utilities/form/rules/common';
 
+interface CreateFamilyRelationshipResponse {
+  createFamilyRelationship: QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship;
+}
+
+interface UpdateFamilyRelationshipResponse {
+  updateFamilyRelationship: QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship;
+}
+
+const CREATE_FAMILY_RELATIONSHIP = gql`
+  mutation CreateFamilyRelationship($input: FamilyRelationshipInput!) {
+    createFamilyRelationship(input: $input) {
+      name
+      description
+    }
+  }
+`;
+
+const UPDATE_FAMILY_RELATIONSHIP = gql`
+  mutation UpdateFamilyRelationship($id: ID!, $input: FamilyRelationshipInput!) {
+    updateFamilyRelationship(id: $id, input: $input) {
+      name
+      description
+    }
+  }
+`;
+
 const DialogQLMoiQuanHe: React.FC<FamilyRelationshipDialogProps> = ({ open, close, data, onSuccess, action }) => {
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
+
+  const [createFamilyRelationship, { loading: createLoading, error: createError }] = useMutation<
+    CreateFamilyRelationshipResponse,
+    { input: QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship }
+  >(CREATE_FAMILY_RELATIONSHIP, {
+    context: { clientName: 'userGraph' }
+  });
+
+  const [updateFamilyRelationship, { loading: updateLoading, error: updateError }] = useMutation<
+    UpdateFamilyRelationshipResponse,
+    { id: string; input: QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship }
+  >(UPDATE_FAMILY_RELATIONSHIP, {
+    context: { clientName: 'userGraph' }
+  });
 
   const handleSubmit = () => {
     form.validateFields().then((values) => {
       if (action === ActionEnums.Add) {
-        values.status = StatusEnums.Active;
+        delete values.code;
         handleAddFamilyRelationship(values);
       }
 
       if (action === ActionEnums.Edit) {
         if (!data?.id) return;
-        values.id = data.id;
         handleEditFamilyRelationship(values);
       }
     });
@@ -34,15 +74,19 @@ const DialogQLMoiQuanHe: React.FC<FamilyRelationshipDialogProps> = ({ open, clos
 
   async function handleAddFamilyRelationship(newRelationship: QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship) {
     try {
-      setLoading(true);
-      const res = await QuanLyMoiQuanHeGiaDinhApi.postFamilyRelationship(newRelationship);
-      if (res.data) {
+      const { data: response } = await createFamilyRelationship({
+        variables: {
+          input: newRelationship
+        }
+      });
+      if (response?.createFamilyRelationship) {
         onSuccess('Thêm mối quan hệ gia đình thành công');
       }
     } catch (error) {
-      //
-    } finally {
-      setLoading(false);
+      notification.error({
+        message: 'Lỗi khi thêm mới mối quan hệ gia đình',
+        description: createError?.message
+      });
     }
   }
 
@@ -50,15 +94,20 @@ const DialogQLMoiQuanHe: React.FC<FamilyRelationshipDialogProps> = ({ open, clos
     if (!data?.id) return;
 
     try {
-      setLoading(true);
-      const res = await QuanLyMoiQuanHeGiaDinhApi.putFamilyRelationship(updatedRelationship, data?.id);
-      if (res.data) {
+      const { data: response } = await updateFamilyRelationship({
+        variables: {
+          id: data.id,
+          input: updatedRelationship
+        }
+      });
+      if (response?.updateFamilyRelationship) {
         onSuccess('Cập nhật mối quan hệ gia đình thành công');
       }
     } catch (error) {
-      //
-    } finally {
-      setLoading(false);
+      notification.error({
+        message: 'Lỗi khi cập nhật mối quan hệ gia đình',
+        description: updateError?.message
+      });
     }
   }
 
@@ -71,7 +120,7 @@ const DialogQLMoiQuanHe: React.FC<FamilyRelationshipDialogProps> = ({ open, clos
   return (
     <Modal
       title={getTitleDialogByAction(action)}
-      loading={loading}
+      loading={createLoading || updateLoading}
       onCancel={() => handleClose()}
       footer={footerDialog(handleSubmit, handleClose, action)}
       width='max(30%, 600px)'

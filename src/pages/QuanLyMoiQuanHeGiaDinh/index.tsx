@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CaretDownOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
+import { gql } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
 import { Col, Row, Select, TableColumnsType, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogQLMoiQuanHe from './components/DialogQLMoiQuanHe';
@@ -14,18 +16,89 @@ import { QuanLyMoiQuanHeGiaDinhApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
 
+interface FamilyRelationshipConnection {
+  familyRelationshipsFiltered: {
+    familyRelationships: QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship[];
+    pageInfo: {
+      page: number;
+      pageSize: number;
+      total: number;
+      totalPages: number;
+    };
+  };
+}
+
+const GET_FAMILY_RELATIONSHIPS = gql`
+  query FamilyRelationships($page: Int, $pageSize: Int) {
+    familyRelationshipsFiltered(pagination: { page: $page, pageSize: $pageSize }) {
+      familyRelationships {
+        id
+        name
+        status
+        description
+        createdAt
+        updatedAt
+      }
+      pageInfo {
+        page
+        pageSize
+        total
+        totalPages
+      }
+    }
+  }
+`;
+
+const CHANGE_STATUS_FAMILY_RELATIONSHIP = gql`
+  mutation ChangeFamilyRelationshipStatus($id: ID!) {
+    changeFamilyRelationshipStatus(id: $id)
+  }
+`;
+
+const DELETE_FAMILY_RELATIONSHIP = gql`
+  mutation DeleteFamilyRelationship($id: ID!) {
+    deleteFamilyRelationship(id: $id)
+  }
+`;
+
 const index = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [params, setParams] = useState<QuanLyMoiQuanHeGiaDinhApi.FamilyRelationshipParams>({
     page: 0,
     size: PAGE_SIZE
   });
-  const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [relationships, setRelationships] = useState<QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship[]>([]);
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const [dataEdit, setDataEdit] = useState<QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship>();
   const { EDIT } = usePermissionCheck();
+
+  const {
+    data: familyRelationshipsData,
+    loading: apolloLoading,
+    error,
+    refetch
+  } = useQuery<FamilyRelationshipConnection>(GET_FAMILY_RELATIONSHIPS, {
+    variables: {
+      page: params.page,
+      pageSize: params.size
+    },
+    context: { clientName: 'userGraph' }
+  });
+
+  const [deleteFamilyRelationship, { error: deleteError, loading: deleteLoading, data: deleteData }] = useMutation(
+    DELETE_FAMILY_RELATIONSHIP,
+    {
+      context: { clientName: 'userGraph' }
+    }
+  );
+
+  const [
+    changeStatusFamilyRelationship,
+    { error: changeStatusError, loading: changeStatusLoading, data: changeStatusData }
+  ] = useMutation(CHANGE_STATUS_FAMILY_RELATIONSHIP, {
+    context: { clientName: 'userGraph' }
+  });
 
   const columnConfig: TableColumnsType<QuanLyMoiQuanHeGiaDinhApi.FamilyRelationship> = [
     getColumnIndex(params),
@@ -135,65 +208,89 @@ const index = () => {
   };
 
   const handleSuccess = (message: string) => {
-    fetchFamilyRelationships();
+    refetch({
+      page: 0,
+      size: PAGE_SIZE
+    });
     handleCloseDialog();
     notification.success({
       message: message
     });
   };
 
-  async function fetchFamilyRelationships() {
-    try {
-      setLoading(true);
-      const res = await QuanLyMoiQuanHeGiaDinhApi.filterFamilyRelationships(params);
-      if (res.data) {
-        setRelationships(res.data.content);
-        setTotal(res.data.total);
+  function handleDeleteFamilyRelationship(id: string) {
+    deleteFamilyRelationship({
+      variables: {
+        id: id
       }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
+    });
   }
 
-  async function handleDeleteFamilyRelationship(id: string) {
-    try {
-      setLoading(true);
-      const res = await QuanLyMoiQuanHeGiaDinhApi.deleteFamilyRelationship(id);
-      if (res.data) {
-        fetchFamilyRelationships();
-        notification.success({
-          message: 'Xóa mối quan hệ gia đình thành công'
-        });
+  function updateStatusFamilyRelationship(id: string) {
+    changeStatusFamilyRelationship({
+      variables: {
+        id: id
       }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function updateStatusFamilyRelationship(id: string) {
-    try {
-      setLoading(true);
-      const res = await QuanLyMoiQuanHeGiaDinhApi.patchFamilyRelationship(id);
-      if (res.data) {
-        fetchFamilyRelationships();
-        notification.success({
-          message: 'Cập nhật trạng thái mối quan hệ gia đình thành công'
-        });
-      }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
+    });
   }
 
   useEffect(() => {
-    fetchFamilyRelationships();
-  }, [params]);
+    if (error) {
+      notification.error({
+        message: 'Lỗi khi tải danh sách mối quan hệ gia đình',
+        description: error?.message
+      });
+    }
+  }, [error]);
+
+  useEffect(() => {
+    if (!apolloLoading && familyRelationshipsData) {
+      setRelationships(familyRelationshipsData.familyRelationshipsFiltered.familyRelationships);
+      setTotal(familyRelationshipsData.familyRelationshipsFiltered.pageInfo.total);
+    }
+  }, [familyRelationshipsData, apolloLoading]);
+
+  useEffect(() => {
+    if (deleteError) {
+      notification.error({
+        message: 'Lỗi khi xóa mối quan hệ gia đình',
+        description: deleteError?.message
+      });
+    }
+  }, [deleteError]);
+
+  useEffect(() => {
+    if (changeStatusError) {
+      notification.error({
+        message: 'Lỗi khi cập nhật trạng thái mối quan hệ gia đình',
+        description: changeStatusError?.message
+      });
+    }
+  }, [changeStatusError]);
+
+  useEffect(() => {
+    if (deleteData) {
+      notification.success({
+        message: 'Xóa mối quan hệ gia đình thành công'
+      });
+      refetch({
+        page: 0,
+        size: PAGE_SIZE
+      });
+    }
+  }, [deleteData]);
+
+  useEffect(() => {
+    if (changeStatusData) {
+      notification.success({
+        message: 'Cập nhật trạng thái mối quan hệ gia đình thành công'
+      });
+      refetch({
+        page: 0,
+        size: PAGE_SIZE
+      });
+    }
+  }, [changeStatusData]);
 
   return (
     <Container>
@@ -215,7 +312,7 @@ const index = () => {
         </Row>
         <div className='flex-1 overflow-auto'>
           <TableDynamicHeight
-            loading={loading}
+            loading={apolloLoading || deleteLoading || changeStatusLoading}
             dataSource={relationships}
             columns={columnConfig as TableColumnsType<any>}
             pagination={{
