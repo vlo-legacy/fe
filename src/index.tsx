@@ -1,4 +1,5 @@
 import React from 'react';
+import { ApolloProvider } from '@apollo/client/react';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { App as AntdApp, ConfigProvider } from 'antd';
@@ -10,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import App from './App';
 import './index.css';
+import { apolloClient } from './service/apollo';
 import { store } from './store';
 
 library.add(fas);
@@ -26,7 +28,11 @@ const MainApp = () => {
   //   }
   // }, [window.location.pathname]);
 
-  return <App />;
+  return (
+    <ApolloProvider client={apolloClient}>
+      <App />
+    </ApolloProvider>
+  );
 };
 
 window.addEventListener('vite:preloadError', async (event) => {

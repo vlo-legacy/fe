@@ -1,19 +1,62 @@
 import { useEffect, useState } from 'react';
 import { CaretDownOutlined, PlusOutlined } from '@ant-design/icons';
+import { gql } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
 import { Col, Row, Select, TableColumnsType, Tag, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogQLNganHang from './components/DialogQLNganHang';
+import { BanksGraphqlResponse } from './type';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
 import { BUTTON_KEY } from '@/config';
 import { bankStatusOptions } from '@/constants/common';
-import { ActionEnums } from '@/constants/enums';
+import { ActionEnums, BankStatusEnums } from '@/constants/enums';
 import { usePermissionCheck } from '@/hooks';
 import { QuanLyNganHangApi } from '@/service/API';
+import { Bank } from '@/service/API/QuanLyNganHang';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
+
+const GET_BANKS = gql`
+  query GetBanks($page: Int, $limit: Int, $keyword: String) {
+    banks(page: $page, limit: $limit, keyword: $keyword) {
+      data {
+        id
+        name
+        code
+        swiftCode
+        hotline
+        imageUrl
+        status
+        description
+        createdAt
+        updatedAt
+      }
+      page
+      limit
+      total
+      totalPages
+    }
+  }
+`;
+
+const UPDATE_STATUS = gql`
+  mutation UpdateBank($id: String!, $input: BankInput!) {
+    updateBank(id: $id, input: $input) {
+      name
+      code
+      swiftCode
+      hotline
+      imageUrl
+      status
+      description
+      createdAt
+      updatedAt
+    }
+  }
+`;
 
 const index = () => {
   const [openDialog, setOpenDialog] = useState(false);
@@ -27,6 +70,29 @@ const index = () => {
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const [dataEdit, setDataEdit] = useState<QuanLyNganHangApi.Bank>();
   const { EDIT } = usePermissionCheck();
+  const {
+    data,
+    loading: loadingGraphql,
+    refetch
+  } = useQuery<BanksGraphqlResponse>(GET_BANKS, {
+    variables: {
+      page: params.page,
+      limit: params.size,
+      keyword: params.keyword
+    },
+    context: { clientName: 'infoGraph' }
+  });
+
+  const [updateStatusMutation, { error: errorUpdateStatus }] = useMutation(UPDATE_STATUS, {
+    context: { clientName: 'infoGraph' }
+  });
+
+  useEffect(() => {
+    if (!loadingGraphql && data?.banks) {
+      setTotal(data.banks.total);
+      setBanks(data.banks.data);
+    }
+  }, [loadingGraphql]);
 
   const columnConfig: TableColumnsType<QuanLyNganHangApi.Bank> = [
     getColumnIndex(params),
@@ -61,8 +127,8 @@ const index = () => {
     },
     {
       title: 'Mã SWIFT',
-      dataIndex: 'swift_code',
-      key: 'swift_code',
+      dataIndex: 'swiftCode',
+      key: 'swiftCode',
       render(value, _) {
         return <TextTooltip>{value}</TextTooltip>;
       },
@@ -82,7 +148,7 @@ const index = () => {
             defaultValue={value}
             allowClear={false}
             suffixIcon={<CaretDownOutlined />}
-            onChange={() => (EDIT ? updateStatusBank(record.id) : null)}
+            onChange={() => (EDIT ? updateStatusBank(record, record.id) : null)}
           />
         );
       },
@@ -123,8 +189,11 @@ const index = () => {
     setDataEdit(data);
   };
 
-  const handleSearch = (data: string) => {
-    setParams({ ...params, keyword: data });
+  const handleSearch = (_: string) => {
+    refetch({
+      page: 0,
+      limit: params.size
+    });
   };
 
   const handleCloseDialog = () => {
@@ -133,33 +202,23 @@ const index = () => {
   };
 
   const handleSuccess = (message: string) => {
-    fetchBanks();
+    refetch({
+      page: 0,
+      limit: params.size
+    });
+
     handleCloseDialog();
+
     notification.success({
       message: message
     });
   };
 
-  async function fetchBanks() {
-    try {
-      setLoading(true);
-      const res = await QuanLyNganHangApi.getBanks(params);
-      if (res.data) {
-        setBanks(res.data.content);
-        setTotal(res.data.total);
-      }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function handleDeleteBank(id: string) {
     try {
       setLoading(true);
       await QuanLyNganHangApi.deleteBank(id);
-      fetchBanks();
+      // fetchBanks();
       notification.success({
         message: 'Xóa ngân hàng thành công'
       });
@@ -170,26 +229,42 @@ const index = () => {
     }
   }
 
-  async function updateStatusBank(id: string) {
+  useEffect(() => {
+    if (errorUpdateStatus) {
+      notification.error({
+        message: 'Cập nhật trạng thái ngân hàng thất bại',
+        description: errorUpdateStatus.message
+      });
+    }
+  }, [errorUpdateStatus]);
+
+  async function updateStatusBank(currentData: Bank, id: string) {
     try {
-      setLoading(true);
-      const res = await QuanLyNganHangApi.patchBank(id);
-      if (res.data) {
-        fetchBanks();
-        notification.success({
-          message: 'Cập nhật trạng thái ngân hàng thành công'
-        });
-      }
+      updateStatusMutation({
+        variables: {
+          id: id,
+          input: {
+            name: currentData.name,
+            code: currentData.code,
+            swiftCode: currentData.swift_code,
+            hotline: currentData.hotline,
+            imageUrl: currentData.image_url,
+            description: currentData.description,
+            status: currentData.status === BankStatusEnums.Inactive ? BankStatusEnums.Active : BankStatusEnums.Inactive
+          }
+        }
+      });
+
+      refetch({
+        page: 0,
+        limit: params.size
+      });
     } catch (error) {
       //
     } finally {
       setLoading(false);
     }
   }
-
-  useEffect(() => {
-    fetchBanks();
-  }, [params]);
 
   return (
     <Container>
