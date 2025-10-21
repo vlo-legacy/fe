@@ -1,27 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRef } from 'react';
 import { DeleteOutlined, DownOutlined, EditOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
+import { gql } from '@apollo/client';
+import { useLazyQuery, useQuery } from '@apollo/client/react';
 import { Pagination, Spin, notification } from 'antd';
 import AdministrativeUnitSearchBar from './components/AdministrativeUnitSearchBar';
 import ModalDiaGioiHanhChinh from './components/ModalDiaGioiHanhChinh';
 import WardsSearchResult from './components/WardsSearchResult';
 import { useAdministrativeUnitSearch } from './hooks/useAdministrativeUnitSearch';
+import { ProvinceResGraphQL, WardResGraphQL } from './type';
 import { Button, Container } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import { BUTTON_KEY } from '@/config';
 import { ActionEnums } from '@/constants/enums';
-import { useAsyncEffect } from '@/hooks';
 import { QuanLyDiaGioiHanhChinhApi } from '@/service/API';
 
-const fetchProvinces = async () => {
-  const res = await QuanLyDiaGioiHanhChinhApi.getListProvince({ page: 0, size: 100 });
-  return res.data.content;
-};
+const GET_PROVINCES = gql`
+  query GetProvinces($page: Int, $pageSize: Int) {
+    provinces(pagination: { page: $page, pageSize: $pageSize }) {
+      data {
+        name
+        code
+        status
+        note
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
 
-const fetchWardsByProvince = async (provinceCode: string) => {
-  const res = await QuanLyDiaGioiHanhChinhApi.getListWardByProvinceCode({ page: 0, size: 200 }, provinceCode);
-  return res.data.content;
-};
+const GET_WARDS_BY_PROVINCE_CODE = gql`
+  query GetWardsByProvinceCode($provinceCode: String!, $page: Int, $pageSize: Int) {
+    wardsByProvinceCode(provinceCode: $provinceCode, pagination: { page: $page, pageSize: $pageSize }) {
+      data {
+        name
+        code
+        status
+        note
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
 
 const deleteProvince = async (id: string, onSuccess: () => void) => {
   try {
@@ -48,10 +70,20 @@ const deleteWard = async (id: string, onSuccess: () => void) => {
 };
 
 const DanhMucDiaGioiHanhChinh = () => {
+  const {
+    data: dataProvinces,
+    loading: loadingProvinces,
+    error
+  } = useQuery<ProvinceResGraphQL>(GET_PROVINCES, {
+    variables: { page: 1, pageSize: 100 },
+    context: { clientName: 'cmsGraph' }
+  });
+
+  const [getWards] = useLazyQuery<WardResGraphQL>(GET_WARDS_BY_PROVINCE_CODE);
+
   const [provinces, setProvinces] = useState<QuanLyDiaGioiHanhChinhApi.ProvinceRes[]>([]);
   const [expandedProvinceCode, setExpandedProvinceCode] = useState<string | null>(null);
   const [wardsByProvince, setWardsByProvince] = useState<Record<string, QuanLyDiaGioiHanhChinhApi.WardRes[]>>({});
-  const [loadingProvinces, setLoadingProvinces] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);
   const [dataEditing, setDataEditing] = useState<
     QuanLyDiaGioiHanhChinhApi.ProvinceRes | QuanLyDiaGioiHanhChinhApi.WardRes
@@ -75,9 +107,15 @@ const DanhMucDiaGioiHanhChinh = () => {
     setSearchPageSize
   } = useAdministrativeUnitSearch(provinces, wardsByProvince);
 
-  useAsyncEffect(async () => {
-    await loadProvinces();
-  }, []);
+  useEffect(() => {
+    if (error) {
+      notification.error({ message: 'Lỗi khi tải danh sách tỉnh/thành phố' });
+    }
+
+    if (dataProvinces) {
+      setProvinces(dataProvinces.provinces.data);
+    }
+  }, [dataProvinces, error]);
 
   const handleExpand = async (province: QuanLyDiaGioiHanhChinhApi.ProvinceRes) => {
     const isExpanding = expandedProvinceCode !== province.code;
@@ -87,28 +125,14 @@ const DanhMucDiaGioiHanhChinh = () => {
     }
   };
 
-  const loadProvinces = async () => {
-    try {
-      setLoadingProvinces(true);
-      const data = await fetchProvinces();
-      setProvinces(data);
-    } catch (error) {
-      //
-    } finally {
-      setLoadingProvinces(false);
-    }
-  };
-
   const loadWards = async (provinceCode: string) => {
-    try {
-      // setLoadingWards((prev) => ({ ...prev, [provinceCode]: true })); // Remove unused
-      const wards = await fetchWardsByProvince(provinceCode);
-      setWardsByProvince((prev) => ({ ...prev, [provinceCode]: wards }));
-    } catch (error) {
-      //
-    } finally {
-      // setLoadingWards((prev) => ({ ...prev, [provinceCode]: false })); // Remove unused
-    }
+    const res = await getWards({
+      variables: { page: 1, pageSize: 100, provinceCode: provinceCode },
+      context: { clientName: 'cmsGraph' }
+    });
+
+    const wards = res.data?.wardsByProvinceCode.data || [];
+    setWardsByProvince((prev) => ({ ...prev, [provinceCode]: wards }));
   };
 
   const handleOpenDialog = () => {
@@ -124,7 +148,7 @@ const DanhMucDiaGioiHanhChinh = () => {
       if (provinceCode) {
         loadWards(provinceCode);
       } else {
-        loadProvinces();
+        // loadProvinces();
       }
     }
   };
@@ -268,7 +292,7 @@ const DanhMucDiaGioiHanhChinh = () => {
                           icon={<DeleteOutlined />}
                           onClick={() => {
                             deleteProvince(province.id, () => {
-                              loadProvinces();
+                              // loadProvinces();
                             });
                           }}
                           permissionKey={BUTTON_KEY.DEL}
