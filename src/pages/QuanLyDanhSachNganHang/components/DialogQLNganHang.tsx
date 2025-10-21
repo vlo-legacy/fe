@@ -1,17 +1,46 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Form, Row } from 'antd';
+import { gql } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
+import { Col, Form, Row, message } from 'antd';
 import { footerDialog, getTitleDialogByAction } from '../helper';
 import { BankDialogProps } from '../type';
 import { ImageUploader, Input, Modal, Select, Textarea } from '@/components/Atoms';
 import { bankStatusOptions } from '@/constants/common';
 import { ActionEnums, BankStatusEnums } from '@/constants/enums';
-import { QuanLyNganHangApi } from '@/service/API';
 import { ruleNoSpecialCharacter } from '@/utilities/form/rules/common';
+
+const CREATE_BANK = gql`
+  mutation CreateBank($input: BankInput!) {
+    createBank(input: $input) {
+      name
+      code
+      swiftCode
+      hotline
+      imageUrl
+      description
+      status
+    }
+  }
+`;
 
 const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSuccess, action }) => {
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
+  const [createBank, { data: createdData, loading, error }] = useMutation(CREATE_BANK, {
+    context: { clientName: 'infoGraph' }
+  });
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    if (createdData) {
+      onSuccess('Thêm ngân hàng thành công');
+    }
+
+    if (error) {
+      // Handle error (you can customize this as needed)
+      message.error('Đã có lỗi xảy ra. Vui lòng thử lại.');
+    }
+  }, [createdData, error]);
 
   const handleSubmit = () => {
     form.validateFields().then((values) => {
@@ -37,12 +66,24 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
       }
 
       if (action === ActionEnums.Add) {
-        handleAddBank(formData);
+        createBank({
+          variables: {
+            input: {
+              name: bankData.name,
+              code: bankData.code,
+              swiftCode: bankData.swiftCode,
+              hotline: bankData.hotline,
+              imageUrl: '/',
+              description: bankData.description,
+              status: 1
+            }
+          }
+        });
       }
 
       if (action === ActionEnums.Edit) {
         if (!data?.id) return;
-        handleEditBank(formData);
+        // handleEditBank(formData);
       }
     });
   };
@@ -53,39 +94,37 @@ const DialogQLNganHang: React.FC<BankDialogProps> = ({ open, close, data, onSucc
     close();
   };
 
-  async function handleAddBank(formData: FormData) {
-    try {
-      setLoading(true);
+  // async function handleAddBank(formData: FormData) {
+  //   try {
+  //     setLoading(true);
 
-      const res = await QuanLyNganHangApi.postBank(formData);
+  //     const res = await QuanLyNganHangApi.postBank(formData);
 
-      if (res.data) {
-        onSuccess('Thêm ngân hàng thành công');
-      }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
+  //     if (res.data) {
+  //       onSuccess('Thêm ngân hàng thành công');
+  //     }
+  //   } catch (error) {
+  //     //
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }
 
-  async function handleEditBank(formData: FormData) {
-    if (!data?.id) return;
+  // async function handleEditBank(formData: FormData) {
+  //   if (!data?.id) return;
 
-    try {
-      setLoading(true);
+  //   try {
 
-      const res = await QuanLyNganHangApi.putBank(data.id, formData);
+  //     const res = await QuanLyNganHangApi.putBank(data.id, formData);
 
-      if (res.data) {
-        onSuccess('Cập nhật ngân hàng thành công');
-      }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
+  //     if (res.data) {
+  //       onSuccess('Cập nhật ngân hàng thành công');
+  //     }
+  //   } catch (error) {
+  //     //
+  //   } finally {
+  //   }
+  // }
 
   useEffect(() => {
     if (data && open) {

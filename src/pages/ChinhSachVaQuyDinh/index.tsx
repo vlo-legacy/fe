@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { CaretDownOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
+import { gql } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
 import { Select, TableColumnsType, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import { omit } from 'lodash';
 import DrawerChinhSach from './components/DrawerChinhSach';
 import SearchForm from './components/SearchForm';
+import { PolicyGraphQL } from './type';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import TableDynamicHeight from '@/components/Atoms/TableDynamicHeight';
@@ -19,20 +22,105 @@ import { omitNil } from '@/utilities/object';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
 
+const GET_TERMS_POLICIES = gql`
+  query SearchTermPolicies($page: Int, $pageSize: Int) {
+    searchTermPolicies(pagination: { page: $page, pageSize: $pageSize }) {
+      data {
+        id
+        name
+        version
+        contents {
+          languageCode
+          content
+        }
+        type
+        status
+        createdAt
+      }
+      pageInfo {
+        page
+        pageSize
+        totalElements
+        totalPages
+      }
+    }
+  }
+`;
+
+const CHANGE_TERM_STATUS = gql`
+  mutation ChangeTermStatus($id: ObjectID!, $status: ChangeStatusInput!) {
+    changeTermPolicyStatus(id: $id, input: $status) {
+      id
+      status
+    }
+  }
+`;
+
+const DELETE_TERM_POLICY = gql`
+  mutation DeleteTermPolicy($id: ObjectID!) {
+    deleteTermPolicy(id: $id)
+  }
+`;
+
 const index = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [policies, setPolicies] = useState<Policy[]>([]);
-  const [params, setParams] = useState<ChinhSachQuyDinhApi.SearchPolicyParams>({ page: 0, size: PAGE_SIZE });
+  const [params, setParams] = useState<ChinhSachQuyDinhApi.SearchPolicyParams>({ page: 1, size: PAGE_SIZE });
   const [total, setTotal] = useState<number>(0);
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const [dataDrawer, setDataDrawer] = useState<ChinhSachQuyDinhApi.Policy | null>();
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const { EDIT } = usePermissionCheck();
 
+  const { data: policiesData, refetch } = useQuery<PolicyGraphQL>(GET_TERMS_POLICIES, {
+    variables: {
+      page: params.page,
+      pageSize: params.size
+    },
+    context: {
+      clientName: 'cmsGraph'
+    }
+  });
+
+  const [changeStatusPolicy, { error: errorChangeStatus, data: dataChangeStatus }] = useMutation<{
+    id: string;
+    status: PolicyStatusEnums;
+  }>(CHANGE_TERM_STATUS, {
+    context: { clientName: 'cmsGraph' }
+  });
+
+  const [deleteTermPolicy] = useMutation<{ deleteTermPolicy: boolean }>(DELETE_TERM_POLICY, {
+    context: { clientName: 'cmsGraph' }
+  });
+
+  useEffect(() => {
+    if (policiesData && policiesData?.searchTermPolicies) {
+      setPolicies(policiesData.searchTermPolicies.data);
+      setTotal(policiesData.searchTermPolicies.pageInfo.totalElements);
+    }
+  }, [policiesData]);
+
+  useEffect(() => {
+    if (errorChangeStatus) {
+      notification.error({
+        message: 'Cập nhật trạng thái chính sách thất bại!',
+        description: errorChangeStatus.message
+      });
+    }
+  }, [errorChangeStatus]);
+
+  useEffect(() => {
+    if (dataChangeStatus) {
+      notification.success({
+        message: 'Cập nhật trạng thái chính sách thành công!'
+      });
+    }
+  }, [dataChangeStatus]);
+
   const onSearch = (keySearch: string) => {
     const { size } = params;
-    const newValue = { ...omit(params, ['page']), keySearch, size, page: 0 };
-    fetchPolicies(newValue);
+    const newValue = { ...omit(params, ['page']), keySearch, size, page: 1 };
+    refetch(newValue);
   };
 
   const onAdd = () => {
@@ -114,7 +202,18 @@ const index = () => {
             allowClear={false}
             disabled={!EDIT}
             suffixIcon={<CaretDownOutlined />}
-            onChange={(value) => (EDIT ? changeStatusPolicy(record.id, value) : null)}
+            onChange={(value) =>
+              EDIT
+                ? changeStatusPolicy({
+                    variables: {
+                      id: record.id,
+                      status: {
+                        status: value as PolicyStatusEnums
+                      }
+                    }
+                  })
+                : null
+            }
           />
         );
       },
@@ -159,61 +258,33 @@ const index = () => {
 
   const columns: TableColumnsType<ChinhSachQuyDinhApi.Policy> = [getColumnIndex(params), ...columnConfig];
 
-  async function fetchPolicies(paramsArgs: ChinhSachQuyDinhApi.SearchPolicyParams) {
-    try {
-      setLoading(true);
-      const res = await ChinhSachQuyDinhApi.getPolicies(paramsArgs);
-      setPolicies(res.data.content);
-      setTotal(res.data.total);
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
-
   const onCloseDrawer = (preLoad?: boolean) => {
     setOpenDrawer(false);
     setDataDrawer(null);
     if (preLoad) {
-      fetchPolicies(params);
+      refetch(params);
     }
   };
 
   useEffect(() => {
     if (params) {
       const newParams = omitNil({ ...params });
-      fetchPolicies(newParams);
+      refetch(newParams);
     }
   }, [params]);
 
-  async function changeStatusPolicy(id: string, status: PolicyStatusEnums) {
-    try {
-      setLoading(true);
-      await ChinhSachQuyDinhApi.changeStatusPolicy(id, { status });
-      notification.success({
-        message: 'Cập nhật trạng thái thành công !'
-      });
-      setParams({ ...params, page: 0 });
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function handleDeletePolicy(id: string) {
-    try {
-      setLoading(true);
-      await ChinhSachQuyDinhApi.deletePolicy(id);
+    const res = await deleteTermPolicy({
+      variables: {
+        id
+      }
+    });
+
+    if (res.data?.deleteTermPolicy) {
       notification.success({
         message: 'Xóa chính sách thành công !'
       });
-      setParams({ ...params, page: 0 });
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
+      refetch({ ...params, page: 1 });
     }
   }
 

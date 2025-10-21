@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { CaretDownOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
+import { gql } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
 import { Col, Row, Select, TableColumnsType, notification } from 'antd';
 import Search from 'antd/es/input/Search';
 import DialogQLMangXaHoi from './components/DialogQLMangXaHoi';
+import { SocialMediaLinks } from './type';
 import { Button, Container, TableAction, TextTooltip } from '@/components/Atoms';
 import DescriptionHeader from '@/components/Atoms/DescriptionHeader';
 import MinioImageFiles from '@/components/Atoms/MinioImageFiles';
@@ -14,6 +17,41 @@ import { usePermissionCheck } from '@/hooks';
 import { QuanLyMangXaHoiApi } from '@/service/API';
 import { PAGE_SIZE } from '@/utilities/pagination';
 import { getColumnIndex } from '@/utilities/table';
+
+const GET_SOCIAL_MEDIAL_LINKS = gql`
+  query SocialMediaLinks($page: Int, $pageSize: Int) {
+    socialMediaLinksFiltered(pagination: { page: $page, pageSize: $pageSize }) {
+      socialMediaLinks {
+        id
+        name
+        code
+        status
+        description
+        iconURL
+        createdAt
+        updatedAt
+      }
+      pageInfo {
+        page
+        pageSize
+        total
+        totalPages
+      }
+    }
+  }
+`;
+
+const CHANGE_STATUS_MEDIA_LINK = gql`
+  mutation ChangeSocialMediaLinkStatus($id: ID!) {
+    changeSocialMediaLinkStatus(id: $id)
+  }
+`;
+
+const DELETE_SOCIAL_MEDIA_LINK = gql`
+  mutation DeleteSocialMediaLink($id: ID!) {
+    deleteSocialMediaLink(id: $id)
+  }
+`;
 
 const index = () => {
   const [openDialog, setOpenDialog] = useState(false);
@@ -27,6 +65,93 @@ const index = () => {
   const [action, setAction] = useState<ActionEnums>(ActionEnums.View);
   const [dataEdit, setDataEdit] = useState<QuanLyMangXaHoiApi.SocialMediaLink>();
   const { EDIT } = usePermissionCheck();
+
+  const {
+    data: socialMediaLinksData,
+    loading: apolloLoading,
+    error,
+    refetch
+  } = useQuery<SocialMediaLinks>(GET_SOCIAL_MEDIAL_LINKS, {
+    variables: {
+      page: params.page,
+      pageSize: params.size
+    },
+    context: { clientName: 'userGraph' }
+  });
+
+  const [deleteSocialMediaLink, { error: deleteError, loading: deleteLoading, data: deleteData }] = useMutation(
+    DELETE_SOCIAL_MEDIA_LINK,
+    {
+      context: { clientName: 'userGraph' }
+    }
+  );
+
+  const [
+    changeStatusSocialMediaLink,
+    { error: changeStatusError, loading: changeStatusLoading, data: changeStatusData }
+  ] = useMutation(CHANGE_STATUS_MEDIA_LINK, {
+    context: { clientName: 'userGraph' }
+  });
+
+  useEffect(() => {
+    if (error) {
+      notification.error({
+        message: 'Lỗi khi tải danh sách mạng xã hội liên kết',
+        description: error?.message
+      });
+    }
+  }, [error]);
+
+  useEffect(() => {
+    if (!apolloLoading && socialMediaLinksData) {
+      setSocialMediaLinks(socialMediaLinksData.socialMediaLinksFiltered.socialMediaLinks);
+      setTotal(socialMediaLinksData.socialMediaLinksFiltered.pageInfo.total);
+    }
+  }, [socialMediaLinksData, apolloLoading]);
+
+  useEffect(() => {
+    if (deleteError) {
+      notification.error({
+        message: 'Lỗi khi xóa mạng xã hội liên kết',
+        description: deleteError?.message
+      });
+    }
+  }, [deleteError, deleteLoading]);
+
+  useEffect(() => {
+    if (changeStatusError) {
+      notification.error({
+        message: 'Lỗi khi cập nhật trạng thái mạng xã hội liên kết',
+        description: changeStatusError?.message
+      });
+    }
+  }, [changeStatusError, changeStatusLoading]);
+
+  useEffect(() => {
+    if (deleteData && deleteData) {
+      notification.success({
+        message: 'Xóa mạng xã hội liên kết thành công'
+      });
+
+      refetch({
+        page: 0,
+        size: PAGE_SIZE
+      });
+    }
+  }, [deleteData]);
+
+  useEffect(() => {
+    if (changeStatusData) {
+      notification.success({
+        message: 'Cập nhật trạng thái mạng xã hội liên kết thành công'
+      });
+
+      refetch({
+        page: 0,
+        size: PAGE_SIZE
+      });
+    }
+  }, [changeStatusData]);
 
   const columnConfig: TableColumnsType<QuanLyMangXaHoiApi.SocialMediaLink> = [
     getColumnIndex(params),
@@ -143,65 +268,32 @@ const index = () => {
   };
 
   const handleSuccess = (message: string) => {
-    fetchSocialMediaLinks();
+    refetch({
+      page: 0,
+      size: PAGE_SIZE
+    });
+
     handleCloseDialog();
     notification.success({
       message: message
     });
   };
 
-  async function fetchSocialMediaLinks() {
-    try {
-      setLoading(true);
-      const res = await QuanLyMangXaHoiApi.filterSocialMediaLinks(params);
-      if (res.data) {
-        setSocialMediaLinks(res.data.content);
-        setTotal(res.data.total);
+  function handleDeleteSocialMediaLink(id: string) {
+    deleteSocialMediaLink({
+      variables: {
+        id: id
       }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleDeleteSocialMediaLink(id: string) {
-    try {
-      setLoading(true);
-      const res = await QuanLyMangXaHoiApi.deleteSocialMediaLink(id);
-      if (res.data) {
-        fetchSocialMediaLinks();
-        notification.success({
-          message: 'Xóa mạng xã hội liên kết thành công'
-        });
-      }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
+    });
   }
 
   async function updateStatusSocialMediaLink(id: string) {
-    try {
-      setLoading(true);
-      const res = await QuanLyMangXaHoiApi.patchSocialMediaLink(id);
-      if (res.data) {
-        fetchSocialMediaLinks();
-        notification.success({
-          message: 'Cập nhật trạng thái mạng xã hội liên kết thành công'
-        });
+    changeStatusSocialMediaLink({
+      variables: {
+        id: id
       }
-    } catch (error) {
-      //
-    } finally {
-      setLoading(false);
-    }
+    });
   }
-
-  useEffect(() => {
-    fetchSocialMediaLinks();
-  }, [params]);
 
   return (
     <Container>

@@ -1,4 +1,4 @@
-import { StatusEnums } from '@/constants/enums';
+import { BankStatusEnums } from '@/constants/enums';
 
 export interface Bank {
   id: string;
@@ -6,7 +6,11 @@ export interface Bank {
   code: string;
   swift_code: string;
   image_url: string;
-  status: StatusEnums;
+  status: BankStatusEnums;
+  hotline?: string;
+  description?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface BankParams extends Param.PageParams {
