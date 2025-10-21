@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react';
+import { gql } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 import { Button, Col, Form, Row, Tabs, notification } from 'antd';
 import { omit } from 'lodash';
 import { getFooterDrawer, getTitleDrawer } from '../helper';
@@ -6,7 +8,7 @@ import { ContentRef, DrawerChinhSachProps } from '../type';
 import { Drawer, Input, Select } from '@/components/Atoms';
 import CKEditor from '@/components/Atoms/CKEditor';
 import { POLICY_STATUS_OPTIONS, POLICY_TYPE_OPTIONS } from '@/constants/common';
-import { ActionEnums } from '@/constants/enums';
+import { ActionEnums, StatusEnums } from '@/constants/enums';
 import { ChinhSachQuyDinhApi } from '@/service/API';
 import { deleteImage } from '@/service/API/minio';
 import { omitNil } from '@/utilities/object';
@@ -23,16 +25,48 @@ function extractImageUrls(html: string): string[] {
 }
 
 const LANGUAGES = [
-  { key: 'vi', label: 'Tiếng Việt' },
+  { key: 'vn', label: 'Tiếng Việt' },
   { key: 'en', label: 'Tiếng Anh' }
 ];
+
+const UPDATE_POLICY = gql`
+  mutation UpdateTermPolicy($id: ObjectID!, $input: UpdateTermPolicyInput!) {
+    updateTermPolicy(id: $id, input: $input) {
+      id
+      name
+      version
+      contents {
+        languageCode
+        content
+      }
+    }
+  }
+`;
+
+const CREATE_POLICY = gql`
+  mutation CreateTermPolicy($input: CreateTermPolicyInput!) {
+    createTermPolicy(input: $input) {
+      id
+      name
+      version
+      contents {
+        languageCode
+        content
+      }
+      status
+    }
+  }
+`;
 
 const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, action }) => {
   const [form] = Form.useForm<ChinhSachQuyDinhApi.Policy>();
   const contentRef = useRef<ContentRef>(null);
 
-  const [activeLang, setActiveLang] = React.useState('vi');
+  const [activeLang, setActiveLang] = React.useState('vn');
   const [contentByLang, setContentByLang] = React.useState<{ [key: string]: string }>({});
+
+  const [updatePolicy, { loading: updating, data: updateData, error: updateError }] = useMutation(UPDATE_POLICY);
+  const [savePolicy, { loading: saving, data: saveData, error: saveError }] = useMutation(CREATE_POLICY);
 
   const onFinish = async () => {
     try {
@@ -53,15 +87,64 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
       if (action === ActionEnums.Edit) {
         if (!data) return;
         newData.id = data.id;
-        await updatePolicy(newData);
+        updatePolicy({
+          variables: {
+            id: data.id,
+            input: {
+              name: newData.name,
+              version: newData.version,
+              type: newData.type,
+              contents: newData.contents
+            }
+          },
+          context: {
+            clientName: 'cmsGraph'
+          }
+        });
         return;
       }
 
-      await savePolicy(newData);
+      await savePolicy({
+        variables: {
+          input: {
+            name: newData.name,
+            version: newData.version,
+            type: newData.type,
+            contents: newData.contents
+          }
+        },
+        context: {
+          clientName: 'cmsGraph'
+        }
+      });
     } catch (error) {
       //
     }
   };
+
+  useEffect(() => {
+    if (updateError) {
+      notification.error({ message: 'Cập nhật thất bại !', description: updateError.message });
+      return;
+    }
+
+    if (updateData) {
+      notification.success({ message: 'Cập nhật thành công !' });
+      onClose(true);
+    }
+  }, [updateData, updateData]);
+
+  useEffect(() => {
+    if (saveError) {
+      notification.error({ message: 'Lưu thất bại !', description: saveError.message });
+      return;
+    }
+
+    if (saveData) {
+      notification.success({ message: 'Lưu thành công !' });
+      onClose(true);
+    }
+  }, [saveData, saveError]);
 
   const handleCkEditorReady = () => {
     if (data && Array.isArray(data.contents)) {
@@ -79,7 +162,7 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
   const handleClose = () => {
     form.resetFields();
     setContentByLang({});
-    setActiveLang('vi');
+    setActiveLang('vn');
     contentRef.current?.setContent('');
   };
 
@@ -95,60 +178,60 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
     }, 0);
   };
 
-  async function savePolicy(policy: ChinhSachQuyDinhApi.Policy) {
-    try {
-      const { data: response } = await ChinhSachQuyDinhApi.postPolicies(policy);
-      if (response) {
-        notification.success({
-          message: 'Thêm mới thành công !'
-        });
-        onClose(true);
-      }
-    } catch (error) {
-      try {
-        await contentRef.current?.rollbackUploadedImages();
-      } catch (rollbackError) {
-        //
-      }
-    }
-  }
+  // async function savePolicy(policy: ChinhSachQuyDinhApi.Policy) {
+  //   try {
+  //     const { data: response } = await ChinhSachQuyDinhApi.postPolicies(policy);
+  //     if (response) {
+  //       notification.success({
+  //         message: 'Thêm mới thành công !'
+  //       });
+  //       onClose(true);
+  //     }
+  //   } catch (error) {
+  //     try {
+  //       await contentRef.current?.rollbackUploadedImages();
+  //     } catch (rollbackError) {
+  //       //
+  //     }
+  //   }
+  // }
 
-  async function updatePolicy(policy: ChinhSachQuyDinhApi.Policy) {
-    try {
-      const { data: updateResp } = await ChinhSachQuyDinhApi.putPolicies(policy);
-      if (updateResp) {
-        // --- Begin: Clean up unused images ---
-        // Chỉ xử lý khi cả dữ liệu cũ và mới đều có contents dạng mảng
-        if (data && Array.isArray(data.contents) && Array.isArray(policy.contents)) {
-          // Lấy tất cả ảnh cũ từ mọi ngôn ngữ
-          const oldImages = data.contents.flatMap((c) => extractImageUrls(c.content));
-          // Lấy tất cả ảnh mới từ mọi ngôn ngữ
-          const newImages = policy.contents.flatMap((c) => extractImageUrls(c.content));
-          // Tìm ảnh cũ không còn dùng nữa
-          const imagesToDelete = oldImages.filter((oldImg) => !newImages.includes(oldImg));
-          for (const imgUrl of imagesToDelete) {
-            try {
-              const urlImage = new URL(imgUrl);
-              const filePath = urlImage.searchParams.get('filePath');
-              if (filePath) await deleteImage(filePath);
-            } catch {
-              // Bỏ qua lỗi xóa từng ảnh
-            }
-          }
-        }
-        // --- End: Clean up unused images ---
-        notification.success({ message: 'Cập nhật thành công !' });
-        onClose(true);
-      }
-    } catch (error) {
-      // Nếu cập nhật policy thất bại, rollback (xóa ảnh đã upload)
-      try {
-        await contentRef.current?.rollbackUploadedImages();
-      } catch {
-        // Bỏ qua lỗi rollback
-      }
-    }
-  }
+  // async function updatePolicy(policy: ChinhSachQuyDinhApi.Policy) {
+  //   try {
+  //     const { data: updateResp } = await ChinhSachQuyDinhApi.putPolicies(policy);
+  //     if (updateResp) {
+  //       // --- Begin: Clean up unused images ---
+  //       // Chỉ xử lý khi cả dữ liệu cũ và mới đều có contents dạng mảng
+  //       if (data && Array.isArray(data.contents) && Array.isArray(policy.contents)) {
+  //         // Lấy tất cả ảnh cũ từ mọi ngôn ngữ
+  //         const oldImages = data.contents.flatMap((c) => extractImageUrls(c.content));
+  //         // Lấy tất cả ảnh mới từ mọi ngôn ngữ
+  //         const newImages = policy.contents.flatMap((c) => extractImageUrls(c.content));
+  //         // Tìm ảnh cũ không còn dùng nữa
+  //         const imagesToDelete = oldImages.filter((oldImg) => !newImages.includes(oldImg));
+  //         for (const imgUrl of imagesToDelete) {
+  //           try {
+  //             const urlImage = new URL(imgUrl);
+  //             const filePath = urlImage.searchParams.get('filePath');
+  //             if (filePath) await deleteImage(filePath);
+  //           } catch {
+  //             // Bỏ qua lỗi xóa từng ảnh
+  //           }
+  //         }
+  //       }
+  //       // --- End: Clean up unused images ---
+  //       notification.success({ message: 'Cập nhật thành công !' });
+  //       onClose(true);
+  //     }
+  //   } catch (error) {
+  //     // Nếu cập nhật policy thất bại, rollback (xóa ảnh đã upload)
+  //     try {
+  //       await contentRef.current?.rollbackUploadedImages();
+  //     } catch {
+  //       // Bỏ qua lỗi rollback
+  //     }
+  //   }
+  // }
 
   useEffect(() => {
     if (data) {
@@ -183,6 +266,7 @@ const DrawerChinhSach: React.FC<DrawerChinhSachProps> = ({ onClose, open, data, 
       title={getTitleDrawer(action)}
       onClose={() => onClose()}
       afterClose={handleClose}
+      loading={updating || saving}
       footer={
         <>
           <Button danger type='default' onClick={() => onClose()}>
