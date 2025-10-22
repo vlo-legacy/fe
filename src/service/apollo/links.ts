@@ -7,7 +7,7 @@ const endpoints = [
   { type: 'userGraph' as ServiceType, url: 'https://api6-vlo.osdev.cloud/user/graphql' },
   { type: 'searchGraph' as ServiceType, url: 'https://api.truecaller.com/searchgraph/graphql' },
   { type: 'notificationGraph' as ServiceType, url: 'https://api.truecaller.com/notificationgraph/graphql' },
-  { type: 'cmsGraph' as ServiceType, url: 'http://localhost:4000/graphql' },
+  { type: 'cmsGraph' as ServiceType, url: 'https://api6-vlo.osdev.cloud/cms/graphql' },
   { type: 'reportGraph' as ServiceType, url: 'https://api.truecaller.com/reportgraph/graphql' }
 ];
 
