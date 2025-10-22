@@ -16,7 +16,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/nginx.conf.template
 
 # Set default value for VITE_KRATOS_API_URL_IP
-ENV VITE_KRATOS_API_URL_IP=http://192.168.24.103:4434
+ENV VITE_KRATOS_API_URL_IP=http://vlo-ory-kratos-svc-admin.vlo-ory:4434
 
 EXPOSE 80
 
